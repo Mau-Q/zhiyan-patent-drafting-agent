@@ -1,0 +1,154 @@
+# 变更记录
+
+## Unreleased
+
+- 暂无。
+
+## 1.0.2 - 2026-07-19
+
+- 新增 `flow_first` 与 `strict` 两种工作流模式，默认改为 `flow_first`；模式写入 Run并在 Resume 中保持不变。
+- `flow_first` 对候选专利点、检索词、CNIPA 全失败、差异分析、交底书、Claim Plan、Claims 和首次 Claim Validation 提供可审计 best-effort 恢复；真实 CNIPA 全失败不会自动使用 Fixture。
+- Manifest 新增工作流模式、best-effort 事件和分类；首次 Claims 校验失败时保留初始校验报告。
+- 新增 `docs/WORKFLOW_MODES.md`，对比两种模式、列出共同硬边界和 best-effort 待优化项。
+- 实施原生 Windows W1–W3 与 Python 3.13 实机验收：新增跨平台 `bootstrap.py`/`run_demo.py`、PowerShell 薄入口和原 `.sh` 薄包装。
+- Windows Bootstrap 拒绝 MSYS/MinGW Python 冒充标准 Windows Wheel 环境，优先使用 `py -3` 原生 CPython，并兼容 `.venv/Scripts`、`.venv/bin` 布局。
+- Doctor 新增平台类型、npm、`mmdc.cmd`、项目本地 Puppeteer Chrome 和 Windows 字体注册表探测；Playwright Chromium 检查保持独立。
+- 新版 npm 阻止 Puppeteer postinstall 时，Bootstrap 显式执行锁定包的浏览器安装入口；未运行 `npm audit fix`，8 个上游告警保持记录。
+- Python 子进程和 PowerShell 入口统一 UTF-8；普通 Windows 用户缺少 symlink 权限时保留其它路径安全断言。
+- 全量测试由 84 项增加到 100 项；compileall、Repository verifier、干净源码包 Delivery verifier、Windows Mermaid PNG smoke、默认 `flow_first` 与显式 `strict` 完整 Fake 中断/Resume Demo 均通过。
+- Windows 最终 Fake Run `20260719105432-841ec752` 完成 6 项 Claims、0 个 Claim Validation Issue、Markdown、DOCX 和 SHA-256；Fixture 明确保持非真实外部证据。
+- 候选专利点新增确定性事实约束，移除材料中无依据的定量值、已验证性能和无检索依据的现有技术结论；保留原始模型响应和结构化审计报告。
+- `flow_first` 结构化交底书对仅包含无依据定量值的失败执行一次确定性纠正并重新检查；其它法律结论、未知公开号/链接和来源问题继续失败关闭。
+- CNIPA 查询规划补充相关宽化词，Adapter 对页面导航导致的 Execution Context 瞬态错误重试一次。
+- Windows 真实端到端 Run `20260719115206-841ec752` 使用真实 `qwen-plus` 和真实 CNIPA，未使用 Fixture；取得 7 条可比较记录，Quality Gate、5 项 Claims、Claim Validation、DOCX 和全部 Manifest Hash 通过，最终为 `completed_with_warnings`。
+- `scripts/build_delivery.py` 在没有 `.git` 元数据的正式源码包中支持安全过滤源码树，并在生成后解压运行 Delivery verifier；有 Git 时继续要求干净 commit。
+- 全量测试由 100 项增加到 106 项；真实验收脱敏证据见 `docs/REAL_EXTERNAL_VALIDATION.md`。
+- 新增 `docs/PATENT_DRAFTING_AGENT_DESIGN.md`，按照完整 Agent 设计说明书结构记录 1.0.2 的定位边界、分层架构、输入与数据合同、人工中断/Resume、CNIPA 检索语义、结构化交底书、Claim 工作流、可靠性、状态恢复、验收、安全和后续扩展。
+- 文档中的“已实现”能力以当前 CLI、Runner、Adapter、Pydantic 合同、测试和冻结状态证据为准；前端、第二检索源、支撑矩阵、法律结论和多 Agent 等继续明确为非目标或后续阶段。
+
+## 1.0.1 - 2026-07-17
+
+- 修复源码交付包模式先过滤 `runs/`、`.venv/`、`node_modules/` 等禁止目录，导致禁止项检查误报通过的问题；同时将 `dist/` 和 Puppeteer 本地缓存纳入禁止目录。
+- 修复 `.env.example` 因文件后缀和显式条件被排除在密钥形态扫描之外的问题。
+- 限制 Run ID 为 `runs_dir` 下的单一安全目录名，拒绝绝对路径、路径分隔符、`.`、`..` 和符号链接逃逸。
+- Doctor 的 Python 版本判断与项目合同统一为 `>=3.12,<3.15`。
+- CLI 与中文文档明确 Fixture 回退语义：只有显式演示授权时，真实 CNIPA 零结果或失败且无记录才使用带标记的 Fixture。
+- 新增原生 Windows 兼容重构方案；当前只规划、不实施，正式支持平台仍为已验证的 Apple Silicon macOS。
+- 新增基于干净 Git commit 的跨平台交付归档脚本，固定顶层目录、UTF-8 文件名、文件模式、ZIP CRC 和 SHA-256。
+- 新增 7 项回归测试；全量测试由 77 项增加至 84 项。compileall、双 verifier、Fake Doctor 和完整中断/Resume Demo 通过。
+- 冻结提交后生成 `1.0.1` ZIP 与 SHA，并在仓库外解压复验；未调用真实外部能力、未 push。
+
+## 1.0.0 - 2026-07-17
+
+- 冻结独立交付候选，版本统一更新为 `1.0.0`，支持 Python `>=3.12,<3.15`。
+- 新增根 `LICENSE`、带发行包 Hash 的 `requirements.lock`、中文 `docs/DELIVERY_GUIDE.md`。
+- 新增 `scripts/verify_delivery.py`，检查交付必需文件、禁止内容、许可证、来源提交、绝对路径、明显密钥、依赖锁、核心合同、CLI 和版本。
+- 新增 `scripts/bootstrap.sh` 与 `scripts/run_demo.sh`，不创建 `.env`，不下载 vendored Skill，失败返回非零。
+- Node 安装统一使用 `package-lock.json` + `npm ci`；Puppeteer 缓存固定到被忽略的项目本地目录，修复用户级损坏缓存阻断干净安装的问题。
+- README、QUICK_START、Delivery Guide、第三方声明、配置注释和 CLI 帮助统一为中文。
+- 新增真实模式缺配置和无效专利点选择两个小型失败关闭回归；完整测试由 75 项增加到 77 项。
+- Python 3.12/3.13/3.14 验证通过；Python 3.13 干净目录完成锁定安装、77 项测试和完整 Fake 中断/Resume Demo。
+- 真实 Qwen smoke 通过；真实 CNIPA smoke 返回诚实 `zero_results`，未将零结果解释为查新结论。
+- 记录 `npm ci` 的 8 个非阻断上游依赖告警，不执行 `npm audit fix`，不升级 vendor 业务依赖。
+
+## 未发布 - 结构化交底书输出 V0.3.5 - 2026-07-17
+
+- 新增轻量 Pydantic `DisclosureSections` 合同：7 个非空必要字符串字段和可选 `drawing_description`；拒绝额外字段、非字符串、Markdown 标题/代码围栏和解释性前言。
+- 新 Run 的交底书主路径改为严格 JSON → Pydantic 校验 → 最多一次缺失字段定向补全 → 确定性 Markdown → 一次基础内容检查；不再调用 Markdown 标题识别、等价映射、围栏规范化、章节插入或模型全文自检/重写。
+- `disclosure_sections.json` 成为主业务 Artifact；固定生成 `disclosure.md` 和可选 `disclosure.docx`，Manifest 记录结构化/派生 Artifact Hash 与 `derived_from`。V0.3.5 不生成 Mermaid。
+- 基础检查只阻断空核心字段、无来源实测数字、零/部分检索错误结论、未知公开号/链接和确定法律结论；一般专业优化与 DOCX 视觉检查仅记录 Warning。
+- 历史 Markdown Run 改为只读兼容：`status` 和已有 Artifact 可查看，不迁移、不重写、不继续 Resume；Legacy 代码不作为新 Run 降级路径。
+- 更新 Fake Adapter 与回归测试；75 项测试通过，其中 27 项覆盖结构化合同、精确单次补全、固定渲染、Legacy 零调用、基础检查、下游 Claims/Validation/Hash 和历史只读。
+- Fake 完整 Run `20260717155642-841ec752` 完成 6 项 Claims、Validation、Markdown、DOCX 和 Hash，状态 `demo_completed_with_fixture` 且明确不代表真实外部成功。
+- 唯一真实 Pilot Run `20260717155836-c62283c1` 使用真实 Qwen、真实 vendored CNIPA、固定 `PP-002`，未使用 Fixture；CNIPA 5 条 `zero_results`、2 条 `tool_error`，聚合 `partial_no_records`。
+- 真实结构化字段一次完整且无需补全；Markdown 围栏数 0；生成 4 项方法/系统独立与从属 Claims；Claim Validation 通过；Markdown/DOCX/JSON Hash 完整；最终 `completed_with_warnings`。
+- Pilot Verdict 更新为 `PILOT_PASS_WITH_ISSUES`，具备进入独立交付包验收阶段的条件；保留外部检索和专业审核 Issues。
+
+## 未发布 - Markdown 结构规范化 V0.3.4 - 2026-07-17
+
+- 在首次交底书语义检查和补全合并后的再次语义检查前共用轻量 Markdown 结构规范化；只删除首个非空行上的唯一未闭合 <code>```markdown</code>、<code>```md</code> 或 <code>```</code> 外层包装，正文逐字节保持不变。
+- 正常无围栏或成对围栏保持 `not_needed`；正文中部、嵌套、交错及 Mermaid/Python/JSON 等不明确结构统一返回 `ambiguous_markdown_fence`，记录 `fence_count` 与 `first_fence_line`，不猜测闭合或删除。
+- Run 新增 `markdown_normalization`，分别记录首次与合并后检查、原始/规范化路径、SHA-256、是否改变内容和 `not_needed | normalized | failed`；原始文件不被覆盖，普通日志不记录正文。
+- 已有一次补全响应可在实际缺失字段完全兼容时复用；恢复路径不会发起第二次补全。新增 12 项规范化回归后共 74 项测试通过，Fake 外层未闭合围栏流程只补全 1 次并完成 6 项 Claims、Validation 和 Export。
+- 仅恢复现有真实 Run `20260717145207-c62283c1` 一次；没有新 Run、Qwen 新调用、CNIPA 重复、差异分析重复或 Fixture。原 CNIPA 查询与差异分析 Hash 均保持不变。
+- 真实原稿的唯一未闭合标记位于第 72 行且为正文中部 `mermaid` 围栏，并非允许删除的外层包装；规范化以 `ambiguous_markdown_fence` 安全停止，原稿 Hash `be76a38b...209b4` 保持不变，规范化 Hash 不存在。
+- 真实有效交底书、Claim Plan、Claims、Validation 和 Export 仍未生成；最终状态 `failed`、Pilot Verdict `PILOT_BLOCKED`，不具备独立交付包验收条件。
+
+## 未发布 - 交底书章节恢复 V0.3.3 - 2026-07-17
+
+- 新增交底书缺章单次定向补全：只请求实际缺失字段，要求结构化 JSON、非空正文和精确字段集合；已有非空章节不覆盖，按标准章节顺序确定性插入后重跑同一语义合同。
+- Run 新增 `disclosure_section_recovery`，记录 `attempted`、补全前后缺失章节、实际恢复章节和 `not_needed | passed | failed`；补全失败统一为 `section_recovery_failed`，不会笼统记录为 Qwen 连接错误。
+- 首次交底书原稿、补全原始结构化响应和结构化错误仅保存在 Git 忽略的 Run；补全最多调用一次，失败后 Resume 不会重复补全、CNIPA 或差异分析，也不会重写整篇交底书。
+- 新增 17 项补全回归，自动化测试由 45 项增至 62 项；compileall、全量 unittest、repository verifier、Fake doctor 均通过。显式 Fake 缺章流程单次补全成功，生成 6 项方法/系统 Claims，Claim Validation 与 Export/Hash 通过并明确标记 Fixture。
+- 唯一真实确认复用 Run `20260717145207-c62283c1`、固定 `PP-002` 和既有真实 CNIPA 证据；未创建新 Run，未重复 CNIPA、差异分析或查询，未使用 Fixture。
+- 真实 Qwen 返回了 `technical_field`、`beneficial_effects`、`embodiments` 三个非空字段。确定性合并恢复 `TECHNICAL_FIELD`，但原始交底书存在未闭合 Markdown 代码围栏，导致后插入的 `BENEFICIAL_EFFECTS` 和 `EMBODIMENTS` 未被语义解析器识别；Run 按合同停止且未进行第二次补全。
+- 真实 Claim Plan、Claims、Claim Validation 和 Export 仍未运行；检索聚合保持 `partial_no_records`，Pilot Verdict 保持 `PILOT_BLOCKED`，不具备独立交付包冻结条件。
+
+## 未发布 - 部分检索恢复 V0.3.2 - 2026-07-17
+
+- 新增 `prior_art/query_results.json`：每条 CNIPA 查询完成后立即原子写入稳定 `Q-*`、状态、命中数、耗时、脱敏错误和完成时间；Resume 跳过已完成项并只继续未完成查询。
+- 统一检索聚合状态为 `complete_with_records`、`complete_zero_results`、`partial_with_records`、`partial_no_records`、`failed`；只有全部查询外部失败且无正常完成证据时才阻断。
+- `partial_with_records` 使用已获得记录继续比较；`partial_no_records` 进入 `search_incomplete_no_comparable_prior_art`，保留目标特征和 Claim drafting candidates，清空比较与候选区别特征并继续下游。
+- 部分检索限制确定性写入差异分析、交底书、Claim Plan、Claims 非正文元数据/说明、Claim Validation、自检与导出清单；权利要求正文不包含检索状态或法律判断。
+- 新增离线 Mock 覆盖逐条落盘、中断保留、Resume 去重、五态聚合、部分有/无记录继续、完全故障停止、错误脱敏、Fixture 不自动启用和历史读取；自动化测试由 40 项增至 45 项。
+- 单次真实复跑 Run `20260717145207-c62283c1` 使用真实 Qwen、真实 vendored CNIPA、固定 `PP-002`，未使用 Fixture；7 条查询为 5 条 `zero_results`、2 条 `timeout`，聚合 `partial_no_records` 并成功继续到差异分析和交底书预览。
+- 真实交底书生成返回内容缺少 `TECHNICAL_FIELD`、`BENEFICIAL_EFFECTS`、`EMBODIMENTS` 三个必需语义章节，Run 在 `generate_disclosure` 停止；未恢复、未创建第二个 Run，Pilot Verdict 保持 `PILOT_BLOCKED`。
+
+## 未发布 - 真实案例阻断修复 V0.3.1 - 2026-07-17
+
+- 零可比较记录时确定性进入 `no_comparable_prior_art`：保留目标特征，清空比较与候选区别特征，并生成仅来自本方案的 Claim drafting candidates。
+- Claim Plan 在该限制模式下仍可继续，但携带检索限制 Warning；Fake 全零结果回归完成到 6 项方法/系统 Claims、Claim Validation 和 `completed_with_warnings`。
+- 扩大禁止性结论检查，防止无比较记录时将“未披露、区别于现有技术、新颖性、创造性”等表述写入差异分析、交底书、Claim Plan 或 Claims。
+- 以轻量标题规范化器替代固定“## 五/## 六”字面合同；必需章节按语义枚举识别，附图说明可选，支持中文/阿拉伯编号、常见等价标题、括号、冒号和附加章节。
+- 新增脱敏真实 Pilot 章节结构 Fixture；真正缺失或空章节时记录 `semantic_contract_error`、准确缺失章节，并把原始无效 Markdown 仅保存到忽略的 Run 目录。
+- 自动化测试由 37 项增至 40 项；compileall、全量 unittest、repository verifier、Fake doctor 均通过。
+- 唯一一次真实复跑 Run `20260717143158-c62283c1` 使用真实 Qwen、真实 CNIPA、固定 `PP-002` 且未使用 Fixture；CNIPA 聚合状态为 `zero_results` 与 `timeout`，在 `search_prior_art` 形成新的外部阻断，未重跑。
+- 当前 fatal mixed-status 搜索分支未在抛错前持久化逐条查询结果；该证据保全问题留作后置项，本阶段不扩大修复范围。Pilot Verdict 保持 `PILOT_BLOCKED`。
+
+## 未发布 - 真实案例 Pilot V0.3 - 2026-07-17
+
+- 使用 16 个真实实现来源整理脱敏 Markdown Case，完成 5,659 有效字符的结构化输入验证。
+- 执行真实 `qwen-plus` 与真实 CNIPA Pilot；7 条正式查询均为 `zero_results`，未使用 Fixture。
+- 修复真实 CNIPA 全零结果被错误提升为 `SearchError` 的通用缺陷；该路径现在保存真实结果并以 Warning 继续。
+- 修复无可比较记录时差异分析仍强制解析模型公开号占位，以及搜索 Warning 被后续自检覆盖的问题。
+- 新增零结果完整流程、零记录比较占位和 Warning 保留回归覆盖。
+- Pilot 在 `generate_disclosure` 阶段因语义 Markdown 合同失败停止，Verdict 为 `PILOT_BLOCKED`；没有为案例调整 Prompt、创建第二个 Run或进入后续质量优化。
+- 新增脱敏总结 `docs/pilots/QUALITY_CENTER_REAL_CASE_PILOT_V0_3_SUMMARY.md`；完整 Case、运行产物和观察包保持 Git 忽略。
+
+## 0.2.0 - 2026-07-17
+
+- 在现有阶段式 Runner 中加入 `analyze_prior_art_differences`、`build_claim_plan`、`draft_claims` 和 `validate_claims`，每阶段完成后持久化并支持恢复跳过。
+- 新增项目自有 `difference_analysis`、`claim_plan`、`claim_drafting` Prompt，不修改 vendored Skill。
+- 新增 `difference_analysis.json`：稳定 `TF-*` 特征、逐项披露状态、候选区别技术特征、建议 Claim Role、Fixture/zero-result 限制；未知模型公开号被清理。
+- 新增 `claim_plan.json`、`claims.json`、`claims.md` 和 `claim_validation.json`；当前虚构 Demo 生成方法和系统权利要求草案。
+- 确定性 Claim Validation 覆盖连续编号、独立/从属依赖、引用存在与顺序、循环、空文本、新增特征、Claim Plan 必要/从属特征、规划类型、未知特征、公开号/链接、法律结论和无来源定量结果。
+- 新 Artifact 纳入 `manifest.json` SHA-256；Fixture 状态透传到差异分析、Claim Plan 和 Claims 元数据。
+- 阶段 1 Run 保持可读且无需迁移；回归测试覆盖新阶段恢复去重和旧状态读取。
+- 修正定量事实检查对紧邻中文的百分比（如“提升37%”）漏检问题。
+- Fake 完整流程生成 5 个目标特征、4 个候选区别特征、2 项独立权利要求规划和 6 项方法/系统权利要求，Claim Validation 通过。
+
+## 0.1.1 - 2026-07-17
+
+- 将阶段 1 收口为可脱离 Claude Code、Cursor 和 Codex 运行的本地 Agent 流程基线，不扩展阶段 2 能力。
+- Run 创建时保存带 Hash 的输入快照；恢复不再依赖原始 Case 路径，并拒绝被修改的快照。
+- 为每个输入文件记录 `parsed`、`empty`、`unsupported` 或 `failed`、有效字符数和输出/错误；总内容不足时在调用 Qwen 前停止。
+- CNIPA 每次查询结构化区分命中、零结果、超时、网络、WAF/验证、工具和解析错误；零结果不再抛成统一故障。
+- Fixture 仅允许显式授权，按零结果、传输故障或工具故障标记原因；Fixture/Fake Run 使用 `demo_completed_with_fixture`。
+- 基础自检阻断明显事实失真；无来源已实测数字在一次修订中删除或改为定性描述；一般 Skill 建议只作为 Warning。
+- DOCX 状态拆分为请求、生成、配置字体、渲染检查和视觉 QA；未执行视觉检查时保持 `not_run`。
+- `smoke-cnipa` 不再要求 Qwen 配置；`doctor --skip-qwen` 将 Qwen 配置和连通性均标为 `skipped`。
+- 核心状态收口为等待选择、完成、带 Warning 完成、Fixture Demo 完成和失败。
+- 自动化回归覆盖 Qwen、CNIPA、Runner、快照恢复、空材料、Fixture 授权、质量阻断与 DOCX 必需/可选失败路径。
+
+## 0.1.0 - 2026-07-17
+
+- 初始化独立 Python Git 项目和安全忽略规则。
+- vendoring `patent-disclosure-skill` 固定版本并保留 MIT License。
+- 增加 Qwen OpenAI-compatible JSON Adapter、真实 smoke 和安全错误处理。
+- 增加 CNIPA Adapter、统一字段、去重、真实 smoke、明确零结果错误和 Fixture/Fake 路径。
+- 增加 Markdown/TXT、DOCX/PPTX、文本 PDF 解析 Adapter，并验证上游示例 DOCX/PPTX。
+- 增加持久化阶段 Runner、专利点选择中断/恢复、输入 Hash 保护、CLI 与分类型退出码。
+- 增加虚构 Demo、Fake 离线完整路径、真实 Qwen 完整 Demo 和显式 CNIPA Fixture 回退证据。
+- 增加 Markdown/DOCX 导出、公式图片、Mermaid 标签兼容包装和 `standard_business_brief` 版式处理。
+- 增加 12 项项目单元测试、3 项上游 CNIPA 单测、3 项上游表格解析测试和仓库验证脚本。
+- 增加轻量 Harness：仓库约束、项目状态、开发计划、后置项、第三方声明和仓库自检入口。

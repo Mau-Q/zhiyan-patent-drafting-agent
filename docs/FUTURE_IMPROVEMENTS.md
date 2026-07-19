@@ -1,0 +1,87 @@
+# 未来改进
+
+## flow_first / best-effort
+
+默认 `flow_first` 的实现边界、与 `strict` 的对比以及字段支撑、降级等级、受限修复轮次、Claim 类型/层级、Claim–Evidence、差异覆盖、真实案例统计、DOCX 视觉 QA 和阶段级策略配置等待优化项，统一维护在 [`WORKFLOW_MODES.md`](WORKFLOW_MODES.md)。这些优化不得弱化真实与 Fixture 的证据边界。
+
+## V1.0 独立交付冻结边界
+
+- 当前状态为 `INDEPENDENT_DELIVERY_CANDIDATE_FROZEN`，不自动继续质量优化或新 Pilot。
+- CNIPA 召回、超时、WAF/验证和第二检索源继续后置；零结果和部分失败不得升级为现有技术不存在或正式查新结论。
+- 交底书、Claim Plan 和 Claims 继续要求专利专业人员审核，不提供最终文书质量保证。
+- DOCX 跨平台视觉一致性、自动逐页 QA、字体自动安装和 Claims DOCX 继续后置。
+- `npm ci` 当前 8 个上游依赖告警（6 moderate、2 high）记录为非阻断已知问题；不得在冻结阶段运行 `npm audit fix` 或擅自升级 vendor。
+
+在 `PATENT_DRAFTING_AGENT_STRUCTURED_DISCLOSURE_OUTPUT_V0_3_5` 之后，以下事项明确后置：
+
+- 在不影响历史 Run `status` 和已有 Artifact 查看时删除剩余无调用方的 Legacy Markdown 标题识别、围栏规范化、章节插入和模型全文自检代码；不得重新启用为新 Run 降级路径；
+- 专业代理人层面的说明书和权利要求语言审校、术语统一、参数边界、实施例丰富度与技术效果严谨性优化；
+- 独立交付包的内容、安装、运行、脱敏、Hash 和验收清单验证；
+- 在后续明确授权的阶段评估是否需要独立图示结构；不得恢复模型内嵌 Mermaid 或建设围栏修复器；
+- 更宽泛的检索词质量评估和检索召回优化；不得通过反复真实查询改写本次冻结 Pilot；
+- CNIPA 外部超时与稳定性改进；本阶段不加入自动重试、第二检索源或 Fixture 兜底；
+- Claim Element–Evidence 权利要求—材料/说明书支撑矩阵；
+- 先行基础、术语一致性、充分公开和保护范围的深层语义判断；
+- 多套宽窄保护方案、多轮权利要求优化和专利代理人最终交付质量；
+- 权利要求 DOCX 单独导出和视觉 QA；
+- 新颖性、创造性、授权概率、侵权、FTO 或其它自动法律意见；
+- 用户现有本地解析服务接入；
+- 更强的 PDF、复杂表格、图片、图表、SmartArt 和 OCR；
+- RAG、向量检索、Hybrid Search、语义重排、Judge/NLI 和多模型路由；
+- Web API 或 FastAPI、前端、企业部署、队列、数据库、多用户权限和多租户；
+- 多 Agent 协商；
+- 审查意见答复和多法域工作流。
+
+## V0.3.5 结构化交底书边界
+
+- 新 Run 只执行 `DisclosureSections JSON → Pydantic → optional one recovery → deterministic Markdown → one basic check`，不维护第二套可执行 Markdown 生成路径。
+- `disclosure_sections.json` 是交底书主业务资产；Markdown/DOCX 是派生输出。历史 Run 不迁移、不重写、不继续 Resume。
+- 唯一真实 Run `20260717155836-c62283c1` 已完成结构化交底书、4 项方法/系统 Claims、Claim Validation、Markdown、DOCX 和 Hash；最终 `completed_with_warnings`。
+- 真实 CNIPA 7 条为 5 条 `zero_results`、2 条 `tool_error`、0 命中，聚合 `partial_no_records`；Fixture 未使用。不得将该证据升级为完整查新或现有技术不存在结论。
+- Pilot Verdict 为 `PILOT_PASS_WITH_ISSUES`，已具备进入独立交付包验收条件；本阶段不继续增加格式恢复、文书重写或质量 Gate。
+
+## V0.2 当前质量边界
+
+- 差异分析只基于当前返回的 CNIPA/Fixture 记录逐项比较；`zero_results` 不支持“现有技术不存在”等否定性结论。
+- Fixture 分析只用于演示 Agent 流程，不构成真实现有技术检索结论。
+- Claim Plan 和 Claims 是 AI 辅助草案，当前确定性检查不等于专业法律审查。
+- 当前检查覆盖编号、依赖、循环、在先编号、新增特征、规划覆盖、公开号/链接、法律结论和无来源定量事实；不覆盖完整支撑矩阵或深层语义充分公开。
+- 交底书 DOCX 生成、字体可用性、渲染检查和人工视觉 QA 继续分开记录。
+
+## V0.3 Pilot 观察边界
+
+- 真实 CNIPA 全 `zero_results` 已不再因 Runner 工程缺陷阻断；零结果只形成 Warning。
+- 本次差异分析没有公开号或 comparison，但候选区别特征理由仍错误暗示未披露；该质量约束尚未实现。
+- 本次交底书未通过现有语义 Markdown 合同，因此不能评价交底书、Claim Plan、Claims 或导出质量。
+- 继续开发、真实 Pilot 重跑或 Prompt 调整均需要新的明确授权。
+
+## V0.3.1 修复与复跑边界
+
+- 零可比较记录限制模式和交底书语义章节合同已由 40 项自动化测试覆盖，不再列为代码待修项。
+- 唯一一次真实复跑 Run `20260717143158-c62283c1` 在 `search_prior_art` 因真实 CNIPA 混合 `zero_results`/`timeout` 状态停止，未使用 Fixture。
+- 新 Run 未到达差异分析、交底书、Claim Plan、Claims、Validation 或 Export，因此两个修复仍缺真实端到端确认。
+- 不把 CNIPA timeout 扩展为检索召回优化、自动重试、第二检索源或 Fixture 成功；后续任何真实重跑均需新授权。
+
+## V0.3.2 部分检索恢复边界
+
+- 查询级证据已逐条持久化，Resume 去重和五态聚合由 45 项离线测试覆盖。
+- 唯一真实 Run `20260717145207-c62283c1` 的 7 条查询为 5 条 `zero_results`、2 条 `timeout`、0 命中；聚合 `partial_no_records`，未使用 Fixture。
+- 检索阶段不再阻断：差异分析完成 4 个目标特征、0 个 comparison、0 个候选区别特征和 4 个 Claim drafting candidates；交底书预览完成。
+- 交底书生成因缺少 3 个必需语义章节停止，后续 Claim Plan、Claims、Validation 和 Export 未运行；Pilot 仍为 `PILOT_BLOCKED`。
+- 当前不具备独立交付包冻结条件；检索召回、CNIPA 稳定性和文书输出稳定性均保持后置。
+
+## V0.3.3 缺失章节补全边界
+
+- 单次定向补全、严格字段合同、确定性合并、已有章节保护、二次语义校验、结构化失败和 Resume 去重由 62 项测试覆盖。
+- 显式 Fake 缺章流程补全 1 次后完成 6 项 Claims、Validation 和 Export；Fixture 状态明确，不代表真实外部成功。
+- 唯一真实确认复用 Run `20260717145207-c62283c1`；未重复 CNIPA、差异分析或查询，未使用 Fixture。
+- 真实 Qwen 返回三个请求字段，但旧原稿仅有 1 个 Markdown 围栏标记且未闭合；确定性合并后只恢复 `TECHNICAL_FIELD`，仍缺 `BENEFICIAL_EFFECTS`、`EMBODIMENTS`。
+- 未自动闭合围栏、未重写已有技术方案、未进行第二次补全、未创建新 Run。Pilot 保持 `PILOT_BLOCKED`，不具备独立交付包冻结条件。
+
+## V0.3.4 Markdown 结构规范化边界
+
+- 只处理首个非空行上的唯一未闭合整篇 Markdown 外层包装；不在末尾补闭合标记，不处理正文中部、嵌套、交错或代码语言不明确的围栏。
+- 原始与规范化 Artifact 分开保存并记录 SHA-256；补全合并后复用同一检查，不增加补全轮次或整篇重生成。
+- 74 项离线测试和 Fake 完整流程通过；Fake 只补全一次并完成 6 项 Claims、Validation 与 Export，不能代表真实外部成功。
+- 真实 Run `20260717145207-c62283c1` 只恢复一次；原围栏为第 72 行正文中部 `mermaid`，按 `ambiguous_markdown_fence` 停止。未调用 Qwen、未重复 CNIPA 或差异分析、未使用 Fixture，原始与上游 Hash 不变。
+- 完整结构化 Section Schema、正文中部代码围栏的窄合同、检索召回和专业文书质量仍保持后置；Pilot 为 `PILOT_BLOCKED`，不具备独立交付包验收条件。

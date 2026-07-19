@@ -1,0 +1,173 @@
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from patent_agent.adapters.cnipa import CnipaAdapter
+from patent_agent.adapters.qwen import QwenAdapter
+from patent_agent.config import load_config
+from patent_agent.doctor import run_doctor
+from patent_agent.errors import ConfigurationError, PatentAgentError, SearchError
+from patent_agent.runner import PatentRunner, RunStore, status_payload
+
+
+def _common(parser: argparse.ArgumentParser, *, allow_fake: bool = True) -> None:
+    parser.add_argument("--config", type=Path, default=None, help="YAML 配置文件路径")
+    parser.add_argument("--env-file", type=Path, default=None, help="被 Git 忽略的 dotenv 文件路径")
+    if allow_fake:
+        parser.add_argument("--fake", action="store_true", help="使用确定性离线 Adapter")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m patent_agent",
+        description="独立运行的本地专利交底书与权利要求草案 Agent",
+        epilog=(
+            "请从仓库根目录运行。新 Run 会在人工选择一个专利点时以状态码 10 暂停，"
+            "随后可在新进程中 Resume。输出位于 runs/<run_id>/。Fake 模式只使用带明确标记的 "
+            "Fixture；真实 CNIPA 不会自动降级，除非显式传入 --allow-cnipa-fixture-fallback。"
+            "默认工作流模式为 flow_first；需要失败关闭时使用 --workflow-mode strict。"
+            "状态码：0 成功；10 等待人工输入；20 配置/输入错误；21 模型错误；"
+            "22 解析/合同错误；23 检索错误；24 阻断性质量错误；25 必需 DOCX 错误；70 内部错误。"
+        ),
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    doctor = sub.add_parser(
+        "doctor",
+        help="检查本地依赖和 Qwen 连通性",
+        description="检查 Python、Node、浏览器、导出依赖和 Qwen；--fake 为完全离线路径。",
+    )
+    _common(doctor)
+    doctor.add_argument("--skip-qwen", action="store_true", help="跳过 Qwen 配置与连通性检查")
+    doctor.add_argument("--live-cnipa", action="store_true", help="同时执行一次真实 CNIPA 查询")
+    doctor.add_argument("--cnipa-query", default="缓存调度")
+
+    run = sub.add_parser(
+        "run",
+        help="启动新 Case 并在专利点选择处暂停",
+        description="快照 Case、生成候选、持久化人工中断，并以状态码 10 退出。",
+    )
+    _common(run)
+    run.add_argument("--case", type=Path, required=True)
+    run.add_argument(
+        "--workflow-mode",
+        choices=("flow_first", "strict"),
+        default=None,
+        help="运行策略；默认 flow_first，strict 保留失败关闭行为",
+    )
+    run.add_argument(
+        "--allow-cnipa-fixture-fallback",
+        action="store_true",
+        help="仅用于明确演示：真实 CNIPA 零结果或失败且无记录时，使用带标记的测试 Fixture",
+    )
+
+    status = sub.add_parser("status", help="显示持久化 Run 状态与 Artifact 路径")
+    _common(status, allow_fake=False)
+    status.add_argument("--run-id", required=True)
+
+    resume = sub.add_parser(
+        "resume",
+        help="提交专利点选择并继续",
+        description="校验唯一选中候选，并从持久化 Run 快照继续。",
+    )
+    _common(resume, allow_fake=False)
+    resume.add_argument("--run-id", required=True)
+    resume.add_argument("--response", type=Path, required=True)
+    resume.add_argument(
+        "--allow-cnipa-fixture-fallback",
+        action="store_true",
+        help="仅用于明确演示：真实 CNIPA 零结果或失败且无记录时，使用带标记的测试 Fixture",
+    )
+
+    smoke_qwen = sub.add_parser(
+        "smoke-qwen",
+        help="执行确定性的真实 Qwen JSON smoke",
+        description="发起一次真实结构化输出请求；不会打印 API Key 或响应正文。",
+    )
+    _common(smoke_qwen, allow_fake=False)
+
+    smoke_cnipa = sub.add_parser(
+        "smoke-cnipa",
+        help="执行一次真实 CNIPA 检索",
+        description="使用 vendored CNIPA 工具。零结果是诚实的查询结果，不是新颖性结论。",
+    )
+    _common(smoke_cnipa, allow_fake=False)
+    smoke_cnipa.add_argument("--query", default="缓存调度")
+
+    return parser
+
+
+def _print(payload) -> None:
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == "status":
+            config = load_config(config_path=args.config, env_file=args.env_file, require_model=False)
+            _print(status_payload(config, args.run_id))
+            return 0
+
+        if args.command == "resume":
+            provisional = load_config(config_path=args.config, env_file=args.env_file, require_model=False)
+            state = RunStore(provisional, args.run_id).load()
+            config = load_config(
+                config_path=args.config,
+                env_file=args.env_file,
+                fake_mode=state.get("provider_mode") == "fake",
+                require_model=state.get("provider_mode") != "fake",
+                workflow_mode=state.get("workflow_mode"),
+            )
+            code = PatentRunner(config).resume(args.run_id, args.response, allow_fixture_fallback=args.allow_cnipa_fixture_fallback)
+            _print(status_payload(config, args.run_id))
+            return code
+
+        if args.command == "doctor":
+            config = load_config(
+                config_path=args.config,
+                env_file=args.env_file,
+                fake_mode=args.fake,
+                require_model=False,
+            )
+            payload = run_doctor(config, skip_qwen=args.skip_qwen, live_cnipa=args.live_cnipa, cnipa_query=args.cnipa_query)
+            _print(payload)
+            return 0 if payload["status"] == "passed" else 20
+        require_model = args.command != "smoke-cnipa"
+        config = load_config(
+            config_path=args.config,
+            env_file=args.env_file,
+            fake_mode=getattr(args, "fake", False),
+            require_model=require_model,
+            workflow_mode=getattr(args, "workflow_mode", None),
+        )
+        if args.command == "run":
+            run_id, code = PatentRunner(config).start(args.case, fake=args.fake, allow_fixture_fallback=args.allow_cnipa_fixture_fallback)
+            _print({"run_id": run_id, "exit_code": code, **status_payload(config, run_id)})
+            return code
+        if args.command == "smoke-qwen":
+            _print(QwenAdapter(config.qwen).smoke_test())
+            return 0
+        if args.command == "smoke-cnipa":
+            result = CnipaAdapter(config.cnipa).search(args.query)
+            _print(result.to_dict())
+            if result.status not in {"success", "zero_results"}:
+                raise SearchError(f"CNIPA smoke failed with status {result.status}: {result.error_message or 'no detail'}")
+            return 0
+        raise ConfigurationError(f"unknown command: {args.command}")
+    except PatentAgentError as exc:
+        _print({"status": "error", "error_type": type(exc).__name__, "message": str(exc), "exit_code": exc.exit_code})
+        return exc.exit_code
+    except KeyboardInterrupt:
+        _print({"status": "error", "error_type": "KeyboardInterrupt", "exit_code": 130})
+        return 130
+    except Exception as exc:
+        _print({"status": "error", "error_type": type(exc).__name__, "message": str(exc), "exit_code": 70})
+        return 70
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

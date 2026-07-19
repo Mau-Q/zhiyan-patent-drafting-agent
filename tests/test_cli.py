@@ -1,0 +1,92 @@
+from __future__ import annotations
+
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from patent_agent.adapters.cnipa import SearchResult
+from patent_agent.cli import build_parser, main
+from patent_agent.config import load_config
+from patent_agent.doctor import is_supported_python, run_doctor
+
+
+class CliTests(unittest.TestCase):
+    def test_doctor_python_range_matches_project_contract(self):
+        self.assertFalse(is_supported_python((3, 11)))
+        self.assertTrue(is_supported_python((3, 12)))
+        self.assertTrue(is_supported_python((3, 14)))
+        self.assertFalse(is_supported_python((3, 15)))
+
+    def test_required_routes_parse(self):
+        parser = build_parser()
+        self.assertEqual(parser.parse_args(["doctor", "--fake"]).command, "doctor")
+        self.assertEqual(parser.parse_args(["run", "--fake", "--case", "demo"]).command, "run")
+        self.assertEqual(parser.parse_args(["status", "--run-id", "r1"]).command, "status")
+        self.assertEqual(parser.parse_args(["resume", "--run-id", "r1", "--response", "selection.json"]).command, "resume")
+        self.assertEqual(
+            parser.parse_args(
+                [
+                    "run",
+                    "--fake",
+                    "--workflow-mode",
+                    "strict",
+                    "--case",
+                    "demo",
+                ]
+            ).workflow_mode,
+            "strict",
+        )
+
+    def test_fixture_fallback_help_includes_zero_results_and_failures(self):
+        parser = build_parser()
+        subparsers = next(action for action in parser._actions if action.dest == "command")
+        for command in ("run", "resume"):
+            command_parser = subparsers.choices[command]
+            fallback = next(
+                action
+                for action in command_parser._actions
+                if action.dest == "allow_cnipa_fixture_fallback"
+            )
+            self.assertIn("零结果或失败", fallback.help)
+
+    def test_smoke_cnipa_does_not_require_qwen_configuration(self):
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            os.environ,
+            {
+                "PATENT_AGENT_RUNS_DIR": str(Path(td) / "runs"),
+                "PATENT_AGENT_OUTPUTS_DIR": str(Path(td) / "outputs"),
+                "QWEN_BASE_URL": "",
+                "QWEN_MODEL_NAME": "",
+                "QWEN_API_KEY": "",
+            },
+            clear=False,
+        ):
+            config = load_config(require_model=False)
+            zero = SearchResult("缓存调度", "zero_results", 0, [], None, None, 0.01)
+            with patch("patent_agent.cli.load_config", return_value=config) as loader, patch(
+                "patent_agent.cli.CnipaAdapter.search", return_value=zero
+            ):
+                self.assertEqual(main(["smoke-cnipa", "--query", "缓存调度"]), 0)
+            self.assertFalse(loader.call_args.kwargs["require_model"])
+
+    def test_doctor_skip_qwen_marks_both_qwen_checks_skipped(self):
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            os.environ,
+            {
+                "PATENT_AGENT_RUNS_DIR": str(Path(td) / "runs"),
+                "PATENT_AGENT_OUTPUTS_DIR": str(Path(td) / "outputs"),
+                "QWEN_BASE_URL": "",
+                "QWEN_MODEL_NAME": "",
+                "QWEN_API_KEY": "",
+            },
+            clear=False,
+        ):
+            payload = run_doctor(load_config(require_model=False), skip_qwen=True)
+        qwen = {row["name"]: row["status"] for row in payload["checks"] if row["name"].startswith("qwen_")}
+        self.assertEqual(qwen, {"qwen_configuration": "skipped", "qwen_connectivity": "skipped"})
+
+
+if __name__ == "__main__":
+    unittest.main()

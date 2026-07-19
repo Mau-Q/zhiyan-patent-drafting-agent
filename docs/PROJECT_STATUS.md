@@ -1,0 +1,72 @@
+# 项目状态
+
+- **项目名称**：专利撰写 Agent
+- **冻结版本**：`1.0.2`
+- **当前阶段**：`PATENT_DRAFTING_AGENT_FLOW_FIRST`
+- **当前状态**：`REAL_FLOW_PASS_WITH_WARNINGS_AND_WINDOWS_PYTHON_3_13_VALIDATED`
+- **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
+- **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
+- **完整设计说明**：[`PATENT_DRAFTING_AGENT_DESIGN.md`](PATENT_DRAFTING_AGENT_DESIGN.md)
+
+## 交付结论
+
+V1.0.2 在 V1.0.1 基础上新增两种工作流模式：默认 `flow_first` 优先在安全边界内形成完整可审阅草案，`strict` 保留原失败关闭语义。best-effort 降级会写入 Run、Warning 和 Manifest；真实 CNIPA 全失败只保存真实失败并继续，不会静默替换为 Fixture。候选专利点新增事实约束，结构化交底书可对无材料依据的定量值执行一次可审计的确定性纠正，CNIPA 增加相关宽化词和页面导航瞬态重试。模式对比和后置优化见 [`WORKFLOW_MODES.md`](WORKFLOW_MODES.md)。
+
+V1.0 冻结后的只读检查确认 5 项缺陷。V1.0.1 已修复 Delivery verifier 对禁止目录和 `.env.example` 密钥形态内容的漏检、Run ID 路径逃逸、Doctor Python 范围误判，以及 Fixture 零结果回退说明不准确；新增对应回归测试。当前源码树进一步实施了原生 Windows 兼容方案：跨平台 Python 安装/Demo 编排、PowerShell 薄入口、原生解释器识别、`npm.cmd`/Puppeteer/Playwright 探测、Windows 字体注册表检查和 UTF-8 子进程边界均已落地。
+
+V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档；具备根许可证、带 Hash 的 Python 锁文件、统一 Delivery verifier、Bootstrap 与一键 Fake Demo。Vendored Skill 的来源提交和 MIT License 完整保留，不需要安装后再次 clone。
+
+当前 Python 合同为 `>=3.12,<3.15`，已在 Apple Silicon macOS 26.4 上实际验证 Python 3.12、3.13、3.14，并在 Windows 11 上验证原生 CPython 3.13.3。Windows Python 3.12/3.14 和 Linux 尚未完成当前源码树矩阵。Python 运行依赖通过 `requirements.lock` 固定精确版本与发行包 Hash；Node 通过现有 `package-lock.json` 和 `npm ci` 固定。Puppeteer 浏览器缓存固定到仓库内被忽略的本地缓存；Bootstrap 显式安装 Puppeteer Chrome，并使用 `python -m playwright install chromium` 安装 Playwright Chromium。
+
+## 验证证据
+
+- Windows 11 + 原生 CPython 3.13.3（`win-amd64`）：PowerShell Bootstrap 完整重放通过；锁定 Python 依赖、项目、`npm ci`、Puppeteer Chrome、Playwright Chromium 和 `pip check` 全部通过。
+- Windows 全量回归：compileall 与 106/106 项测试通过；普通用户无 symlink 权限和 GBK/UTF-8 子进程边界已有回归。
+- Windows `doctor --fake`：整体 `passed`；Python、Node、npm、`mmdc.cmd`、Puppeteer Chrome、文档导出工具和 Playwright Chromium 均通过。
+- Windows Mermaid smoke：vendored `mermaid_render.py` 实际启动 `mmdc.cmd` 与项目本地 Puppeteer Chrome，生成中文 PNG。
+- Windows 最终 Fake Run：`20260719105432-841ec752`；状态码 `10` 人工中断后跨进程 Resume，最终 `demo_completed_with_fixture`。
+- Windows Artifact：6 项 Claims、Claim Validation 0 Issue、Markdown、DOCX 与必需 SHA-256 完整；DOCX SHA-256 `7c74c0f6e6a73c3c71377ab3bf9af846cb17398ca549a3c1a6ca5a0e4d611c66`。
+- Repository verifier 通过；安装态工作区因包含 `.venv`、`runs`、`node_modules` 等本地产物会按设计被 Delivery verifier 拒绝，新增回归确认同一源码的干净交付副本通过。
+- Windows 真实端到端 Run：`20260719115206-841ec752`；真实 `qwen-plus`、真实 vendored CNIPA、无 Fixture，最终 `completed_with_warnings`。
+- 真实 CNIPA 聚合 `partial_with_records`：3 条查询成功、2 条零结果、1 条工具错误，去重后 7 条可比较记录；限制已写入全部下游 Artifact。
+- 真实 Quality Gate 通过；一次确定性移除无依据定量值，一次按 Claim Plan 重建 Claims；最终 5 项 Claims、Claim Validation 0 Issue。
+- 真实 Artifact Manifest Hash 全部复算一致；DOCX CRC 和 `python-docx` 打开检查通过；API Key 精确泄漏匹配为 0。
+- 完整脱敏证据见 [`REAL_EXTERNAL_VALIDATION.md`](REAL_EXTERNAL_VALIDATION.md)。
+
+- 当前开发线 Python 3.14.6：compileall、91/91 测试、repository verifier、Delivery verifier、`doctor --fake` 全部通过。
+- 默认 `flow_first` Fake Run：`20260719095656-841ec752`；状态码 `10` 中断后跨进程 Resume，最终 `demo_completed_with_fixture`，6 项 Claims、Claim Validation 0 Issue、DOCX 成功。
+- 显式 `strict` Fake Run：`20260719095706-841ec752`；同样完成全部阶段，证明严格模式保留原有正常路径。
+- 故障注入覆盖：真实 CNIPA 全失败但不使用 Fixture 的 `flow_first` 完成路径、全部模型阶段不可用的完整 best-effort 路径、Claims 模型失败的确定性最小草案、交底书单次恢复仍不完整的最小结构化补齐。
+- 本阶段未调用新的真实 Qwen 或真实 CNIPA；历史真实证据保持不变。
+
+- V1.0.1 环境 Python 3.14.6：compileall、84/84 测试、repository verifier、Delivery verifier、`doctor --fake` 全部通过。
+- 交付归档测试覆盖 UTF-8 中文文件名、文件内容、可执行位、CRC 和父路径拒绝。
+- 新增回归确认源码包中的 `runs/` 等禁止目录会失败、`.env.example` 密钥形态值会失败、Run ID 不能越出 `runs/`、Doctor 只接受 Python 3.12/3.13/3.14。
+- 修复后 Fake Run：`20260717165038-841ec752`；先以状态码 `10` 到达人工选择，再跨进程 Resume，最终为 `demo_completed_with_fixture`。
+- Python 3.12 干净虚拟环境：锁定安装、项目安装、compileall、77/77 测试通过。
+- Python 3.13 干净交付目录：锁定安装、`npm ci`、Playwright Chromium、Delivery verifier、77/77 测试通过。
+- 干净环境 Fake Run：`20260717162404-841ec752`；先以状态码 `10` 到达人工选择，再跨进程 Resume。
+- Fake 最终状态：`demo_completed_with_fixture`；Fixture 明确标记为非真实 CNIPA。
+- Fake Artifact：结构化交底书完整；程序生成 Markdown；DOCX 成功；2 项独立规划；6 项方法/系统 Claims；Claim Validation 通过且 0 Issue；所需 SHA-256 完整。
+- 真实 Qwen smoke：`qwen-plus` 结构化返回 `status=ok`。
+- 真实 CNIPA smoke：查询“专利文书生成”，状态 `zero_results`，0 条记录，诚实视为外部查询成功，不升级为查新结论。
+
+## 错误场景证据
+
+当前 106 项测试覆盖真实模式缺配置、Qwen 认证失败、Qwen 非法 JSON、候选事实约束、空材料、无效专利点选择、原 Case 删除后 Resume、CNIPA 全部零结果、部分超时、页面导航重试、全部故障、Fixture 未授权、结构化交底书缺字段与一次定量值纠正、Claims 依赖错误、DOCX 必需/可选失败语义，以及交付门禁、源码树归档、Python 范围、Run 路径、Windows 虚拟环境布局、PowerShell/UTF-8、`mmdc.cmd` 和浏览器探测回归。
+
+## 安全与交付边界
+
+- `.env`、API Key、`.venv/`、`node_modules/`、`runs/`、`local_cases/`、`outputs/`、日志、缓存、真实材料和真实生成文书不得进入归档。
+- Delivery verifier 检查必需文件、许可证、上游提交、绝对路径、明显密钥、依赖锁、核心导入、CLI、DisclosureSections、Claim Validation 和第三方声明。
+- 有 Git 元数据时，归档通过 `scripts/build_delivery.py` 从最终干净 commit 生成；正式源码包缺少 `.git` 时，脚本使用明确禁止项过滤源码树。两种路径都在临时目录解压并运行 Delivery verifier；`dist/` 保持忽略。
+- 不 push commit 或标签，不自动进入后续质量优化或新 Pilot。
+
+## 已知限制
+
+- CNIPA 可能零结果、部分超时、WAF/验证或全部故障；无可比较记录时不形成正式查新结论。
+- 交底书与权利要求是 AI 辅助草案，必须由专利专业人员审核。
+- DOCX 不保证跨平台视觉一致性，默认字体在部分系统不可用，自动逐页视觉 QA 未实现。
+- 原生 Windows 当前仅完成 CPython 3.13 实机验收；3.12/3.14、默认字体缺失时的 Office/WPS 显示和自动逐页视觉 QA 尚未完成。
+- `npm ci` 当前报告 8 个不阻断运行的上游依赖告警（6 moderate、2 high）；冻结阶段未执行不安全的自动升级或 `npm audit fix`。
+- OCR、复杂版面、第二检索源、支撑矩阵、NLI、充分公开判断、授权概率、法律意见、审查意见答复、FTO、多法域、前端/Web API、部署、数据库、多用户、RAG 和多 Agent 均不在 V1.0。

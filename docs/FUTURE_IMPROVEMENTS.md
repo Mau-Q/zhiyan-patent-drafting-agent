@@ -4,6 +4,35 @@
 
 默认 `flow_first` 的实现边界、与 `strict` 的对比以及字段支撑、降级等级、受限修复轮次、Claim 类型/层级、Claim–Evidence、差异覆盖、真实案例统计、DOCX 视觉 QA 和阶段级策略配置等待优化项，统一维护在 [`WORKFLOW_MODES.md`](WORKFLOW_MODES.md)。这些优化不得弱化真实与 Fixture 的证据边界。
 
+## 下一阶段建议：strict 真实验收
+
+V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真实 Run `20260719115206-841ec752` 最终为 `completed_with_warnings`，期间发生一次无依据定量值的确定性纠正和一次 Claims 确定性重建。当前 `strict` 只有完整 Fake 正常路径、离线测试和故障语义证据，尚无真实 Qwen + CNIPA 端到端成功记录。因此，下一阶段的主要质量缺口是 `strict` 真实验收，而不是继续扩大 `flow_first` 的降级范围。
+
+建议冻结公开发布的 V1.0.2 作为交付基线，在获得明确开发授权后使用 `feat/strict-real-validation` 开发线推进；达到以下验收条件后发布 V1.1.0。优化不得放宽 `strict` 的失败关闭语义，应优先改进两种模式共享的 Prompt、Adapter、结构合同和确定性检查，使模型首次输出直接通过 Gate。
+
+优先改进项：
+
+1. 降低候选专利点和结构化交底书生成无材料依据定量值、性能结论或现有技术结论的概率。
+2. 提高 `DisclosureSections` 首次结构合同通过率，保留至多一次、仅针对结构错误的受限修复证据。
+3. 提高 Claim Plan 和 Claims 首次生成质量，使 Claims 无需 best-effort 重建即可通过依赖、引用、覆盖和事实约束检查。
+4. 改进 CNIPA 查询规划、导航瞬态重试、部分失败诊断和逐查询证据，同时保持零结果、WAF、超时和工具错误的真实语义。
+5. 增加 Claim–Evidence 支撑矩阵，明确每项权利要求要素对应的材料片段、说明书章节和检索比较依据。
+6. 使用至少 3 个脱敏且结构不同的真实输入案例重复严格回归，统计首次 Gate 通过率、外部失败率、人工修改量和专业审阅结果。
+
+单个 `strict` 真实验收 Run 必须同时满足：
+
+- `workflow_mode = strict`
+- `best_effort.used = false`
+- 未授权且未使用 Fixture
+- 真实 Qwen 和真实 CNIPA 调用证据完整，外部失败与检索限制如实持久化
+- Quality Gate 通过
+- Claim Validation 为 0 Issue，且未经过确定性 Claims 重建
+- 必需 Artifact 和 Manifest Hash 全部有效
+- DOCX 可生成、可打开；视觉 QA 结果单独记录
+- `.env`、API Key、完整敏感材料、模型请求/响应和生成文书不进入 Git 或公开交付包
+
+`flow_first` 仍需作为回归基线保留，确保 strict 优化不会破坏日常试跑、人工中断/Resume、可审计 best-effort 和 Fixture 证据边界。本节只记录后续方向，不表示 V1.0.2 已具备真实 strict 验收结论，也不自动启动新的真实外部调用。
+
 ## V1.0 独立交付冻结边界
 
 - 当前状态为 `INDEPENDENT_DELIVERY_CANDIDATE_FROZEN`，不自动继续质量优化或新 Pilot。

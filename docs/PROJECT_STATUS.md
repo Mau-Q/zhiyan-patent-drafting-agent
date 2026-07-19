@@ -3,9 +3,11 @@
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
 - **当前阶段**：`PATENT_DRAFTING_AGENT_FLOW_FIRST`
-- **当前状态**：`REAL_FLOW_PASS_WITH_WARNINGS_AND_WINDOWS_PYTHON_3_13_VALIDATED`
+- **当前状态**：`PUBLIC_V1_0_2_RELEASED_STRICT_REAL_VALIDATION_DEFERRED`
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
+- **公开仓库**：[`Mau-Q/zhiyan-patent-drafting-agent`](https://github.com/Mau-Q/zhiyan-patent-drafting-agent)
+- **正式 Release**：[`v1.0.2`](https://github.com/Mau-Q/zhiyan-patent-drafting-agent/releases/tag/v1.0.2)
 - **完整设计说明**：[`PATENT_DRAFTING_AGENT_DESIGN.md`](PATENT_DRAFTING_AGENT_DESIGN.md)
 
 ## 交付结论
@@ -39,6 +41,15 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 - 故障注入覆盖：真实 CNIPA 全失败但不使用 Fixture 的 `flow_first` 完成路径、全部模型阶段不可用的完整 best-effort 路径、Claims 模型失败的确定性最小草案、交底书单次恢复仍不完整的最小结构化补齐。
 - 本阶段未调用新的真实 Qwen 或真实 CNIPA；历史真实证据保持不变。
 
+## 后续改进冻结决议
+
+- V1.0.2 保持当前公开交付基线，不继续修改运行语义或自动启动新 Pilot。
+- 下一阶段优先补齐 `strict` 的真实 Qwen + CNIPA 端到端验收；现有真实成功证据属于默认 `flow_first`，且状态为 `completed_with_warnings`，不得表述为 strict 已通过。
+- 建议开发分支为 `feat/strict-real-validation`，目标版本为 V1.1.0；优化重点是共享 Prompt、Adapter、结构合同、Claims 首次质量、CNIPA 诊断和 Claim–Evidence，不放宽 strict 的失败关闭边界。
+- 单次 strict 验收要求 `best_effort.used=false`、不使用 Fixture、Quality Gate 通过、Claim Validation 0 Issue、无需 Claims 重建、Manifest Hash 有效且 DOCX 可打开。
+- 正式验收至少覆盖 3 个脱敏且结构不同的真实输入案例，并记录首次 Gate 通过率、外部失败率、人工修改量和专业审阅结果。
+- 完整优先级、验收矩阵和安全边界见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)。
+
 - V1.0.1 环境 Python 3.14.6：compileall、84/84 测试、repository verifier、Delivery verifier、`doctor --fake` 全部通过。
 - 交付归档测试覆盖 UTF-8 中文文件名、文件内容、可执行位、CRC 和父路径拒绝。
 - 新增回归确认源码包中的 `runs/` 等禁止目录会失败、`.env.example` 密钥形态值会失败、Run ID 不能越出 `runs/`、Doctor 只接受 Python 3.12/3.13/3.14。
@@ -60,7 +71,7 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 - `.env`、API Key、`.venv/`、`node_modules/`、`runs/`、`local_cases/`、`outputs/`、日志、缓存、真实材料和真实生成文书不得进入归档。
 - Delivery verifier 检查必需文件、许可证、上游提交、绝对路径、明显密钥、依赖锁、核心导入、CLI、DisclosureSections、Claim Validation 和第三方声明。
 - 有 Git 元数据时，归档通过 `scripts/build_delivery.py` 从最终干净 commit 生成；正式源码包缺少 `.git` 时，脚本使用明确禁止项过滤源码树。两种路径都在临时目录解压并运行 Delivery verifier；`dist/` 保持忽略。
-- 不 push commit 或标签，不自动进入后续质量优化或新 Pilot。
+- V1.0.2 已发布到公开 GitHub 仓库；后续代码、标签或 Release 变更必须经过明确授权，不自动进入质量优化或新 Pilot。
 
 ## 已知限制
 

@@ -39,3 +39,11 @@
 W1–W3 已完成：跨平台 Python 安装/Demo 编排、PowerShell 薄入口、Doctor/字体/Node/浏览器探测、UTF-8 子进程边界和中文 Windows 文档均已实施。W4 已在 Windows 11 + 原生 CPython 3.13.3 上完成单版本验收：初始 100 项测试和 V1.0.2 最终 106/106 回归、PowerShell Bootstrap、Repository verifier、干净源码包 Delivery verifier、Doctor、Mermaid PNG smoke、Fake 状态码 `10` 中断、跨进程 Resume、Claims/Validation、Markdown/DOCX 和 Hash 全部通过。
 
 后续 Gate 只剩 Windows Python 3.12/3.14、不同字体与 Office/WPS 组合、自动逐页视觉 QA，以及完成完整矩阵后的新版本交付归档。V1.0.2 已有 commit、tag 和公开 Release，但只承载 Windows Python 3.13 的实机证据；未完成剩余 Gate 前，不扩大为整个 Windows Python 合同的正式支持。
+
+## 阶段 8：V1.1.0 strict 质量提升与真实验收
+
+V1.0.2 继续作为公开冻结基线，新开发使用 `codex/strict-real-validation` 分支。先建立可重复质量评测 Harness，再按“材料忠实度与字段来源 → 首次结构通过 → CNIPA 检索与差异覆盖 → Claim Plan/Claims → Claim–Evidence 支撑矩阵 → 多案例专业审阅”的依赖顺序推进。完整优先级、指标定义和阶段 Gate 见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)。
+
+本阶段先使用 Synthetic/Fake/Fixture 做离线开发和故障覆盖；真实 Qwen/CNIPA 运行必须另行明确授权，并使用 Git 忽略目录中的脱敏 Case。先完成 1 个 `strict` 真实 Run 的全部 Gate，再扩展到至少 3 个结构不同的 Case。不得重复运行后挑选最好结果，不得把 Fixture、零结果、部分失败或自动 Gate 转述为专业法律结论。
+
+V1.1.0 冻结要求 P0/P1 全部达标、`flow_first` 回归无退化、每个正式验收 Run 均未使用 best-effort 或 Fixture、Claims 无确定性重建、Claim Validation 为 0 Issue、支撑矩阵无未解决阻断项、Artifact/Manifest Hash 有效、DOCX 可打开，并完成专业人员审阅记录。DOCX 自动逐页视觉 QA 和完整跨平台矩阵属于 P2，可独立后续实施，不能替代内容质量 Gate。

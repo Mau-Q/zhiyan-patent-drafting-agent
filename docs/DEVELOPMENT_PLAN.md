@@ -42,8 +42,8 @@ W1–W3 已完成：跨平台 Python 安装/Demo 编排、PowerShell 薄入口�
 
 ## 阶段 8：V1.1.0 strict 质量提升与真实验收
 
-V1.0.2 继续作为公开冻结基线，新开发使用 `codex/strict-real-validation` 分支。先建立可重复质量评测 Harness，再按“材料忠实度与字段来源 → 首次结构通过 → CNIPA 检索与差异覆盖 → Claim Plan/Claims → Claim–Evidence 支撑矩阵 → 多案例专业审阅”的依赖顺序推进。完整优先级、指标定义和阶段 Gate 见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)。
+V1.0.2 继续作为公开冻结基线，新开发使用 `codex/strict-real-validation` 分支。阶段 8 先保证流程完整，不先建设新的质量评测平台或同时实现 Claim–Evidence、深层语义检查、自动视觉 QA 和平台矩阵。复用现有 106 项测试、Fake/Fixture、Run 状态和 Manifest 作为 Harness，完整优先级见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)。
 
-本阶段先使用 Synthetic/Fake/Fixture 做离线开发和故障覆盖；真实 Qwen/CNIPA 运行必须另行明确授权，并使用 Git 忽略目录中的脱敏 Case。先完成 1 个 `strict` 真实 Run 的全部 Gate，再扩展到至少 3 个结构不同的 Case。不得重复运行后挑选最好结果，不得把 Fixture、零结果、部分失败或自动 Gate 转述为专业法律结论。
+本阶段先重放现有 Fake `flow_first` 和 Fake `strict` 完整路径；真实 Qwen/CNIPA 运行必须另行明确授权，并使用 Git 忽略目录中的脱敏 Case。随后执行 1 个真实 `strict` Run，按实际停止阶段做最小修复和对应离线回归，再复验同一 Case。单 Case 完整通过后才扩展到至少 3 个结构不同的 Case。
 
-V1.1.0 冻结要求 P0/P1 全部达标、`flow_first` 回归无退化、每个正式验收 Run 均未使用 best-effort 或 Fixture、Claims 无确定性重建、Claim Validation 为 0 Issue、支撑矩阵无未解决阻断项、Artifact/Manifest Hash 有效、DOCX 可打开，并完成专业人员审阅记录。DOCX 自动逐页视觉 QA 和完整跨平台矩阵属于 P2，可独立后续实施，不能替代内容质量 Gate。
+V1.1.0 冻结首先要求完整流程 Gate：`flow_first` 回归无退化、正式验收 Run 均未使用 best-effort 或 Fixture、Claims 无确定性重建、Claim Validation 为 0 Issue、Artifact/Manifest Hash 有效且 DOCX 可打开。Claim–Evidence 支撑矩阵、深层专业质量优化、自动逐页视觉 QA 和完整跨平台矩阵全部后置，不能在流程尚未完整前扩大实现。

@@ -49,10 +49,10 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 
 - V1.0.2 保持当前公开交付基线，不继续修改运行语义或自动启动新 Pilot。
 - 下一阶段优先补齐 `strict` 的真实 Qwen + CNIPA 端到端验收；现有真实成功证据属于默认 `flow_first`，且状态为 `completed_with_warnings`，不得表述为 strict 已通过。
-- 建议开发分支为 `codex/strict-real-validation`，目标版本为 V1.1.0；先建立可重复质量评测 Harness，再依次改进材料忠实度与字段来源、首次结构通过、CNIPA/差异覆盖、Claims 首次质量和 Claim–Evidence，不放宽 strict 的失败关闭边界。
+- 建议开发分支为 `codex/strict-real-validation`，目标版本为 V1.1.0；复用现有测试和 Run 证据，先跑通 1 个真实 `strict` 完整流程，只对实际阻断做最小修改，不放宽 strict 的失败关闭边界。
 - 单次 strict 验收要求 `best_effort.used=false`、不使用 Fixture、Quality Gate 通过、Claim Validation 0 Issue、无需 Claims 重建、Manifest Hash 有效且 DOCX 可打开。
-- 正式验收至少覆盖 3 个脱敏且结构不同的真实输入案例，并记录阶段级首次通过率、修复率、降级率、外部失败率、Claim 要素支撑覆盖率、人工修改量和专业审阅结果；不得重复运行后只保留最好结果。
-- 质量优先级分为 P0 评测/真实性/首次结构通过、P1 检索/差异/Claims/支撑/专业审阅和 P2 DOCX 视觉/平台矩阵；P2 不能替代 V1.1.0 的 strict 内容质量 Gate。
+- 单 Case 完整通过后才扩展到至少 3 个脱敏且结构不同的真实输入案例，记录完成/阻断阶段、修复和降级使用、外部状态、Claim Validation、Artifact 完整性及人工修改量。
+- Claim–Evidence、深层语义判断、专业评分体系、DOCX 自动视觉 QA 和平台矩阵全部后置；不在完整流程跑通前建设复杂质量平台。
 - 完整优先级、验收矩阵和安全边界见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)。
 
 ### V1.0.1 历史交付证据

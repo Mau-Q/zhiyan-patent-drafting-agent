@@ -1,3 +1,41 @@
+# PATENT_DRAFTING_AGENT_V1_0_2_RELEASE_AND_REAL_VALIDATION
+
+## 结论
+
+V1.0.2 已作为公开交付基线发布。默认 `flow_first` 已在 Windows 11 + 原生 CPython 3.13.3 上完成一次真实 Qwen + vendored CNIPA 端到端验收，未授权或使用 Fixture，最终状态为 `completed_with_warnings`。该证据证明真实外部能力和完整编排路径可用，但不等于 `strict` 真实验收通过，也不替代专利专业审核。
+
+当前状态为 `PUBLIC_V1_0_2_RELEASED_STRICT_REAL_VALIDATION_DEFERRED`；下一阶段以 V1.1.0 的 `strict` 真实验收为目标，不自动启动新的外部调用。
+
+## 验证证据
+
+- 版本：`1.0.2`；Release tag：`v1.0.2`；
+- compileall：通过；
+- 全量测试：106/106 通过；
+- Repository verifier：通过；
+- 干净源码包 Delivery verifier：通过；
+- Windows `doctor --fake`、Mermaid PNG smoke、Fake 中断/Resume：通过；
+- 真实 Run：`20260719115206-841ec752`；
+- Qwen：真实 `qwen-plus`，状态 `passed`；
+- CNIPA：真实 vendored 工具，聚合 `partial_with_records`；
+- 查询结果：3 条成功、2 条零结果、1 条工具错误，去重后 7 条可比较记录；
+- Fixture：未授权、未使用；
+- Quality Gate：最终通过；发生一次无依据定量值确定性移除；
+- Claims：发生一次按 Claim Plan 的确定性重建，最终 5 项、Claim Validation 0 Issue；
+- Artifact Manifest Hash：全部复算一致；
+- DOCX：CRC 与 `python-docx` 打开检查通过；
+- 安全复验：Run 内无 `.env`，API Key 精确泄漏匹配为 0；
+- 验收判定：`REAL_FLOW_PASS_WITH_WARNINGS`。
+
+## 保留限制
+
+- 该真实成功证据属于默认 `flow_first`，不是 `strict`；
+- CNIPA 存在部分失败，不能升级为完整查新或法律结论；
+- Claims 经过一次确定性重建，不满足下一阶段 strict 首次通过 Gate；
+- DOCX 未完成自动逐页视觉 QA；
+- Windows Python 3.12/3.14、不同字体及 Office/WPS 组合仍待矩阵验收。
+
+---
+
 # PATENT_DRAFTING_AGENT_WINDOWS_COMPATIBILITY_PYTHON_3_13
 
 ## 结论
@@ -83,7 +121,7 @@
 
 ## 结论
 
-V1.0 冻结后的缺陷检查确认 2 项 P1 和 3 项 P2。V1.0.1 完成全部修复，并加入原生 Windows 兼容重构方案与可复现交付归档脚本。Windows 方案当前只规划、不实施；未增加业务功能、未修改 vendored Skill、未调用真实 Qwen 或真实 CNIPA、未 push。当前状态为 `INDEPENDENT_DELIVERY_CANDIDATE_FROZEN`。
+V1.0 冻结后的缺陷检查确认 2 项 P1 和 3 项 P2。V1.0.1 完成全部修复，并加入原生 Windows 兼容重构方案与可复现交付归档脚本。Windows 方案在该阶段只规划、不实施；未增加业务功能、未修改 vendored Skill、未调用真实 Qwen 或真实 CNIPA、未 push。该阶段当时状态为 `INDEPENDENT_DELIVERY_CANDIDATE_FROZEN`。
 
 ## 修复内容
 
@@ -120,7 +158,7 @@ V1.0 冻结后的缺陷检查确认 2 项 P1 和 3 项 P2。V1.0.1 完成全部�
 
 ## 结论
 
-专利撰写 Agent 已完成 V1.0 独立交付候选收敛。核心业务功能未增加或删减；修改范围只涉及版本、锁定依赖、安装隔离、交付校验、中文文档和两个失败关闭测试。状态冻结为 `INDEPENDENT_DELIVERY_CANDIDATE_FROZEN`。
+专利撰写 Agent 已完成 V1.0 独立交付候选收敛。核心业务功能未增加或删减；修改范围只涉及版本、锁定依赖、安装隔离、交付校验、中文文档和两个失败关闭测试。该阶段状态冻结为 `INDEPENDENT_DELIVERY_CANDIDATE_FROZEN`。
 
 - 初始 HEAD：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - 版本：`1.0.0`

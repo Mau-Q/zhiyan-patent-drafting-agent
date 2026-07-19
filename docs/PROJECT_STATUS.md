@@ -22,6 +22,8 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 
 ## 验证证据
 
+### V1.0.2 当前发布证据
+
 - Windows 11 + 原生 CPython 3.13.3（`win-amd64`）：PowerShell Bootstrap 完整重放通过；锁定 Python 依赖、项目、`npm ci`、Puppeteer Chrome、Playwright Chromium 和 `pip check` 全部通过。
 - Windows 全量回归：compileall 与 106/106 项测试通过；普通用户无 symlink 权限和 GBK/UTF-8 子进程边界已有回归。
 - Windows `doctor --fake`：整体 `passed`；Python、Node、npm、`mmdc.cmd`、Puppeteer Chrome、文档导出工具和 Playwright Chromium 均通过。
@@ -35,7 +37,9 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 - 真实 Artifact Manifest Hash 全部复算一致；DOCX CRC 和 `python-docx` 打开检查通过；API Key 精确泄漏匹配为 0。
 - 完整脱敏证据见 [`REAL_EXTERNAL_VALIDATION.md`](REAL_EXTERNAL_VALIDATION.md)。
 
-- 当前开发线 Python 3.14.6：compileall、91/91 测试、repository verifier、Delivery verifier、`doctor --fake` 全部通过。
+### V1.0.2 发布前 `flow_first` 阶段历史证据
+
+- `flow_first` 模式开发阶段的历史快照（V1.0.2 发布前）使用 Python 3.14.6：compileall、91/91 测试、repository verifier、Delivery verifier、`doctor --fake` 全部通过。
 - 默认 `flow_first` Fake Run：`20260719095656-841ec752`；状态码 `10` 中断后跨进程 Resume，最终 `demo_completed_with_fixture`，6 项 Claims、Claim Validation 0 Issue、DOCX 成功。
 - 显式 `strict` Fake Run：`20260719095706-841ec752`；同样完成全部阶段，证明严格模式保留原有正常路径。
 - 故障注入覆盖：真实 CNIPA 全失败但不使用 Fixture 的 `flow_first` 完成路径、全部模型阶段不可用的完整 best-effort 路径、Claims 模型失败的确定性最小草案、交底书单次恢复仍不完整的最小结构化补齐。
@@ -49,6 +53,8 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 - 单次 strict 验收要求 `best_effort.used=false`、不使用 Fixture、Quality Gate 通过、Claim Validation 0 Issue、无需 Claims 重建、Manifest Hash 有效且 DOCX 可打开。
 - 正式验收至少覆盖 3 个脱敏且结构不同的真实输入案例，并记录首次 Gate 通过率、外部失败率、人工修改量和专业审阅结果。
 - 完整优先级、验收矩阵和安全边界见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)。
+
+### V1.0.1 历史交付证据
 
 - V1.0.1 环境 Python 3.14.6：compileall、84/84 测试、repository verifier、Delivery verifier、`doctor --fake` 全部通过。
 - 交付归档测试覆盖 UTF-8 中文文件名、文件内容、可执行位、CRC 和父路径拒绝。

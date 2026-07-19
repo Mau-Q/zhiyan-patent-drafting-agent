@@ -2,9 +2,9 @@
 
 > 文档基线：专利撰写 Agent `1.0.2`
 >
-> 状态基线：`INDEPENDENT_DELIVERY_CANDIDATE_FROZEN`
+> 状态基线：`PUBLIC_V1_0_2_RELEASED_STRICT_REAL_VALIDATION_DEFERRED`
 >
-> 核对日期：2026-07-17
+> 核对日期：2026-07-19
 >
 > 产品形态：独立运行的本地 Agent 工作流与 CLI
 
@@ -658,6 +658,8 @@ parse_error
 
 当前交付以 **CLI + Python 内部对象** 为主，不包含 HTTP API。
 
+Bootstrap 将项目安装到仓库内的 `.venv`，但不会激活当前终端。本章中的 `python` 命令假定已经执行 `source .venv/bin/activate`（macOS/Linux）或 `. .\.venv\Scripts\Activate.ps1`（PowerShell）；也可以分别显式使用 `.venv/bin/python` 或 `& .\.venv\Scripts\python.exe`。
+
 ## 8.1 安装检查
 
 ```bash
@@ -1041,27 +1043,29 @@ Fixture 路径的唯一目的，是在无网络或无真实凭据时验证本地
 
 | 验证项 | 结果 |
 |---|---:|
-| Python 3.14 环境自动化测试 | `84/84 PASS` |
+| 当前 Python 3.14 环境自动化测试 | `106/106 PASS` |
+| Windows 11 + CPython 3.13.3 自动化测试 | `106/106 PASS` |
 | compileall | PASS |
 | Repository verifier | PASS |
-| Delivery verifier | PASS |
+| 干净源码包 Delivery verifier | PASS |
 | `doctor --fake` | PASS |
-| Python 3.12 干净环境测试 | `77/77 PASS` |
-| Python 3.13 干净交付目录测试 | `77/77 PASS` |
+| V1.0 基线 Python 3.12 干净环境测试 | `77/77 PASS` |
+| V1.0 基线 Python 3.13 干净交付目录测试 | `77/77 PASS` |
 | Fake 人工中断与跨进程 Resume | PASS |
 | Fake 最终状态 | `demo_completed_with_fixture` |
 | 结构化交底书 | 完整 |
 | Claim Validation | 通过，0 Issue |
-| 真实 Qwen smoke | `qwen-plus` 结构化返回成功 |
-| 真实 CNIPA smoke | `zero_results`，诚实记录为 0 条 |
+| 真实 `flow_first` 端到端 Run | `completed_with_warnings`，真实 Qwen/CNIPA，无 Fixture |
+| 真实 CNIPA 聚合 | `partial_with_records`，7 条可比较记录并保留部分失败限制 |
+| 真实 Run Claims | 5 项，最终 Claim Validation 0 Issue |
+| 真实 `strict` 端到端验收 | 尚未完成，作为 V1.1.0 目标 |
 
-冻结版已验证 Apple Silicon macOS，Python `3.12`、`3.13`、`3.14`。当前源码树另在 Windows 11 + 原生 CPython 3.13.3 完成 PowerShell Bootstrap、100 项测试、Doctor、Mermaid PNG smoke 和完整 Fake 中断/Resume；Linux与 Windows Python 3.12/3.14 尚未完成当前源码树矩阵。
+冻结版已验证 Apple Silicon macOS，Python `3.12`、`3.13`、`3.14`。当前源码树另在 Windows 11 + 原生 CPython 3.13.3 完成 PowerShell Bootstrap、106 项测试、Doctor、Mermaid PNG smoke、完整 Fake 中断/Resume 和一次真实 `flow_first` 端到端验收；Linux 与 Windows Python 3.12/3.14 尚未完成当前源码树矩阵。
 
-冻结状态：
+当前发布状态：
 
 ```text
-PATENT_DRAFTING_AGENT_V1_0_1_REPACKAGE
-INDEPENDENT_DELIVERY_CANDIDATE_FROZEN
+PUBLIC_V1_0_2_RELEASED_STRICT_REAL_VALIDATION_DEFERRED
 ```
 
 冻结后如发现问题，采用：
@@ -1164,6 +1168,8 @@ Artifact Manifest
 ---
 
 # 附录 A：CLI 快速索引
+
+下表中的 `python` 同样指已激活 `.venv` 后的解释器；未激活时使用第 8 章列出的显式虚拟环境路径。
 
 | 场景 | 入口 |
 |---|---|

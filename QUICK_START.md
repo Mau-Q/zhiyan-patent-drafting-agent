@@ -16,6 +16,21 @@ Windows PowerShell：
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1
 ```
 
+Bootstrap 将项目安装到 `.venv`，但不会激活当前终端。继续执行下文命令前先激活：
+
+```bash
+# macOS/Linux
+source .venv/bin/activate
+```
+
+```powershell
+# Windows PowerShell；只调整当前进程的执行策略
+Set-ExecutionPolicy -Scope Process Bypass
+. .\.venv\Scripts\Activate.ps1
+```
+
+也可以不激活，直接将下文的 `python` 替换为 `.venv/bin/python`（macOS/Linux）或 `& .\.venv\Scripts\python.exe`（PowerShell）。
+
 辅助脚本不会创建或覆盖 `.env`。参考 Skill 已包含在仓库中，不会再次下载。Windows 入口优先选择 `py -3` 注册的原生 CPython；如果 `python` 指向 MSYS/MinGW，脚本会明确拒绝，以免科学计算依赖退回不可复现的源码构建。
 
 ## 2. 检查安装

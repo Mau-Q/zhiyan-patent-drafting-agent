@@ -49,6 +49,21 @@ Windows PowerShell：
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1
 ```
 
+Bootstrap 将项目安装到仓库内的 `.venv`，但不会修改当前终端。继续执行下文命令前先激活该环境：
+
+```bash
+# macOS/Linux
+source .venv/bin/activate
+```
+
+```powershell
+# Windows PowerShell；只调整当前进程的执行策略
+Set-ExecutionPolicy -Scope Process Bypass
+. .\.venv\Scripts\Activate.ps1
+```
+
+如果不希望激活环境，请将下文的 `python` 分别替换为 `.venv/bin/python`（macOS/Linux）或 `& .\.venv\Scripts\python.exe`（PowerShell）。
+
 跨平台 `bootstrap.py` 创建虚拟环境，安装带 Hash 的 Python 锁文件、项目、Node 锁文件、项目本地 Puppeteer Chrome 和 Playwright Chromium。它不会创建或覆盖 `.env`。Windows 入口优先使用 `py -3` 找到原生 CPython，并拒绝使用 MSYS/MinGW Python 冒充标准 Windows 环境，因为后者无法使用锁文件中的标准 Windows Wheel。
 
 ## 配置

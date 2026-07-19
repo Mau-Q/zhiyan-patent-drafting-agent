@@ -36,6 +36,6 @@
 
 ## 阶段 7：原生 Windows 兼容实施
 
-W1–W3 已完成：跨平台 Python 安装/Demo 编排、PowerShell 薄入口、Doctor/字体/Node/浏览器探测、UTF-8 子进程边界和中文 Windows 文档均已实施。W4 已在 Windows 11 + 原生 CPython 3.13.3 上完成单版本验收：PowerShell Bootstrap、100 项测试、Repository verifier、干净源码包 Delivery verifier、Doctor、Mermaid PNG smoke、Fake 状态码 `10` 中断、跨进程 Resume、Claims/Validation、Markdown/DOCX 和 Hash 全部通过。
+W1–W3 已完成：跨平台 Python 安装/Demo 编排、PowerShell 薄入口、Doctor/字体/Node/浏览器探测、UTF-8 子进程边界和中文 Windows 文档均已实施。W4 已在 Windows 11 + 原生 CPython 3.13.3 上完成单版本验收：初始 100 项测试和 V1.0.2 最终 106/106 回归、PowerShell Bootstrap、Repository verifier、干净源码包 Delivery verifier、Doctor、Mermaid PNG smoke、Fake 状态码 `10` 中断、跨进程 Resume、Claims/Validation、Markdown/DOCX 和 Hash 全部通过。
 
-后续 Gate 只剩 Windows Python 3.12/3.14、不同字体与 Office/WPS 组合、自动逐页视觉 QA，以及具备 Git 元数据时的独立 commit/tag/交付归档。未完成这些 Gate 前，只声明 Windows Python 3.13 已验证，不扩大为整个 Windows Python 合同的正式支持。
+后续 Gate 只剩 Windows Python 3.12/3.14、不同字体与 Office/WPS 组合、自动逐页视觉 QA，以及完成完整矩阵后的新版本交付归档。V1.0.2 已有 commit、tag 和公开 Release，但只承载 Windows Python 3.13 的实机证据；未完成剩余 Gate 前，不扩大为整个 Windows Python 合同的正式支持。

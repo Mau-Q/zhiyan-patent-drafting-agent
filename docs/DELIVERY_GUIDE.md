@@ -72,6 +72,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\bootstrap.ps1
 
 两个入口都调用 `scripts/bootstrap.py`。脚本遇到错误会返回非零状态；它不会下载参考 Skill，也不会创建或覆盖 `.env`。安装内容包括 Python 锁文件、项目、`npm ci`、显式 Puppeteer Chrome 和 Playwright Chromium。显式 Puppeteer 步骤用于兼容新版 npm 阻止未授权安装脚本的安全策略。
 
+Bootstrap 将项目安装到 `.venv`，但不会激活当前终端。继续执行本指南中的 `python` 命令前先激活：
+
+```bash
+# macOS/Linux
+source .venv/bin/activate
+```
+
+```powershell
+# Windows PowerShell；只调整当前进程的执行策略
+Set-ExecutionPolicy -Scope Process Bypass
+. .\.venv\Scripts\Activate.ps1
+```
+
+不激活时，macOS/Linux 应显式使用 `.venv/bin/python`，PowerShell 应使用 `& .\.venv\Scripts\python.exe`。
+
 ## 配置
 
 只有真实运行才复制配置样例：
@@ -197,7 +212,7 @@ python -m patent_agent status --run-id <run_id>
 - 原 Case 删除后 Resume：继续使用原 Run ID，不要重建快照。
 - CNIPA 零结果：只解释为当前查询无匹配。
 - CNIPA 部分超时：查看 `prior_art/query_results.json`，下游输出必须保留限制。
-- CNIPA 全部失败：Run 以 `23` 停止，不能描述成零结果检索。
+- CNIPA 全部失败：`strict` 以 `23` 停止；默认 `flow_first` 保存真实失败和空记录，以无可比较记录继续并写入 Warning。两种模式都不能把失败描述成零结果检索。
 - Fixture 未授权：离线 Demo 使用 `run --fake`；只有明确演示才授权回退。
 - 交底书缺字段：查看结构化错误；只允许一次定向补全。
 - Claims 依赖错误：查看 `claim_validation.json`；`strict` 失败关闭，`flow_first` 会保存首次报告、重建一次并重新校验。

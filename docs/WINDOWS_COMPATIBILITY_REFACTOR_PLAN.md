@@ -8,7 +8,7 @@
 - 当前证据：Windows 11、原生 CPython 3.13.3、Node.js 24.18.0、npm 11.16.0
 - 未完成矩阵：Windows Python 3.12/3.14、不同中文字体与 Office/WPS 组合
 
-W1–W3 已实施，W4 已完成 Windows Python 3.13 单版本验收，W5 的完整三版本支持矩阵、正式版本冻结、Git commit/tag 和新交付归档尚未完成。因此当前可以声明“Windows 11 + CPython 3.13 已验证”，不能把 Windows 上整个 `>=3.12,<3.15` 范围一并声明为正式支持。
+W1–W3 已实施，W4 已完成 Windows Python 3.13 单版本验收，相关代码和证据已纳入 V1.0.2 commit、tag 与公开 Release。W5 的完整三版本支持矩阵以及面向完整 Windows Python 合同的新交付冻结仍未完成。因此当前可以声明“Windows 11 + CPython 3.13 已验证”，不能把 Windows 上整个 `>=3.12,<3.15` 范围一并声明为正式支持。
 
 ## 实施结果
 
@@ -18,10 +18,10 @@ W1–W3 已实施，W4 已完成 Windows Python 3.13 单版本验收，W5 的完
 - Doctor 同时检查 npm、`mmdc.cmd`、项目本地 Puppeteer Chrome、Playwright Chromium，并通过 Windows 字体注册表检查配置字体。
 - Python 子进程统一使用 UTF-8 编码边界；PowerShell 入口显式设置 `PYTHONIOENCODING=utf-8` 和 `PYTHONUTF8=1`。
 - 普通 Windows 用户没有符号链接权限时，测试保留其它路径逃逸断言并只跳过无法建立的 symlink 分支。
-- Windows PowerShell 安装入口完整重放通过；100 项项目测试通过；Repository verifier 通过；干净源码包 Delivery verifier 通过。
+- Windows PowerShell 安装入口完整重放通过；W4 初始验收 100 项测试通过，V1.0.2 最终回归扩展到 106/106 通过；Repository verifier 通过；干净源码包 Delivery verifier 通过。
 - 最终 Fake Run `20260719105432-841ec752` 以状态码 `10` 中断后跨进程 Resume，生成 6 项 Claims、0 个 Claim Validation Issue、Markdown、DOCX 和 SHA-256，状态为 `demo_completed_with_fixture`。
 - Mermaid/Puppeteer 实际渲染 smoke 生成中文 PNG，不只检查可执行文件存在。
-- 未调用真实 Qwen 或真实 CNIPA；Fixture 仍明确标记为非真实外部证据。
+- W4 初始兼容阶段未调用真实 Qwen 或真实 CNIPA，Fixture 仍明确标记为非真实外部证据；后续 V1.0.2 真实验收的脱敏结论单独记录在 `REAL_EXTERNAL_VALIDATION.md`。
 
 ## 一、当前兼容性缺口
 
@@ -176,7 +176,7 @@ scripts/
 | 平台 | Python | 离线测试 | Fake Demo | DOCX | Qwen smoke | CNIPA smoke |
 |---|---:|---|---|---|---|---|
 | Windows 11 | 3.12 | 待验证 | 待验证 | 待验证 | 待验证 | 待验证 |
-| Windows 11 | 3.13 | 100/100 通过 | 通过 | 生成成功 | 本阶段未调用 | 本阶段未调用 |
+| Windows 11 | 3.13 | 106/106 通过 | 通过 | 生成成功 | Smoke 与完整 Run 均通过 | Smoke 通过；完整 Run 部分成功并保留限制 |
 | Windows 11 | 3.14 | 待验证 | 待验证 | 待验证 | 待验证 | 待验证 |
 | Apple Silicon macOS | 已支持范围 | 回归 | 回归 | 回归 | 不强制重跑 | 不强制重跑 |
 

@@ -23,7 +23,7 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 
 ## 验证证据
 
-### 2026-07-20 审核闭环与修订效率（开发分支完成）
+### 2026-07-20 审核闭环与修订效率（已合并 `main`）
 
 - 新增 `prepare-revision`，从已完成 Run 生成被 Git 忽略的修订工作区，集中展示 Quality Gate、Claim Validation、Run Warning、Claim–Evidence 定位数量和可直接执行的 `revalidate` 命令。
 - 工作区先校验父 Manifest，并记录父 Run state、输入、Claims 与所有复制文件 Hash；拒绝写到配置 `outputs_dir` 之外或覆盖已有目录。

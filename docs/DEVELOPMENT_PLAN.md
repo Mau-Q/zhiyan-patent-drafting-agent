@@ -48,7 +48,7 @@ V1.0.2 继续作为公开冻结基线。阶段 8 的质量改进已于 2026-07-2
 
 V1.1.0 的完整流程 Gate 已满足：`flow_first` 回归无退化、正式验收 Run 均未使用 best-effort 或 Fixture、Claims 无确定性重建、Claim Validation 为 0 Issue、Artifact/Manifest Hash 有效且 DOCX 可打开。轻量 Claim–Evidence 审核包、无外部调用修订复验和项目级 `3/3` 稳定性确认均已完成；自动语义裁决、深层专业质量优化、自动逐页视觉 QA 和完整跨平台矩阵继续后置。
 
-## 阶段 9：审核闭环与修订效率（开发分支完成）
+## 阶段 9：审核闭环与修订效率（已合并 `main`）
 
 新增 `prepare-revision`：校验已完成 Run 的 Manifest 后，在被忽略的
 `outputs/revisions/` 生成可编辑交底书、Claim Plan、Claims、集中问题摘要、

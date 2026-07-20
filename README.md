@@ -12,9 +12,10 @@
 |---|---|
 | 产品形态 | 本地 Python CLI；无 Web 服务、数据库或多 Agent 平台 |
 | 运行模式 | 默认 `flow_first`；验收使用 `strict`；离线流程使用 `--fake` |
-| 自动化 | `121/121 PASS`；compileall、Repository verifier 通过 |
+| 自动化 | `127/127 PASS`；compileall、Repository verifier 通过 |
 | strict 稳定性 | 3 个结构不同脱敏业务 Case，项目级 Gate `3/3 PASS` |
 | 修订复验 | 两次 `revalidate` 观测约 `1.002s`、`0.996s`；新 Qwen/CNIPA 调用均为 `0/0` |
+| CNIPA 种子基准 | 3 个公开主题、5 件已知相关专利；真实 baseline Micro Recall@3 `0.40` |
 | 已验证环境 | Apple Silicon macOS：Python 3.12/3.13/3.14；Windows 11：原生 CPython 3.13 |
 
 其中两个修订 Case 的独立 GPT 逐项复核由项目所有者接受为项目 Gate 的等效确认。该口径不表示人类专利专业人员已审核，也不构成新颖性、创造性、授权、侵权或其它法律意见。证据见[项目状态](docs/PROJECT_STATUS.md)和[strict 稳定性矩阵](docs/STRICT_STABILITY_MATRIX.md)。
@@ -189,9 +190,32 @@ Agent 自动解释为法律意见。完整合同见[修订与外部审核记录]
 - 真实模式不会静默降级到 Fixture；
 - Fixture 只用于离线 Demo，不能支持新颖性、创造性、授权、侵权或 FTO 结论。
 
+## CNIPA Recall@K 种子基准
+
+仓库包含 3 个公开主题、5 件已知相关专利的可复现种子集。离线命令只验证指标合同：
+
+```bash
+python -m patent_agent benchmark-cnipa --fixture --top-k 3
+```
+
+真实 baseline 不需要 Qwen 配置，只调用 vendored CNIPA：
+
+```bash
+python -m patent_agent benchmark-cnipa \
+  --live \
+  --strategy baseline \
+  --top-k 3
+```
+
+2026-07-20 的真实 baseline Macro/Micro Recall@3 为 `0.50/0.40`，耗时
+`29.109s`。同义词扩展召回下降、特征组合召回持平但更慢、上下位概念出现超时且
+召回更低，因此均未接入正式 Runner。Fixture 指标不得表述为真实召回率，真实部分
+失败报告也只能作为召回下界。完整方法、报告 Hash 和限制见
+[CNIPA 检索召回率种子基准](docs/CNIPA_RECALL_BENCHMARK.md)。
+
 ## 质量与验证
 
-当前轻量 Harness 由 121 项测试、Fake/Fixture 路径、不可变 Run 状态、Claim Validation v2、章节/Claim–Evidence 审核包、Manifest Hash 和 Repository verifier 组成，没有另建复杂评测平台。
+当前轻量 Harness 由 127 项测试、Fake/Fixture 路径、不可变 Run 状态、Claim Validation v2、章节/Claim–Evidence 审核包、CNIPA Recall@K 种子基准、Manifest Hash 和 Repository verifier 组成，没有另建复杂评测平台。
 
 ```bash
 python -m unittest discover -s tests -q
@@ -221,6 +245,7 @@ python scripts/verify_repository.py
 | [工作流模式](docs/WORKFLOW_MODES.md) | `flow_first`、`strict` 与 best-effort 边界 |
 | [项目状态](docs/PROJECT_STATUS.md) | 当前阶段、验证证据和冻结决议 |
 | [strict 稳定性矩阵](docs/STRICT_STABILITY_MATRIX.md) | 3 Case 执行、修订和材料支撑结论 |
+| [CNIPA 召回率种子基准](docs/CNIPA_RECALL_BENCHMARK.md) | 公开已知相关集、Recall@3、真实策略对照和限制 |
 | [完整设计说明书](docs/PATENT_DRAFTING_AGENT_DESIGN.md) | 架构、状态、合同和 Artifact 设计 |
 | [独立交付指南](docs/DELIVERY_GUIDE.md) | 安装、运行、清理和交付验证 |
 | [Windows 兼容方案](docs/WINDOWS_COMPATIBILITY_REFACTOR_PLAN.md) | Windows 原生 Python 与工具链边界 |

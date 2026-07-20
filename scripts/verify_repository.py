@@ -20,7 +20,10 @@ REQUIRED = [
     "docs/DEVELOPMENT_PLAN.md",
     "docs/CHANGELOG.md",
     "docs/FUTURE_IMPROVEMENTS.md",
+    "docs/CNIPA_RECALL_BENCHMARK.md",
     "docs/PHASE_RESULT.md",
+    "benchmarks/cnipa_recall_v1.json",
+    "benchmarks/fixtures/cnipa_recall_fixture_v1.json",
     "demo_cases/fictional_adaptive_cache/case.yaml",
     "patent_agent/__init__.py",
     "patent_agent/claim_workflow.py",
@@ -116,6 +119,7 @@ def main() -> int:
     sys.path.insert(0, str(ROOT))
     try:
         import patent_agent  # noqa: F401
+        import patent_agent.cnipa_benchmark  # noqa: F401
         import patent_agent.runner  # noqa: F401
         imported = True
         detail = ""

@@ -7,6 +7,12 @@ from pathlib import Path
 
 from patent_agent.adapters.cnipa import CnipaAdapter
 from patent_agent.adapters.qwen import QwenAdapter
+from patent_agent.cnipa_benchmark import (
+    BenchmarkFixtureAdapter,
+    default_report_path,
+    load_fixture_results,
+    run_benchmark,
+)
 from patent_agent.config import load_config
 from patent_agent.doctor import run_doctor
 from patent_agent.errors import ConfigurationError, PatentAgentError, SearchError
@@ -178,6 +184,57 @@ def build_parser() -> argparse.ArgumentParser:
     _common(smoke_cnipa, allow_fake=False)
     smoke_cnipa.add_argument("--query", default="缓存调度")
 
+    benchmark_cnipa = sub.add_parser(
+        "benchmark-cnipa",
+        help="运行公开已知相关专利的 CNIPA Recall@K 基准",
+        description=(
+            "Fixture 只验证离线指标合同；--live 才会调用 vendored CNIPA。"
+            "结果数量不等于召回率，报告也不形成新颖性或创造性结论。"
+        ),
+    )
+    _common(benchmark_cnipa, allow_fake=False)
+    benchmark_mode = benchmark_cnipa.add_mutually_exclusive_group(required=True)
+    benchmark_mode.add_argument(
+        "--fixture",
+        action="store_true",
+        help="使用明确标记的离线查询结果快照，不调用真实 CNIPA",
+    )
+    benchmark_mode.add_argument(
+        "--live",
+        action="store_true",
+        help="逐条调用真实 vendored CNIPA 工具并保存外部状态",
+    )
+    benchmark_cnipa.add_argument(
+        "--benchmark",
+        type=Path,
+        default=Path("benchmarks/cnipa_recall_v1.json"),
+        help="公开已知相关专利基准 JSON",
+    )
+    benchmark_cnipa.add_argument(
+        "--fixture-results",
+        type=Path,
+        default=Path("benchmarks/fixtures/cnipa_recall_fixture_v1.json"),
+        help="Fixture 模式使用的查询结果快照 JSON",
+    )
+    benchmark_cnipa.add_argument(
+        "--strategy",
+        action="append",
+        default=None,
+        help="只运行指定 strategy_id；可重复传入，未指定时运行全部策略",
+    )
+    benchmark_cnipa.add_argument(
+        "--top-k",
+        type=int,
+        default=3,
+        help="每条查询纳入召回统计的前 K 条记录，默认 3",
+    )
+    benchmark_cnipa.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="报告 JSON 路径；默认写入被 Git 忽略的 outputs/cnipa_benchmarks/",
+    )
+
     return parser
 
 
@@ -278,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
             payload = run_doctor(config, skip_qwen=args.skip_qwen, live_cnipa=args.live_cnipa, cnipa_query=args.cnipa_query)
             _print(payload)
             return 0 if payload["status"] == "passed" else 20
-        require_model = args.command != "smoke-cnipa"
+        require_model = args.command not in {"smoke-cnipa", "benchmark-cnipa"}
         config = load_config(
             config_path=args.config,
             env_file=args.env_file,
@@ -298,6 +355,46 @@ def main(argv: list[str] | None = None) -> int:
             _print(result.to_dict())
             if result.status not in {"success", "zero_results"}:
                 raise SearchError(f"CNIPA smoke failed with status {result.status}: {result.error_message or 'no detail'}")
+            return 0
+        if args.command == "benchmark-cnipa":
+            benchmark_path = args.benchmark.expanduser().resolve()
+            mode = "fixture" if args.fixture else "real_cnipa"
+            fixture_path = (
+                args.fixture_results.expanduser().resolve()
+                if args.fixture
+                else None
+            )
+            adapter = (
+                BenchmarkFixtureAdapter(load_fixture_results(fixture_path))
+                if fixture_path is not None
+                else CnipaAdapter(config.cnipa)
+            )
+            output_path = (
+                args.output.expanduser().resolve()
+                if args.output is not None
+                else default_report_path(config.outputs_dir, mode=mode)
+            )
+            report = run_benchmark(
+                benchmark_path,
+                adapter,
+                mode=mode,
+                top_k=args.top_k,
+                fixture_path=fixture_path,
+                output_path=output_path,
+                selected_strategy_ids=set(args.strategy or ()),
+            )
+            _print(
+                {
+                    "status": "benchmark_completed",
+                    "mode": report["mode"],
+                    "measurement_status": report["measurement_status"],
+                    "external_complete": report["external_complete"],
+                    "top_k_per_query": report["top_k_per_query"],
+                    "selected_strategy_ids": report["selected_strategy_ids"],
+                    "aggregates": report["aggregates"],
+                    "output_path": report["output_path"],
+                }
+            )
             return 0
         raise ConfigurationError(f"unknown command: {args.command}")
     except PatentAgentError as exc:

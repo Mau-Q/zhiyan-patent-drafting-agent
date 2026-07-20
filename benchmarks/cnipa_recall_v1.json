@@ -1,0 +1,171 @@
+{
+  "schema_version": "cnipa_recall_benchmark_v1",
+  "benchmark_id": "cnipa-public-seed-v1",
+  "description": "用于验证查询策略与 Recall@K 计算合同的小规模公开种子集，不代表完整查新范围。",
+  "curation": {
+    "status": "manually_curated_public_seed",
+    "curated_at": "2026-07-20",
+    "official_search_guidance_url": "https://www.cnipa.gov.cn/jact/front/mailpubdetail.do?sysid=12&transactId=488362",
+    "limitations": [
+      "相关性集合依据公开标题、摘要和既有 CNIPA 返回记录人工建立，尚未经过专利代理师双人复核。",
+      "仅含三个软件相关主题和五件已知相关专利，不能代表全领域检索召回率。",
+      "基准衡量能否找回已知相关记录，不衡量未知相关记录的完整性、查准率或法律结论。"
+    ]
+  },
+  "unsupported_strategies": [
+    {
+      "strategy_id": "classification_assisted",
+      "status": "not_evaluable_with_current_adapter",
+      "reason": "当前 vendored CNIPA 工具只提供关键词入口，PriorArtRecord 也不返回 IPC/CPC 字段；在增加可验证字段检索合同前不得伪造分类号增益。"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "cache-management",
+      "topic": "多级缓存迁移与动态淘汰",
+      "relevant_patents": [
+        {
+          "publication_number": "CN122220262A",
+          "title": "一种基于结构增强预测与强化学习的多级缓存方法和系统",
+          "judgment_basis": "标题直接涉及多级缓存方法，和缓存迁移及分层管理主题相关。",
+          "source_url": "http://epub.cnipa.gov.cn/patent/CN122220262A"
+        },
+        {
+          "publication_number": "CN122309868A",
+          "title": "一种微服务稿件缓存动态管理与淘汰的方法及系统",
+          "judgment_basis": "标题直接涉及缓存动态管理与淘汰，和动态迁移决策主题相关。",
+          "source_url": "http://epub.cnipa.gov.cn/patent/CN122309868A"
+        }
+      ],
+      "strategies": [
+        {
+          "strategy_id": "baseline",
+          "strategy_family": "single_core_phrase",
+          "queries": [
+            "缓存迁移"
+          ]
+        },
+        {
+          "strategy_id": "synonym_expansion",
+          "strategy_family": "synonym",
+          "queries": [
+            "缓存调度",
+            "缓存淘汰"
+          ]
+        },
+        {
+          "strategy_id": "broader_narrower",
+          "strategy_family": "hierarchy",
+          "queries": [
+            "多级缓存",
+            "缓存管理"
+          ]
+        },
+        {
+          "strategy_id": "feature_combination",
+          "strategy_family": "feature_combination",
+          "queries": [
+            "缓存热度预测",
+            "缓存动态淘汰"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "image-path-validation",
+      "topic": "图像路径与图像名称校验",
+      "relevant_patents": [
+        {
+          "publication_number": "CN113434139A",
+          "title": "一种图像打包的处理方法、装置、服务器及存储介质",
+          "judgment_basis": "公开摘要明确包含参考图像路径、图像名称校验和图像路径校验。",
+          "source_url": "http://epub.cnipa.gov.cn/patent/CN113434139A"
+        }
+      ],
+      "strategies": [
+        {
+          "strategy_id": "baseline",
+          "strategy_family": "single_core_phrase",
+          "queries": [
+            "图像路径校验"
+          ]
+        },
+        {
+          "strategy_id": "synonym_expansion",
+          "strategy_family": "synonym",
+          "queries": [
+            "图像路径核验",
+            "图像名称检查"
+          ]
+        },
+        {
+          "strategy_id": "broader_narrower",
+          "strategy_family": "hierarchy",
+          "queries": [
+            "图像打包",
+            "图像信息校验"
+          ]
+        },
+        {
+          "strategy_id": "feature_combination",
+          "strategy_family": "feature_combination",
+          "queries": [
+            "参考图像路径",
+            "图像名称校验"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "multimodal-content-review",
+      "topic": "多模态内容净化与审核",
+      "relevant_patents": [
+        {
+          "publication_number": "CN122113866A",
+          "title": "基于视觉感知增强的多模态PDF内容净化与智能审校系统及方法",
+          "judgment_basis": "标题直接涉及多模态 PDF 内容净化与智能审校。",
+          "source_url": "http://epub.cnipa.gov.cn/patent/CN122113866A"
+        },
+        {
+          "publication_number": "CN121686179A",
+          "title": "多模态内容审核方法及装置、存储介质",
+          "judgment_basis": "标题直接涉及多模态内容审核。",
+          "source_url": "http://epub.cnipa.gov.cn/patent/CN121686179A"
+        }
+      ],
+      "strategies": [
+        {
+          "strategy_id": "baseline",
+          "strategy_family": "single_core_phrase",
+          "queries": [
+            "生成内容可靠性"
+          ]
+        },
+        {
+          "strategy_id": "synonym_expansion",
+          "strategy_family": "synonym",
+          "queries": [
+            "内容审校",
+            "内容审核"
+          ]
+        },
+        {
+          "strategy_id": "broader_narrower",
+          "strategy_family": "hierarchy",
+          "queries": [
+            "多模态内容处理",
+            "多模态内容审核"
+          ]
+        },
+        {
+          "strategy_id": "feature_combination",
+          "strategy_family": "feature_combination",
+          "queries": [
+            "PDF内容净化",
+            "多模态内容审校"
+          ]
+        }
+      ]
+    }
+  ]
+}

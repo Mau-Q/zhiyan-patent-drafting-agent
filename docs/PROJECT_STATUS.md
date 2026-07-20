@@ -2,9 +2,9 @@
 
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
-- **当前阶段**：`PATENT_DRAFTING_AGENT_GROUNDED_CLAIM_QUALITY`
+- **当前阶段**：`PATENT_DRAFTING_AGENT_CNIPA_RECALL_SEED_BENCHMARK`
 - **当前状态**：`DEVELOPMENT_BRANCH_VALIDATED_NOT_PUSHED`
-- **当前源码分支**：`codex/grounded-claim-quality`
+- **当前源码分支**：`codex/cnipa-recall-benchmark`
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
 - **公开仓库**：[`Mau-Q/zhiyan-patent-drafting-agent`](https://github.com/Mau-Q/zhiyan-patent-drafting-agent)
@@ -22,6 +22,27 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 当前 Python 合同为 `>=3.12,<3.15`，已在 Apple Silicon macOS 26.4 上实际验证 Python 3.12、3.13、3.14，并在 Windows 11 上验证原生 CPython 3.13.3。Windows Python 3.12/3.14 和 Linux 尚未完成当前源码树矩阵。Python 运行依赖通过 `requirements.lock` 固定精确版本与发行包 Hash；Node 通过现有 `package-lock.json` 和 `npm ci` 固定。Puppeteer 浏览器缓存固定到仓库内被忽略的本地缓存；Bootstrap 显式安装 Puppeteer Chrome，并使用 `python -m playwright install chromium` 安装 Playwright Chromium。
 
 ## 验证证据
+
+### 2026-07-20 CNIPA Recall@3 公开种子基准（开发分支）
+
+- 新增 `benchmark-cnipa` CLI，Fixture 与真实 CNIPA 模式互斥；不需要 Qwen 配置，
+  默认把报告写入被 Git 忽略的 `outputs/cnipa_benchmarks/`。
+- 基准包含 3 个公开软件主题、5 件事先标注的相关中国发明公布，统计每条查询
+  Top-3 去重并集的 Case、Macro 和 Micro Recall@3，不以返回数量替代召回率。
+- Fixture baseline Macro/Micro Recall@3 为 `0.50/0.40`，扩展策略为 `1.00/1.00`；
+  该结果只证明指标合同，记录来源明确为非实时 CNIPA。
+- 真实 baseline 完整执行 3/3 查询，Macro/Micro Recall@3 为 `0.50/0.40`，
+  外部耗时 `29.109s`。
+- 真实同义词扩展完整执行 6/6 查询，Macro/Micro Recall@3 为 `0/0`，耗时
+  `147.998s`；特征组合完整执行 6/6，召回与 baseline 持平，耗时 `67.434s`；
+  上下位概念只完成 5/6，Micro Recall@3 下界为 `0.20`，耗时 `247.543s`。
+- 没有扩展策略同时改善真实召回和时间效率，因此不修改正式 Runner。分类号辅助
+  因当前 Adapter 无字段检索及 IPC/CPC 返回合同，记录为
+  `not_evaluable_with_current_adapter`。
+- 完整方法、报告 SHA-256 和限制见
+  [`CNIPA_RECALL_BENCHMARK.md`](CNIPA_RECALL_BENCHMARK.md)。
+- 全量 `127/127` 测试、compileall、Repository verifier、Fixture CLI、文档链接和
+  差异格式检查通过；没有创建 Tag、GitHub Release 或 ZIP。
 
 ### 2026-07-20 章节材料定位与 Claims 专业质量门禁（开发分支完成）
 

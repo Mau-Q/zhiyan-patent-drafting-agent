@@ -173,6 +173,28 @@ python -m patent_agent resume \
 
 Windows 真实外部验收的脱敏证据见 [`REAL_EXTERNAL_VALIDATION.md`](REAL_EXTERNAL_VALIDATION.md)。真实 Run、API Key 和生成文书不进入源码交付包。
 
+## CNIPA Recall@K 种子基准
+
+离线验证指标合同：
+
+```bash
+python -m patent_agent benchmark-cnipa --fixture --top-k 3
+```
+
+最小真实 baseline：
+
+```bash
+python -m patent_agent benchmark-cnipa \
+  --live \
+  --strategy baseline \
+  --top-k 3
+```
+
+Fixture 不是真实召回率；真实 `real_partial` 报告也只能作为下界。报告默认写入
+被 Git 忽略的 `outputs/cnipa_benchmarks/`，交付源码只包含公开种子集、Fixture
+合同和方法文档，不包含实时返回报告。方法和当前证据见
+[`CNIPA_RECALL_BENCHMARK.md`](CNIPA_RECALL_BENCHMARK.md)。
+
 ## 返回码
 
 | 状态码 | 含义 |

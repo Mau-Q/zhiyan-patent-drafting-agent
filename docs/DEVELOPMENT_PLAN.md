@@ -71,3 +71,15 @@ Claim–Evidence 定位表、工作区 Hash 和完整 `revalidate` 命令。
 用语、可能不清楚的“该…”在先基础和低词面对应只形成 Warning，避免把启发式检查
 冒充专业法律判断。新 Run、Resume、无外部调用 `revalidate`、修订工作区和 Manifest
 均已接入，全量自动化增至 121 项。
+
+## 阶段 11：CNIPA 检索召回率种子基准（开发分支完成）
+
+新增 `benchmark-cnipa` 本地 CLI、3 个公开主题和 5 件已知相关专利的种子集，
+计算每条查询 Top-K 并集上的 Case Recall、Macro/Micro Recall、查询预算、耗时和
+外部完成状态。Fixture 只验证合同，真实报告独立保存并带输入 Hash。
+
+2026-07-20 完成 baseline、同义词、上下位概念和特征组合真实对照。当前种子集上
+baseline 的 Macro/Micro Recall@3 为 `0.50/0.40`；没有扩展策略同时改善召回和
+耗时，因此不修改正式 Runner 查询规划。分类号辅助因当前 vendored 工具没有字段
+检索入口、返回合同也无 IPC/CPC，明确记录为暂不可测，不伪造增益。全量自动化增至
+127 项，详细证据见 [`CNIPA_RECALL_BENCHMARK.md`](CNIPA_RECALL_BENCHMARK.md)。

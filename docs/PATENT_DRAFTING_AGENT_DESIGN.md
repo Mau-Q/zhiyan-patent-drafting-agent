@@ -756,7 +756,22 @@ python -m patent_agent smoke-cnipa --query "专利文书生成"
 
 Smoke 只验证最小真实调用。CNIPA `zero_results` 属于诚实的查询完成状态，但不表示现有技术不存在。
 
-## 8.8 CLI 返回码
+## 8.9 CNIPA Recall@K 种子基准
+
+```bash
+python -m patent_agent benchmark-cnipa --fixture --top-k 3
+python -m patent_agent benchmark-cnipa \
+  --live \
+  --strategy baseline \
+  --top-k 3
+```
+
+Fixture 模式只验证 Recall 计算合同；真实模式逐条调用 vendored CNIPA，并把
+查询状态、Top-K 记录、耗时和输入 Hash 保存到被忽略的 `outputs/`。当前种子集
+只有 3 个公开主题、5 件已知相关专利，不能支持完整查新或法律结论。详细证据见
+[`CNIPA_RECALL_BENCHMARK.md`](CNIPA_RECALL_BENCHMARK.md)。
+
+## 8.10 CLI 返回码
 
 | 返回码 | 含义 |
 |---:|---|
@@ -779,6 +794,7 @@ python -m patent_agent resume --help
 python -m patent_agent revalidate --help
 python -m patent_agent prepare-revision --help
 python -m patent_agent record-review --help
+python -m patent_agent benchmark-cnipa --help
 ```
 
 ---
@@ -1165,7 +1181,8 @@ PUBLIC_V1_0_2_RELEASED_THREE_CASE_PROJECT_GATE_PASS_OWNER_ACCEPTED_GPT_REVIEW
 6. 权利要求 DOCX、附图编号联动和逐页视觉 QA；
 7. 更强 PDF、复杂表格、图片、图表和 OCR；
 8. 第二检索源及跨源去重，但不得静默替代 CNIPA；
-9. 检索式质量评估和召回分析；
+9. 将已完成的公开 Recall@3 种子基准扩展到更多领域、独立专业标注和可验证
+   IPC/CPC 字段检索；
 10. 补齐原生 Windows Python 3.12/3.14、字体与 Office/WPS 组合验收；
 11. 在明确授权后接入用户现有本地解析服务；
 12. 审查意见答复和特定法域工作流；
@@ -1235,6 +1252,8 @@ Artifact Manifest
 | 提交人工选择 | `python -m patent_agent resume --run-id <run_id> --response <file>` |
 | Qwen Smoke | `python -m patent_agent smoke-qwen --env-file .env` |
 | CNIPA Smoke | `python -m patent_agent smoke-cnipa --query "专利文书生成"` |
+| 离线 CNIPA 召回合同 | `python -m patent_agent benchmark-cnipa --fixture --top-k 3` |
+| 真实 CNIPA baseline | `python -m patent_agent benchmark-cnipa --live --strategy baseline --top-k 3` |
 | 一键 Fake Demo | `./scripts/run_demo.sh` |
 | 仓库校验 | `python scripts/verify_repository.py` |
 | 交付校验 | `python scripts/verify_delivery.py <archive-or-root>` |
@@ -1249,6 +1268,7 @@ Artifact Manifest
 | 主编排与 Run 状态 | `patent_agent/runner.py` |
 | Qwen Adapter | `patent_agent/adapters/qwen.py` |
 | CNIPA Adapter | `patent_agent/adapters/cnipa.py` |
+| CNIPA 召回基准 | `patent_agent/cnipa_benchmark.py`、`benchmarks/cnipa_recall_v1.json` |
 | 文档解析 | `patent_agent/adapters/documents.py` |
 | Fake Adapter | `patent_agent/adapters/fake.py` |
 | 结构化交底书 | `patent_agent/disclosure.py` |
@@ -1262,6 +1282,7 @@ Artifact Manifest
 | 快速开始 | `QUICK_START.md` |
 | 独立交付 | `docs/DELIVERY_GUIDE.md` |
 | 未来改进 | `docs/FUTURE_IMPROVEMENTS.md` |
+| CNIPA Recall@3 证据 | `docs/CNIPA_RECALL_BENCHMARK.md` |
 
 ---
 

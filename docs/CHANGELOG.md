@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- 新增 `benchmark-cnipa`、3 个公开主题/5 件已知相关专利的种子集和 Fixture/真实双模式 Recall@K 报告；结果包含输入 Hash、查询预算、耗时、外部完整性、Macro/Micro Recall 和明确法律边界。
+- 真实 baseline Macro/Micro Recall@3 为 `0.50/0.40`；同义词扩展召回下降，特征组合召回持平但更慢，上下位概念发生超时且召回更低，因此不把任何扩展策略接入正式 Runner。分类号辅助因当前 Adapter 无 IPC/CPC 字段合同保持不可测。
+- 新增 6 项基准与 CLI 回归，全量自动化由 121 项增至 127 项；报告绑定基准/Fixture Hash 且拒绝覆盖既有证据，真实报告只保存在被 Git 忽略的 `outputs/`，文档记录聚合指标和 SHA-256。
 - 新增 `disclosure_evidence_review.json/.md`：为技术问题、技术方案、有益效果和具体实施方式记录稳定段落 ID、源文件 Hash、解析行号及候选摘录；候选定位不自动判定材料支撑。
 - Claim–Evidence 候选位置同步增加稳定段落 ID；两类定位 Artifact 进入 Run Manifest、Status、无外部调用 `revalidate` 和 `prepare-revision` 工作区。
 - Claim Validation 升级为 `claim_validation_v2`：失败关闭正文显式起始编号/`claim_number` 不一致、引用编号/`depends_on` 不一致、保护主题/`claim_type` 漂移和无新增限定的从属项；正文未显式编号时由渲染器确定性补齐。含混用语、可能不清楚的在先基础和低词面对应保持为人工复核 Warning。

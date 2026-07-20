@@ -1,0 +1,162 @@
+{
+  "schema_version": "cnipa_recall_fixture_v1",
+  "description": "确定性离线基准 Fixture；记录使用公开公开号，但不是本次真实 CNIPA 返回结果。",
+  "query_results": {
+    "缓存迁移": [
+      {
+        "publication_number": "CN122220262A",
+        "title": "一种基于结构增强预测与强化学习的多级缓存方法和系统",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN122220262A"
+      },
+      {
+        "publication_number": "CN122339545A",
+        "title": "面向6G卫星互联网的数字孪生推演内容分发方法",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN122339545A"
+      }
+    ],
+    "缓存调度": [
+      {
+        "publication_number": "CN122220262A",
+        "title": "一种基于结构增强预测与强化学习的多级缓存方法和系统",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN122220262A"
+      }
+    ],
+    "缓存淘汰": [
+      {
+        "publication_number": "CN122309868A",
+        "title": "一种微服务稿件缓存动态管理与淘汰的方法及系统",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN122309868A"
+      }
+    ],
+    "多级缓存": [
+      {
+        "publication_number": "CN122220262A",
+        "title": "一种基于结构增强预测与强化学习的多级缓存方法和系统",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN122220262A"
+      }
+    ],
+    "缓存管理": [
+      {
+        "publication_number": "CN122309868A",
+        "title": "一种微服务稿件缓存动态管理与淘汰的方法及系统",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN122309868A"
+      }
+    ],
+    "缓存热度预测": [
+      {
+        "publication_number": "CN122220262A",
+        "title": "一种基于结构增强预测与强化学习的多级缓存方法和系统",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN122220262A"
+      }
+    ],
+    "缓存动态淘汰": [
+      {
+        "publication_number": "CN122309868A",
+        "title": "一种微服务稿件缓存动态管理与淘汰的方法及系统",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN122309868A"
+      }
+    ],
+    "图像路径校验": [
+      {
+        "publication_number": "CN113434139A",
+        "title": "一种图像打包的处理方法、装置、服务器及存储介质",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN113434139A"
+      }
+    ],
+    "图像路径核验": [],
+    "图像名称检查": [
+      {
+        "publication_number": "CN113434139A",
+        "title": "一种图像打包的处理方法、装置、服务器及存储介质",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN113434139A"
+      }
+    ],
+    "图像打包": [
+      {
+        "publication_number": "CN113434139A",
+        "title": "一种图像打包的处理方法、装置、服务器及存储介质",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN113434139A"
+      }
+    ],
+    "图像信息校验": [
+      {
+        "publication_number": "CN113434139A",
+        "title": "一种图像打包的处理方法、装置、服务器及存储介质",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN113434139A"
+      }
+    ],
+    "参考图像路径": [
+      {
+        "publication_number": "CN113434139A",
+        "title": "一种图像打包的处理方法、装置、服务器及存储介质",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN113434139A"
+      }
+    ],
+    "图像名称校验": [
+      {
+        "publication_number": "CN113434139A",
+        "title": "一种图像打包的处理方法、装置、服务器及存储介质",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN113434139A"
+      }
+    ],
+    "生成内容可靠性": [
+      {
+        "publication_number": "CN120509014A",
+        "title": "一种抗数据投毒的CloudVision系统图像生成版权保护方法",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN120509014A"
+      }
+    ],
+    "内容审校": [
+      {
+        "publication_number": "CN122113866A",
+        "title": "基于视觉感知增强的多模态PDF内容净化与智能审校系统及方法",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN122113866A"
+      }
+    ],
+    "内容审核": [
+      {
+        "publication_number": "CN121686179A",
+        "title": "多模态内容审核方法及装置、存储介质",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN121686179A"
+      }
+    ],
+    "多模态内容处理": [
+      {
+        "publication_number": "CN121686179A",
+        "title": "多模态内容审核方法及装置、存储介质",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN121686179A"
+      }
+    ],
+    "多模态内容审核": [
+      {
+        "publication_number": "CN121686179A",
+        "title": "多模态内容审核方法及装置、存储介质",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN121686179A"
+      },
+      {
+        "publication_number": "CN122113866A",
+        "title": "基于视觉感知增强的多模态PDF内容净化与智能审校系统及方法",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN122113866A"
+      }
+    ],
+    "PDF内容净化": [
+      {
+        "publication_number": "CN122113866A",
+        "title": "基于视觉感知增强的多模态PDF内容净化与智能审校系统及方法",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN122113866A"
+      }
+    ],
+    "多模态内容审校": [
+      {
+        "publication_number": "CN122113866A",
+        "title": "基于视觉感知增强的多模态PDF内容净化与智能审校系统及方法",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN122113866A"
+      },
+      {
+        "publication_number": "CN121686179A",
+        "title": "多模态内容审核方法及装置、存储介质",
+        "source_url": "http://epub.cnipa.gov.cn/patent/CN121686179A"
+      }
+    ]
+  }
+}

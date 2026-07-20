@@ -146,7 +146,29 @@ python -m patent_agent smoke-cnipa --query "专利文书生成"
 
 `zero_results` 是诚实的成功查询结果，不表示现有技术不存在。
 
-## 5. 运行真实 Case
+## 5. 运行 CNIPA Recall@K 种子基准
+
+先用 Fixture 验证指标合同；该结果不是真实 CNIPA 召回率：
+
+```bash
+python -m patent_agent benchmark-cnipa --fixture --top-k 3
+```
+
+执行最小真实 baseline，不需要 Qwen 配置：
+
+```bash
+python -m patent_agent benchmark-cnipa \
+  --live \
+  --strategy baseline \
+  --top-k 3
+```
+
+完整 JSON 默认写入被 Git 忽略的 `outputs/cnipa_benchmarks/`。结果数量不等于
+Recall；`real_partial` 表示至少一条查询未完成，召回值只能视为下界。当前种子
+基准、真实对照和报告 Hash 见
+[`docs/CNIPA_RECALL_BENCHMARK.md`](docs/CNIPA_RECALL_BENCHMARK.md)。
+
+## 6. 运行真实 Case
 
 在被忽略的 `local_cases/` 中建立 Case，并让 `case.yaml` 指向材料，然后执行：
 
@@ -165,7 +187,7 @@ python -m patent_agent resume \
 
 正式模式不会自动使用 Fixture。除非明确运行演示，不要添加 `--allow-cnipa-fixture-fallback`；显式添加后，真实 CNIPA 零结果或失败且没有记录时会使用带标记的 Fixture，并把最终状态归类为 Demo。
 
-## 6. 查看 Artifact
+## 7. 查看 Artifact
 
 ```bash
 python -m patent_agent status --run-id <run_id>
@@ -183,7 +205,7 @@ python -m patent_agent status --run-id <run_id>
 
 交底书和权利要求都是需要专业审核的草案。`docx_generated=true` 不等于跨平台视觉 QA 通过；还需分别查看 `render_check_status` 和 `visual_qa_status`。
 
-## 7. 修订与记录审核
+## 8. 修订与记录审核
 
 先生成被忽略的可编辑工作区：
 

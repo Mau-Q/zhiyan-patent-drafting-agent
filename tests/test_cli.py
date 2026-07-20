@@ -68,6 +68,17 @@ class CliTests(unittest.TestCase):
             ).workflow_mode,
             "strict",
         )
+        benchmark = parser.parse_args(
+            [
+                "benchmark-cnipa",
+                "--fixture",
+                "--strategy",
+                "baseline",
+            ]
+        )
+        self.assertEqual(benchmark.command, "benchmark-cnipa")
+        self.assertTrue(benchmark.fixture)
+        self.assertEqual(benchmark.strategy, ["baseline"])
 
     def test_fixture_fallback_help_includes_zero_results_and_failures(self):
         parser = build_parser()
@@ -99,6 +110,49 @@ class CliTests(unittest.TestCase):
                 "patent_agent.cli.CnipaAdapter.search", return_value=zero
             ):
                 self.assertEqual(main(["smoke-cnipa", "--query", "缓存调度"]), 0)
+            self.assertFalse(loader.call_args.kwargs["require_model"])
+
+    def test_fixture_benchmark_does_not_require_qwen_or_live_cnipa(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            os.environ,
+            {
+                "PATENT_AGENT_RUNS_DIR": str(Path(td) / "runs"),
+                "PATENT_AGENT_OUTPUTS_DIR": str(Path(td) / "outputs"),
+                "QWEN_BASE_URL": "",
+                "QWEN_MODEL_NAME": "",
+                "QWEN_API_KEY": "",
+            },
+            clear=False,
+        ):
+            config = load_config(require_model=False)
+            output = Path(td) / "benchmark.json"
+            with patch(
+                "patent_agent.cli.load_config",
+                return_value=config,
+            ) as loader, patch(
+                "patent_agent.cli.CnipaAdapter.search",
+                side_effect=AssertionError("fixture benchmark must not call CNIPA"),
+            ):
+                code = main(
+                    [
+                        "benchmark-cnipa",
+                        "--fixture",
+                        "--benchmark",
+                        str(root / "benchmarks/cnipa_recall_v1.json"),
+                        "--fixture-results",
+                        str(
+                            root
+                            / "benchmarks/fixtures/cnipa_recall_fixture_v1.json"
+                        ),
+                        "--strategy",
+                        "baseline",
+                        "--output",
+                        str(output),
+                    ]
+                )
+            self.assertEqual(code, 0)
+            self.assertTrue(output.is_file())
             self.assertFalse(loader.call_args.kwargs["require_model"])
 
     def test_review_workflow_commands_do_not_require_model_configuration(self):

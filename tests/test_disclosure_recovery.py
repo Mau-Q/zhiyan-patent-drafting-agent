@@ -78,7 +78,7 @@ class DisclosureContractTests(unittest.TestCase):
     def test_missing_required_field_fails_final_validation(self):
         raw = _fake_disclosure_sections()
         raw.pop("technical_field")
-        draft, missing = parse_disclosure_draft(raw)
+        draft, missing, _normalizations = parse_disclosure_draft(raw)
         self.assertEqual(missing, ["technical_field"])
         with self.assertRaises(DisclosureSectionRecoveryError):
             merge_and_validate_disclosure_sections(draft)
@@ -86,7 +86,7 @@ class DisclosureContractTests(unittest.TestCase):
     def test_empty_required_field_is_treated_as_missing(self):
         raw = _fake_disclosure_sections()
         raw["beneficial_effects"] = "  "
-        _draft, missing = parse_disclosure_draft(raw)
+        _draft, missing, _normalizations = parse_disclosure_draft(raw)
         self.assertEqual(missing, ["beneficial_effects"])
 
     def test_empty_optional_drawing_description_passes(self):
@@ -113,9 +113,35 @@ class DisclosureContractTests(unittest.TestCase):
         with self.assertRaises(ParseError):
             parse_disclosure_draft("not-json")
         raw = _fake_disclosure_sections()
-        raw["background"] = ["not", "text"]
+        raw["background"] = ["not", 1]
         with self.assertRaises(ParseError):
             parse_disclosure_draft(raw)
+
+    def test_string_arrays_are_joined_with_auditable_normalization(self):
+        raw = _fake_disclosure_sections()
+        raw["technical_problem"] = ["问题一。", "问题二。"]
+        raw["beneficial_effects"] = ["效果一。", "效果二。"]
+
+        draft, missing, normalizations = parse_disclosure_draft(raw)
+
+        self.assertEqual(missing, [])
+        self.assertEqual(draft.technical_problem, "问题一。\n问题二。")
+        self.assertEqual(draft.beneficial_effects, "效果一。\n效果二。")
+        self.assertEqual(
+            normalizations,
+            [
+                {
+                    "rule": "string_array_to_text",
+                    "field": "technical_problem",
+                    "item_count": 2,
+                },
+                {
+                    "rule": "string_array_to_text",
+                    "field": "beneficial_effects",
+                    "item_count": 2,
+                },
+            ],
+        )
 
     def test_extra_field_and_explanatory_preface_are_rejected(self):
         raw = _fake_disclosure_sections()
@@ -130,7 +156,9 @@ class DisclosureContractTests(unittest.TestCase):
 
 class StructuredRecoveryTests(unittest.TestCase):
     def test_no_missing_fields_need_no_recovery(self):
-        draft, missing = parse_disclosure_draft(_fake_disclosure_sections())
+        draft, missing, _normalizations = parse_disclosure_draft(
+            _fake_disclosure_sections()
+        )
         self.assertEqual(missing, [])
         sections = merge_and_validate_disclosure_sections(draft)
         self.assertEqual(sections.title, _fake_disclosure_sections()["title"])
@@ -139,7 +167,7 @@ class StructuredRecoveryTests(unittest.TestCase):
         raw = _fake_disclosure_sections()
         original_solution = raw["technical_solution"]
         raw.pop("technical_field")
-        draft, _missing = parse_disclosure_draft(raw)
+        draft, _missing, _normalizations = parse_disclosure_draft(raw)
         sections = merge_and_validate_disclosure_sections(
             draft,
             {"technical_field": "恢复后的技术领域。"},
@@ -151,7 +179,7 @@ class StructuredRecoveryTests(unittest.TestCase):
         raw = _fake_disclosure_sections()
         raw.pop("beneficial_effects")
         raw.pop("embodiments")
-        draft, missing = parse_disclosure_draft(raw)
+        draft, missing, _normalizations = parse_disclosure_draft(raw)
         self.assertEqual(missing, ["beneficial_effects", "embodiments"])
         with self.assertRaises(DisclosureSectionRecoveryError):
             merge_and_validate_disclosure_sections(
@@ -163,7 +191,7 @@ class StructuredRecoveryTests(unittest.TestCase):
         for body in ("", "```json\n{}\n```"):
             raw = _fake_disclosure_sections()
             raw.pop("technical_field")
-            draft, _missing = parse_disclosure_draft(raw)
+            draft, _missing, _normalizations = parse_disclosure_draft(raw)
             with self.subTest(body=body), self.assertRaises(
                 DisclosureSectionRecoveryError
             ):

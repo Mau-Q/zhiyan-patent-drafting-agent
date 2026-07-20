@@ -2,9 +2,9 @@
 
 > 文档基线：专利撰写 Agent `1.0.2`
 >
-> 状态基线：`PUBLIC_V1_0_2_RELEASED_STRICT_REAL_VALIDATION_DEFERRED`
+> 状态基线：`PUBLIC_V1_0_2_RELEASED_STRICT_REAL_VALIDATION_PASS_WITH_WARNINGS`
 >
-> 核对日期：2026-07-19
+> 核对日期：2026-07-20
 >
 > 产品形态：独立运行的本地 Agent 工作流与 CLI
 
@@ -1058,14 +1058,14 @@ Fixture 路径的唯一目的，是在无网络或无真实凭据时验证本地
 | 真实 `flow_first` 端到端 Run | `completed_with_warnings`，真实 Qwen/CNIPA，无 Fixture |
 | 真实 CNIPA 聚合 | `partial_with_records`，7 条可比较记录并保留部分失败限制 |
 | 真实 Run Claims | 5 项，最终 Claim Validation 0 Issue |
-| 真实 `strict` 端到端验收 | 尚未完成，作为 V1.1.0 目标 |
+| 真实 `strict` 端到端验收 | 单 Case 通过并保留 3 条从属项人工核对 Warning |
 
-冻结版已验证 Apple Silicon macOS，Python `3.12`、`3.13`、`3.14`。当前源码树另在 Windows 11 + 原生 CPython 3.13.3 完成 PowerShell Bootstrap、106 项测试、Doctor、Mermaid PNG smoke、完整 Fake 中断/Resume 和一次真实 `flow_first` 端到端验收；Linux 与 Windows Python 3.12/3.14 尚未完成当前源码树矩阵。
+冻结版已验证 Apple Silicon macOS，Python `3.12`、`3.13`、`3.14`。当前源码树另在 Windows 11 + 原生 CPython 3.13.3 完成 PowerShell Bootstrap、Doctor、Mermaid PNG smoke、完整 Fake 中断/Resume 和一次真实 `flow_first` 端到端验收；质量门禁校准后的 110 项测试和单 Case 真实 `strict` 验收在 Apple Silicon macOS 上通过。Linux 与 Windows Python 3.12/3.14 尚未完成当前源码树矩阵。
 
 当前发布状态：
 
 ```text
-PUBLIC_V1_0_2_RELEASED_STRICT_REAL_VALIDATION_DEFERRED
+PUBLIC_V1_0_2_RELEASED_STRICT_REAL_VALIDATION_PASS_WITH_WARNINGS
 ```
 
 冻结后如发现问题，采用：

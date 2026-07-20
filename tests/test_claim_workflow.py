@@ -221,6 +221,82 @@ class ClaimWorkflowTests(unittest.TestCase):
                 difference_analysis=difference,
             )
 
+    def test_claim_plan_normalizes_recommended_types_to_actual_independent_plan(self):
+        difference, _plan, _claims = normalized_payloads()
+        raw = fake_result("CLAIM_PLAN")
+        raw["recommended_claim_types"] = ["method", "device"]
+        raw["dependent_feature_groups"][0]["features"][0] = copy.deepcopy(
+            raw["independent_claims"][0]["essential_features"][0]
+        )
+
+        normalized = normalize_claim_plan(
+            raw,
+            search_mode="real_cnipa",
+            difference_analysis=difference,
+        )
+
+        self.assertEqual(
+            normalized["recommended_claim_types"],
+            ["method", "system"],
+        )
+        self.assertEqual(
+            normalized["dependent_feature_groups"][0]["features"][0]["feature_id"],
+            "TF-001",
+        )
+        self.assertEqual(
+            normalized["artifact_metadata"]["normalizations"],
+            [
+                {
+                    "rule": "recommended_types_match_independent_plan",
+                    "removed": ["device"],
+                    "added": ["system"],
+                }
+            ],
+        )
+        self.assertTrue(
+            any("recommended_claim_types" in warning for warning in normalized["warnings"])
+        )
+
+    def test_claims_normalize_scalar_dependency_without_accepting_other_types(self):
+        raw = fake_result("CLAIM_DRAFTING")
+        raw["claims"][1]["depends_on"] = 1
+        normalized = normalize_claims(raw, search_mode="real_cnipa")
+        self.assertEqual(normalized["claims"][1]["depends_on"], [1])
+        self.assertEqual(
+            normalized["artifact_metadata"]["normalizations"],
+            [{"rule": "scalar_dependency_to_list", "claim_number": 2}],
+        )
+
+        raw["claims"][1]["depends_on"] = "1"
+        with self.assertRaises(ParseError):
+            normalize_claims(raw, search_mode="real_cnipa")
+
+    def test_dependent_without_new_high_level_feature_is_advisory(self):
+        _difference, plan, claims = normalized_payloads()
+        advisory = copy.deepcopy(claims["claims"][1])
+        advisory.update(
+            {
+                "claim_id": "CL-007",
+                "claim_number": 7,
+                "depends_on": [1],
+                "feature_ids": ["TF-001"],
+                "text": "7. 根据权利要求1所述的方法，其中双时间窗采用预设长度。",
+            }
+        )
+        claims["claims"].append(advisory)
+
+        report = validate_claims(
+            claims,
+            plan,
+            source_materials="材料包含双时间窗和预设窗口长度。",
+        )
+
+        self.assertTrue(report["passed"], report["issues"])
+        self.assertIn(
+            "dependent_adds_feature",
+            {warning["rule"] for warning in report["warnings"]},
+        )
+
     def test_claim_validation_accepts_method_and_system_draft(self):
         _difference, plan, claims = normalized_payloads()
         report = validate_claims(
@@ -255,10 +331,6 @@ class ClaimWorkflowTests(unittest.TestCase):
         bad["claims"][0]["depends_on"] = [2]
         bad["claims"][1]["depends_on"] = [1]
         cases.append(("cycle", bad, "no_dependency_cycle"))
-
-        bad = copy.deepcopy(baseline)
-        bad["claims"][1]["feature_ids"] = ["TF-001"]
-        cases.append(("no_new_feature", bad, "dependent_adds_feature"))
 
         bad = copy.deepcopy(baseline)
         bad["claims"][2]["text"] = ""

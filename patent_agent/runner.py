@@ -1984,7 +1984,9 @@ CASE MATERIALS: {materials[:120000]}
                 )
             write_json(raw_path, initial_response)
         try:
-            draft, missing_fields = parse_disclosure_draft(initial_response)
+            draft, missing_fields, input_normalizations = parse_disclosure_draft(
+                initial_response
+            )
         except Exception as exc:
             if not self._flow_first(state):
                 raise
@@ -2040,6 +2042,7 @@ CASE MATERIALS: {materials[:120000]}
                 "requested_fields": list(missing_fields),
                 "recovered_fields": [],
                 "status": "failed",
+                "input_normalizations": input_normalizations,
             }
             state["current_stage"] = "recover_missing_disclosure_fields"
             store.save(state)
@@ -2122,6 +2125,7 @@ CASE MATERIALS: {materials[:120000]}
                 "requested_fields": [],
                 "recovered_fields": [],
                 "status": "not_needed",
+                "input_normalizations": input_normalizations,
             }
         state["disclosure_sections"] = {
             "path": sections_path.relative_to(store.path).as_posix(),
@@ -2288,6 +2292,10 @@ Each independent_claims item must contain claim_type, technical_subject, essenti
 each essential feature must contain feature_id, text, reason.
 Each dependent_feature_groups item must contain parent_claim_type and features;
 each feature must contain feature_id, text, reason.
+recommended_claim_types must list exactly the claim types implemented by independent_claims:
+do not recommend a type without an independent plan and do not omit an independently planned type.
+Dependent groups may add a new high-level feature_id or further limit an independent feature by
+parameter, sequence, component relation, or implementation detail under the same feature_id.
 Do not mechanically generate every claim type. Include every candidate distinguishing feature
 in an independent or dependent plan. Do not create new technical facts or legal conclusions.
 If analysis_status is no_comparable_prior_art or search_incomplete_no_comparable_prior_art,
@@ -2352,7 +2360,10 @@ Return JSON {{"claims": [...]}}. Each item must contain claim_id, claim_number,
 claim_type, depends_on, text, feature_ids.
 Follow CLAIM PLAN exactly. Use only feature_id values present in CLAIM PLAN and DIFFERENCE ANALYSIS.
 Number claims continuously from 1. Independent claims have no dependency. A dependent claim
-must reference an earlier claim and add at least one feature_id not inherited from that claim.
+must reference an earlier claim; depends_on must be a JSON array of integers. Prefer adding a
+planned feature_id not inherited from its ancestor chain. When the dependent claim instead narrows
+an inherited high-level feature by parameter, sequence, component relation, or implementation
+detail, it may reuse that feature_id, but its text must state the added limitation clearly.
 Do not include publication numbers, URLs, Fixture identifiers, measured performance results,
 professional-review notices, or legal conclusions in claim text.
 CLAIM PLAN:

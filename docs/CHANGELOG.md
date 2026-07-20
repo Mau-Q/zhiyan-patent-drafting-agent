@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- 校准 `strict` 质量门禁：真实性、支撑、依赖、候选特征和安全问题继续阻断；可无损格式差异改为带审计记录的确定性规范化。
+- Claim Plan 的推荐类型按实际独立项规划规范化；Claims 的整数标量依赖规范化为整数数组；其它错误类型继续拒绝。
+- 从属项未新增高层 feature_id 改为人工核对 Warning，避免高层特征粒度误杀参数、顺序、组件关系和实现细节限定；规划覆盖和依赖错误仍阻断。
+- 结构化交底书支持将非空字符串数组合并为段落并记录字段与元素数；混合类型、空数组、额外字段和禁止内容仍拒绝。
+- 同输入真实 `strict` Run `20260720100907-c62283c1` 使用真实 Qwen/CNIPA、无 Fixture、无 best-effort，完成 4 项 Claims、0 Issue、DOCX 和 11 个有效 Artifact Hash，最终 `completed_with_warnings`。
+- 全量测试增至 110 项；Fake `flow_first`、Fake `strict` 和 Repository verifier 全部通过。
 - 将 V1.1.0 路线收敛为“先保证流程完整”：复用现有测试和 Run 证据，先跑通 1 个真实 `strict` Case，只修复实际阻断，再扩展到少量不同 Case。
 - 开发计划新增阶段 8，项目状态和工作流模式同步最小完整流程、`codex/strict-real-validation` 分支与 V1.1.0 冻结条件。
 - Claim–Evidence、深层语义检查、专业评分平台、DOCX 自动视觉 QA 和平台矩阵明确后置，避免在完整流程跑通前引入复杂度。

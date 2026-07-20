@@ -1,10 +1,58 @@
+# PATENT_DRAFTING_AGENT_STRICT_REAL_VALIDATION_QUALITY_GATE_RECALIBRATION_2026_07_20
+
+## 结论
+
+质量门禁已从“首次 JSON 形态完全一致”调整为“可无损格式差异做审计式规范化，事实、支撑、依赖和安全问题继续失败关闭”。同一脱敏 Case 的真实 `strict` Run `20260720100907-c62283c1` 已完整通过，最终状态为 `completed_with_warnings`，阶段判定为 `STRICT_REAL_VALIDATION_PASS_WITH_WARNINGS`。
+
+本阶段没有增加模式、依赖、外部能力、服务、模型修复轮次或平台组件。Fixture、未知专利号/链接、无来源定量事实、法律结论、候选区别特征遗漏、依赖不存在/循环和必要特征遗漏仍为硬阻断。
+
+## 真实 Run 证据
+
+- 输入快照：`c62283c132d802fb4392fc90f420bc9627a763d678ddb5621d04ac7344c816f9`；
+- Run：`20260720100907-c62283c1`；`workflow_mode=strict`；`best_effort.used=false`；
+- Qwen：真实调用，`passed`；CNIPA：真实 vendored 工具，`complete_zero_results`；Fixture 未授权、未使用；
+- 初次执行在 `generate_disclosure_sections` 因 `technical_problem` 和 `beneficial_effects` 返回非空字符串数组停止；修复后恢复同一 Run，未重复 CNIPA、差异分析或预览；
+- 两个数组分别含 3 项和 5 项，确定性合并为段落文本；字段名、规则和元素数写入 `section_recovery.input_normalizations`；
+- Claim Plan：1 个方法独立项规划；Claims：1 项独立方法、3 项从属方法；
+- Claim Validation：0 Issue、3 条 `dependent_adds_feature` 人工核对 Warning；这些从属项细化已有高层 feature_id，不再因内部分类粒度直接阻断；
+- Quality Gate：通过；Claims 未重建；交底书未执行缺字段恢复；
+- Manifest：11 个 Artifact Hash 独立复算全部一致；
+- DOCX：生成成功，ZIP CRC 通过，`python-docx` 可打开；自动视觉 QA 仍为 `not_run`；
+- Run 内无 `.env`、`.key` 或 `.pem`，仓库 `.env` 未跟踪。
+
+## 门禁调整
+
+- Claim Plan 的 `recommended_claim_types` 以实际独立项规划为准；差异写入 `artifact_metadata.normalizations` 和 Warning，不静默隐藏；
+- Claims 的整数标量 `depends_on` 可无损转换为整数数组并记录；字符串、布尔值、对象等仍拒绝；
+- 从属项未新增高层 feature_id 改为 Warning；规划从属特征遗漏、未知 feature_id、依赖错误和空正文仍阻断；
+- 结构化交底书只允许“全部为非空字符串的数组”合并为文本；空数组、混合类型、对象、额外字段、Markdown 围栏和解释性前言仍拒绝。
+
+## 离线回归
+
+- compileall：通过；
+- 全量测试：110/110 通过；
+- Repository verifier：通过；
+- `git diff --check`：通过；
+- Fake `flow_first` Run：`20260720100838-841ec752`，完整中断/Resume、6 项 Claims、Claim Validation 0 Issue、DOCX 成功；
+- Fake `strict` Run：`20260720101417-841ec752`，完整中断/Resume、6 项 Claims、Claim Validation 0 Issue、DOCX 成功；
+- 两条 Fake Run 均明确标记 Fixture，不作为真实外部成功证据。
+
+## 阶段边界
+
+- 真实 `strict` 已证明单 Case 可完整运行，但 CNIPA 本次为零结果，不构成完整查新或法律结论；
+- 3 条从属项 Warning 仍需专业人员核对其新增限定和保护层次；
+- DOCX 自动逐页视觉 QA 未执行；
+- 单 Case 通过后才可进入至少 3 个结构不同脱敏 Case 的稳定性确认；不自动启动。
+
+---
+
 # PATENT_DRAFTING_AGENT_V1_0_2_RELEASE_AND_REAL_VALIDATION
 
 ## 结论
 
 V1.0.2 已作为公开交付基线发布。默认 `flow_first` 已在 Windows 11 + 原生 CPython 3.13.3 上完成一次真实 Qwen + vendored CNIPA 端到端验收，未授权或使用 Fixture，最终状态为 `completed_with_warnings`。该证据证明真实外部能力和完整编排路径可用，但不等于 `strict` 真实验收通过，也不替代专利专业审核。
 
-当前状态为 `PUBLIC_V1_0_2_RELEASED_STRICT_REAL_VALIDATION_DEFERRED`；下一阶段以 V1.1.0 的 `strict` 真实验收为目标，不自动启动新的外部调用。
+该历史阶段状态为 `PUBLIC_V1_0_2_RELEASED_STRICT_REAL_VALIDATION_DEFERRED`；其后续 `strict` 真实验收结果见本文顶部最新阶段记录。
 
 ## 验证证据
 

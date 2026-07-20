@@ -2,8 +2,8 @@
 
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
-- **当前阶段**：`PATENT_DRAFTING_AGENT_FLOW_FIRST`
-- **当前状态**：`PUBLIC_V1_0_2_RELEASED_STRICT_REAL_VALIDATION_DEFERRED`
+- **当前阶段**：`PATENT_DRAFTING_AGENT_STRICT_REAL_VALIDATION_QUALITY_GATE_RECALIBRATION`
+- **当前状态**：`PUBLIC_V1_0_2_RELEASED_STRICT_REAL_VALIDATION_PASS_WITH_WARNINGS`
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
 - **公开仓库**：[`Mau-Q/zhiyan-patent-drafting-agent`](https://github.com/Mau-Q/zhiyan-patent-drafting-agent)
@@ -21,6 +21,17 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 当前 Python 合同为 `>=3.12,<3.15`，已在 Apple Silicon macOS 26.4 上实际验证 Python 3.12、3.13、3.14，并在 Windows 11 上验证原生 CPython 3.13.3。Windows Python 3.12/3.14 和 Linux 尚未完成当前源码树矩阵。Python 运行依赖通过 `requirements.lock` 固定精确版本与发行包 Hash；Node 通过现有 `package-lock.json` 和 `npm ci` 固定。Puppeteer 浏览器缓存固定到仓库内被忽略的本地缓存；Bootstrap 显式安装 Puppeteer Chrome，并使用 `python -m playwright install chromium` 安装 Playwright Chromium。
 
 ## 验证证据
+
+### 2026-07-20 strict 真实验收与门禁校准
+
+- 历史同输入 Run 依次暴露 Claims 新增特征、Claim Plan 推荐类型、`depends_on` JSON 类型等内部合同阻断；这些证据用于区分真正质量问题与可无损格式差异。
+- 门禁校准后，同输入真实 Run `20260720100907-c62283c1` 完整通过，最终 `completed_with_warnings`。
+- Run 使用真实 Qwen、真实 vendored CNIPA、`workflow_mode=strict`、`best_effort.used=false`；Fixture 未使用。
+- CNIPA 为 `complete_zero_results`，限制写入下游 Artifact，不构成完整查新或法律结论。
+- 两个非空字符串数组经审计式规范化形成交底书文本；未执行缺字段恢复或 Claims 重建。
+- 最终 4 项方法 Claims、Claim Validation 0 Issue；3 条从属高层 feature_id 复用 Warning 保留人工核对。
+- Manifest 11 个 Artifact Hash 全部复算一致；DOCX CRC 和 `python-docx` 打开通过；自动视觉 QA 未执行。
+- compileall、110/110 项测试、Repository verifier 通过；Fake `flow_first` 和 Fake `strict` 完整路径通过。
 
 ### V1.0.2 当前发布证据
 
@@ -48,11 +59,10 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 ## 后续改进冻结决议
 
 - V1.0.2 保持当前公开交付基线，不继续修改运行语义或自动启动新 Pilot。
-- 下一阶段优先补齐 `strict` 的真实 Qwen + CNIPA 端到端验收；现有真实成功证据属于默认 `flow_first`，且状态为 `completed_with_warnings`，不得表述为 strict 已通过。
-- 建议开发分支为 `codex/strict-real-validation`，目标版本为 V1.1.0；复用现有测试和 Run 证据，先跑通 1 个真实 `strict` 完整流程，只对实际阻断做最小修改，不放宽 strict 的失败关闭边界。
-- 单次 strict 验收要求 `best_effort.used=false`、不使用 Fixture、Quality Gate 通过、Claim Validation 0 Issue、无需 Claims 重建、Manifest Hash 有效且 DOCX 可打开。
-- 单 Case 完整通过后才扩展到至少 3 个脱敏且结构不同的真实输入案例，记录完成/阻断阶段、修复和降级使用、外部状态、Claim Validation、Artifact 完整性及人工修改量。
-- Claim–Evidence、深层语义判断、专业评分体系、DOCX 自动视觉 QA 和平台矩阵全部后置；不在完整流程跑通前建设复杂质量平台。
+- 单个真实 `strict` Case 已满足 `best_effort.used=false`、不使用 Fixture、Quality Gate 通过、Claim Validation 0 Issue、无需 Claims 重建、Manifest Hash 有效且 DOCX 可打开。
+- 下一阶段仅在明确授权后扩展到至少 3 个脱敏且结构不同的真实输入案例，记录完成/阻断阶段、外部状态、Claim Validation、Artifact 完整性、Warning 和人工修改量。
+- 3 条从属项 Warning 先由专业人员核对新增限定与保护层次；CNIPA 零结果继续保持为检索限制，不升级为完整查新结论。
+- Claim–Evidence、深层语义判断、专业评分体系、DOCX 自动视觉 QA 和平台矩阵继续后置；是否开展由多 Case 证据和专业反馈决定。
 - 完整优先级、验收矩阵和安全边界见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)。
 
 ### V1.0.1 历史交付证据
@@ -71,7 +81,7 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 
 ## 错误场景证据
 
-当前 106 项测试覆盖真实模式缺配置、Qwen 认证失败、Qwen 非法 JSON、候选事实约束、空材料、无效专利点选择、原 Case 删除后 Resume、CNIPA 全部零结果、部分超时、页面导航重试、全部故障、Fixture 未授权、结构化交底书缺字段与一次定量值纠正、Claims 依赖错误、DOCX 必需/可选失败语义，以及交付门禁、源码树归档、Python 范围、Run 路径、Windows 虚拟环境布局、PowerShell/UTF-8、`mmdc.cmd` 和浏览器探测回归。
+当前自动化测试覆盖真实模式缺配置、Qwen 认证失败、Qwen 非法 JSON、候选事实约束、空材料、无效专利点选择、原 Case 删除后 Resume、CNIPA 全部零结果、部分超时、页面导航重试、全部故障、Fixture 未授权、结构化交底书缺字段与一次定量值纠正、可审计字符串数组规范化、Claim Plan 推荐类型规范化、Claims 依赖格式与关系错误、从属高层 feature_id 复用 Warning、DOCX 必需/可选失败语义，以及交付门禁、源码树归档、Python 范围、Run 路径、Windows 虚拟环境布局、PowerShell/UTF-8、`mmdc.cmd` 和浏览器探测回归。
 
 ## 安全与交付边界
 

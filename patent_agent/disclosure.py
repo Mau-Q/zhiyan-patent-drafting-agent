@@ -107,13 +107,36 @@ class DisclosureSectionsDraft(BaseModel):
         return _validate_section_text(value, info.field_name, required=False)
 
 
-def parse_disclosure_draft(value: Any) -> tuple[DisclosureSectionsDraft, list[str]]:
+def parse_disclosure_draft(
+    value: Any,
+) -> tuple[DisclosureSectionsDraft, list[str], list[dict[str, Any]]]:
+    normalizations: list[dict[str, Any]] = []
+    normalized_value = value
+    if isinstance(value, dict):
+        normalized_value = dict(value)
+        for field in DISCLOSURE_FIELDS:
+            body = normalized_value.get(field)
+            if not isinstance(body, list):
+                continue
+            if not body or any(
+                not isinstance(item, str) or not item.strip()
+                for item in body
+            ):
+                continue
+            normalized_value[field] = "\n".join(item.strip() for item in body)
+            normalizations.append(
+                {
+                    "rule": "string_array_to_text",
+                    "field": field,
+                    "item_count": len(body),
+                }
+            )
     try:
-        draft = DisclosureSectionsDraft.model_validate(value)
+        draft = DisclosureSectionsDraft.model_validate(normalized_value)
     except ValidationError as exc:
         raise ParseError(f"structured disclosure JSON is invalid: {exc.error_count()} field error(s)") from None
     missing = [field for field in DISCLOSURE_REQUIRED_FIELDS if not getattr(draft, field)]
-    return draft, missing
+    return draft, missing, normalizations
 
 
 def merge_and_validate_disclosure_sections(

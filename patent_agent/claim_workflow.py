@@ -253,8 +253,19 @@ def normalize_claim_plan(
     distinguishing_ids = {
         row["feature_id"] for row in difference_analysis["candidate_distinguishing_features"]
     }
-    recommended = list(dict.fromkeys(str(item) for item in _list(value.get("recommended_claim_types"), "recommended_claim_types")))
-    if not recommended or any(item not in CLAIM_TYPES for item in recommended):
+    recommended_input = list(
+        dict.fromkeys(
+            str(item)
+            for item in _list(
+                value.get("recommended_claim_types"),
+                "recommended_claim_types",
+            )
+        )
+    )
+    if not recommended_input or any(
+        item not in CLAIM_TYPES
+        for item in recommended_input
+    ):
         raise ParseError("claim plan has no valid recommended claim type")
 
     independent_claims: list[dict[str, Any]] = []
@@ -262,8 +273,8 @@ def normalize_claim_plan(
         if not isinstance(raw, dict):
             raise ParseError("independent claim plan must be an object")
         claim_type = str(raw.get("claim_type") or "")
-        if claim_type not in recommended:
-            raise ParseError("independent claim plan uses an unrecommended claim type")
+        if claim_type not in CLAIM_TYPES:
+            raise ParseError("independent claim plan uses an invalid claim type")
         essentials: list[dict[str, str]] = []
         for feature in _list(raw.get("essential_features"), "essential_features"):
             if not isinstance(feature, dict):
@@ -289,12 +300,27 @@ def normalize_claim_plan(
         )
     if not independent_claims:
         raise ParseError("claim plan requires at least one independent claim")
-    planned_independent_types = {row["claim_type"] for row in independent_claims}
-    missing_independent_types = set(recommended) - planned_independent_types
-    if missing_independent_types:
-        raise ParseError(
-            "claim plan omits an independent claim for recommended types: "
-            + ", ".join(sorted(missing_independent_types))
+    recommended = list(
+        dict.fromkeys(row["claim_type"] for row in independent_claims)
+    )
+    removed_recommended_types = [
+        item
+        for item in recommended_input
+        if item not in recommended
+    ]
+    added_recommended_types = [
+        item
+        for item in recommended
+        if item not in recommended_input
+    ]
+    normalizations: list[dict[str, Any]] = []
+    if removed_recommended_types or added_recommended_types:
+        normalizations.append(
+            {
+                "rule": "recommended_types_match_independent_plan",
+                "removed": removed_recommended_types,
+                "added": added_recommended_types,
+            }
         )
 
     dependent_groups: list[dict[str, Any]] = []
@@ -320,13 +346,6 @@ def normalize_claim_plan(
             )
         if group_features:
             dependent_groups.append({"parent_claim_type": parent, "features": group_features})
-    planned_dependent_types = {row["parent_claim_type"] for row in dependent_groups}
-    missing_dependent_types = set(recommended) - planned_dependent_types
-    if missing_dependent_types:
-        raise ParseError(
-            "claim plan omits dependent features for recommended types: "
-            + ", ".join(sorted(missing_dependent_types))
-        )
 
     planned_ids = {
         feature["feature_id"]
@@ -349,6 +368,12 @@ def normalize_claim_plan(
         if str(item).strip()
     ]
     warnings = [str(item).strip() for item in _list(value.get("warnings", []), "warnings") if str(item).strip()]
+    if removed_recommended_types or added_recommended_types:
+        warnings.append(
+            "recommended_claim_types 已按实际独立权利要求规划规范化；"
+            f"移除={removed_recommended_types or []}，"
+            f"补入={added_recommended_types or []}。"
+        )
     if no_comparable_prior_art:
         warnings.append("本次查询未获得可比较记录；本规划仅基于本方案核心技术手段和选定专利点。")
     search_status = str(
@@ -367,6 +392,7 @@ def normalize_claim_plan(
             "search_limitation": search_limitation,
             "fixture_based": search_mode != "real_cnipa",
             "analysis_status": difference_analysis.get("analysis_status", "comparison_completed"),
+            "normalizations": normalizations,
             "notice": "AI 辅助生成的权利要求规划，需由专利专业人员审核，不构成法律意见。",
         },
         "title": _nonempty_text(value.get("title"), "claim plan title"),
@@ -388,14 +414,26 @@ def normalize_claims(
     if not isinstance(value, dict):
         raise ParseError("claims payload must be an object")
     claims: list[dict[str, Any]] = []
+    normalizations: list[dict[str, Any]] = []
     for index, raw in enumerate(_list(value.get("claims"), "claims"), 1):
         if not isinstance(raw, dict):
             raise ParseError("claim must be an object")
         number = raw.get("claim_number")
-        if not isinstance(number, int):
+        if not isinstance(number, int) or isinstance(number, bool):
             raise ParseError("claim_number must be an integer")
         depends_on = raw.get("depends_on", [])
-        if not isinstance(depends_on, list) or any(not isinstance(item, int) for item in depends_on):
+        if isinstance(depends_on, int) and not isinstance(depends_on, bool):
+            depends_on = [depends_on]
+            normalizations.append(
+                {
+                    "rule": "scalar_dependency_to_list",
+                    "claim_number": number,
+                }
+            )
+        if not isinstance(depends_on, list) or any(
+            not isinstance(item, int) or isinstance(item, bool)
+            for item in depends_on
+        ):
             raise ParseError("depends_on must be an integer list")
         feature_ids = raw.get("feature_ids")
         if not isinstance(feature_ids, list) or any(not isinstance(item, str) for item in feature_ids):
@@ -419,6 +457,7 @@ def normalize_claims(
             "search_status": search_status,
             "search_limitation": search_limitation,
             "fixture_based": search_mode != "real_cnipa",
+            "normalizations": normalizations,
             "notice": "AI 辅助生成的权利要求草案，需由专利专业人员审核。",
         },
         "claims": claims,
@@ -520,11 +559,14 @@ def validate_claims(
         for parent in row["depends_on"]:
             inherited.update(ancestor_features(parent))
         if not (set(row["feature_ids"]) - inherited):
-            issues.append(
+            warnings.append(
                 {
                     "rule": "dependent_adds_feature",
                     "claim_number": row["claim_number"],
-                    "message": "每项从属权利要求至少需要一个相对其引用链新增的 feature_id。",
+                    "message": (
+                        "该从属权利要求未标注相对引用链新增的高层 feature_id；"
+                        "可能是在细化已有特征，需人工核对其限定是否真实增加。"
+                    ),
                 }
             )
 

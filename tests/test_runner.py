@@ -43,10 +43,12 @@ class RecordingModel:
         self.delegate = FakeModelAdapter()
         self.fail_once_at = fail_once_at
         self.markers: list[str] = []
+        self.user_prompts: list[str] = []
 
     def complete_json(self, *, system_prompt: str, user_prompt: str, temperature=None, max_tokens=None):
         marker = next((line.strip() for line in user_prompt.splitlines() if line.startswith("TASK:")), "")
         self.markers.append(marker)
+        self.user_prompts.append(user_prompt)
         if self.fail_once_at == marker:
             self.fail_once_at = None
             raise RuntimeError(f"scripted failure at {marker}")
@@ -335,6 +337,19 @@ flowchart TD
             self.assertNotIn("TASK:DIFFERENCE_ANALYSIS", resumed_model.markers)
             self.assertNotIn("TASK:CLAIM_PLAN", resumed_model.markers)
             self.assertIn("TASK:CLAIM_DRAFTING", resumed_model.markers)
+            claim_prompt = next(
+                prompt
+                for prompt in resumed_model.user_prompts
+                if "TASK:CLAIM_DRAFTING" in prompt
+            )
+            self.assertIn(
+                "depends_on must be a JSON array of integers",
+                claim_prompt,
+            )
+            self.assertIn(
+                "it may reuse that feature_id",
+                claim_prompt,
+            )
 
     def test_status_reads_legacy_v1_run_without_migration(self):
         with tempfile.TemporaryDirectory() as td, patch.dict(os.environ, self._env(td), clear=False):

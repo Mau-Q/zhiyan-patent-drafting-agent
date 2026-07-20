@@ -6,7 +6,7 @@
 
 ## 下一阶段建议：strict 真实验收
 
-V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真实 Run `20260719115206-841ec752` 最终为 `completed_with_warnings`，期间发生一次无依据定量值的确定性纠正和一次 Claims 确定性重建。当前 `strict` 只有完整 Fake 正常路径、离线测试和故障语义证据，尚无真实 Qwen + CNIPA 端到端成功记录。因此，下一阶段的主要质量缺口是 `strict` 真实验收，而不是继续扩大 `flow_first` 的降级范围。
+V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真实 Run `20260719115206-841ec752` 最终为 `completed_with_warnings`，期间发生一次无依据定量值的确定性纠正和一次 Claims 确定性重建。2026-07-20 完成质量门禁校准后，同输入真实 `strict` Run `20260720100907-c62283c1` 已完整通过：真实 Qwen、真实 vendored CNIPA、无 Fixture、无 best-effort、Quality Gate 通过、4 项 Claims、Claim Validation 0 Issue、DOCX 和 Manifest Hash 完整。当前主要质量缺口已从“单 Case 流程能否完成”转为从属项限定质量、不同结构 Case 的稳定性和 DOCX 视觉 QA。
 
 建议冻结公开发布的 V1.0.2 作为交付基线，在获得明确开发授权后使用 `codex/strict-real-validation` 开发线推进；达到以下验收条件后发布 V1.1.0。优化不得放宽 `strict` 的失败关闭语义，应优先改进两种模式共享的 Prompt、Adapter、结构合同和确定性检查，使模型首次输出直接通过 Gate。
 
@@ -27,9 +27,9 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 ### 最小实施顺序
 
 1. **F0：基线复验**。不新增 Harness，只重跑已有测试、verifier 和两个 Fake 完整流程。
-2. **F1：单个真实 strict Run**。获得明确授权后使用 1 个脱敏 Case 执行一次；成功则保存脱敏证据，失败则停在实际 Gate。
-3. **F2：最小阻断修复**。只修复 F1 暴露的问题，补对应 Fake/Fixture 回归；不顺带重构其它阶段。
-4. **F3：同 Case 复验**。修复通过后重新运行同一份输入材料，并确认新 Run 的 `input_snapshot.sha256` 一致；不通过反复运行挑选最好结果。
+2. **F1：单个真实 strict Run**。已完成；失败证据与最终成功证据见 `PROJECT_STATUS.md` 和 `PHASE_RESULT.md`。
+3. **F2：最小阻断修复**。已完成质量门禁校准和对应离线回归，没有放宽真实性、支撑、依赖和安全硬边界。
+4. **F3：同 Case 复验**。已恢复同输入同 Run 完成全部阶段；`input_snapshot.sha256` 与历史 Run 一致，未通过换输入或 Fixture 制造成功。
 5. **F4：小规模稳定性确认**。单 Case 通过后才增加到至少 3 个结构不同的脱敏 Case。
 6. **F5：再决定质量专项**。根据真实阻断频率和专业人员反馈，决定是否进入 Claim–Evidence、检索召回、语义检查或 DOCX 视觉 QA；没有证据的问题不提前开发。
 

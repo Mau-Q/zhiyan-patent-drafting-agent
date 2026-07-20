@@ -3,8 +3,8 @@
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
 - **当前阶段**：`PATENT_DRAFTING_AGENT_DOCX_VISUAL_QA`
-- **当前状态**：`DEVELOPMENT_BRANCH_VALIDATED_NOT_PUSHED`
-- **当前源码分支**：`codex/docx-visual-qa`
+- **当前状态**：`LOCAL_MAIN_VALIDATED_NOT_PUSHED`
+- **当前源码分支**：`main`
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
 - **公开仓库**：[`Mau-Q/zhiyan-patent-drafting-agent`](https://github.com/Mau-Q/zhiyan-patent-drafting-agent)
@@ -23,7 +23,7 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 
 ## 验证证据
 
-### 2026-07-20 DOCX 独立逐页视觉 QA（开发分支）
+### 2026-07-20 DOCX 独立逐页视觉 QA（已合并本地 main）
 
 - 新增 `qa-docx` CLI，在 Runner 外读取现有 DOCX，经 LibreOffice 生成 PDF、Poppler
   生成逐页 PNG；不调用 Qwen/CNIPA，不修改原 Run。

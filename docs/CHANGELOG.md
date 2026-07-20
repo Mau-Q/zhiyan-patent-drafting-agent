@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- 权利要求质量、CNIPA 召回基准和 DOCX 视觉 QA 三个连续阶段已快进合并到本地
+  `main`；合并后全量 134 项测试与 Repository verifier 通过，尚未推送，不创建
+  Tag、GitHub Release 或 ZIP。
 - 新增 `qa-docx`：在 Runner 外通过 LibreOffice/Poppler 输出 PDF 与逐页 PNG，自动检查
   DOCX 打开、页数、空白页、页边溢出、中文文本保留和中文渲染字体证据；不调用
   Qwen/CNIPA，不修改原 Run。

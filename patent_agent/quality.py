@@ -10,6 +10,9 @@ QUANTIFIED_VALUE = re.compile(
     r"B|KB|MB|GB|TB|字节|次|个|层|周期|P/E\s*cycle(?:s)?))",
     re.IGNORECASE,
 )
+BARE_NUMERIC_VALUE = re.compile(
+    r"(?<![A-Za-z0-9_.-])\d+(?:\.\d+)?(?![A-Za-z0-9_.-])"
+)
 EFFECT_CUE = re.compile(r"实测|实验表明|测试结果|测试表明|提升|提高|降低|下降|达到|准确率|吞吐量|延迟|容量|频率|时长")
 EXPLICIT_DEMO_MARKER = re.compile(r"示例(?:参数|数值)?[^。\n]{0,40}(?:未经实验验证|仅用于说明|不作为.*限定)")
 
@@ -23,7 +26,18 @@ def check_quantitative_facts(markdown: str, source_materials: str) -> list[dict[
     issues: list[dict[str, Any]] = []
     normalized_source = re.sub(r"\s+", "", source_materials)
     for statement in _sentences(markdown):
-        values = [match.group(0).strip() for match in QUANTIFIED_VALUE.finditer(statement)]
+        quantified_matches = list(QUANTIFIED_VALUE.finditer(statement))
+        values = [match.group(0).strip() for match in quantified_matches]
+        occupied = [match.span() for match in quantified_matches]
+        for match in BARE_NUMERIC_VALUE.finditer(statement):
+            if any(start <= match.start() < end for start, end in occupied):
+                continue
+            prefix = statement[max(0, match.start() - 6) : match.start()]
+            if prefix.endswith("权利要求"):
+                continue
+            if re.match(r"^\s*\d+[.、)]\s*", statement) and match.start() < 4:
+                continue
+            values.append(match.group(0))
         if not values:
             continue
         if statement.startswith(("#", "```", "|---")):

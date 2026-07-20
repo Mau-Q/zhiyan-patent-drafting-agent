@@ -21,6 +21,10 @@ PUBLICATION_OR_LINK = re.compile(
     r"(?:https?://|fixture://|FIXTURE-[A-Z0-9-]+|(?<![A-Za-z0-9])CN\d{6,}[A-Z]\d?(?![A-Za-z0-9]))",
     re.IGNORECASE,
 )
+INTERNAL_FEATURE_ID = re.compile(
+    r"(?<![A-Za-z0-9])TF-\d{3,}(?![A-Za-z0-9])",
+    re.IGNORECASE,
+)
 PARTIAL_SEARCH_STATUSES = {"partial_with_records", "partial_no_records"}
 NO_COMPARABLE_ANALYSIS_STATUSES = {
     "no_comparable_prior_art",
@@ -525,6 +529,14 @@ def validate_claims(
                 issues.append({"rule": "dependency_precedes_claim", "claim_number": number, "message": f"引用编号 {parent} 必须小于从属权利要求编号。"})
         if PUBLICATION_OR_LINK.search(row["text"]):
             issues.append({"rule": "no_publication_or_link", "claim_number": number, "message": "权利要求正文不得包含公开号、Fixture 标识或检索链接。"})
+        if INTERNAL_FEATURE_ID.search(row["text"]):
+            issues.append(
+                {
+                    "rule": "no_internal_feature_id_in_text",
+                    "claim_number": number,
+                    "message": "权利要求正文不得包含 Claim Plan 内部 feature_id；技术特征应直接写入正文。",
+                }
+            )
         if LEGAL_CONCLUSION.search(row["text"]):
             issues.append({"rule": "no_legal_conclusion", "claim_number": number, "message": "权利要求正文不得包含法律结论。"})
 
@@ -637,6 +649,7 @@ def validate_claims(
             "planned_claim_type",
             "known_feature_ids",
             "no_publication_or_link",
+            "no_internal_feature_id_in_text",
             "no_legal_conclusion",
             "no_unsupported_measured_result",
         ],

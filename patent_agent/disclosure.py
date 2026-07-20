@@ -33,6 +33,10 @@ MARKDOWN_HEADING = re.compile(r"(?m)^\s{0,3}#{1,6}\s+\S")
 LEGAL_CONCLUSION = re.compile(
     r"具备新颖性|具有创造性|必然授权|确保授权|授权概率|不侵权"
 )
+ILLUSTRATIVE_CUE = re.compile(r"例如|示例|举例|如[：:]|如(?:中文|英文|所述|下列|以下)")
+QUOTED_LITERAL = re.compile(
+    r"'([^'\n]{1,120})'|\"([^\"\n]{1,120})\"|“([^”\n]{1,120})”|‘([^’\n]{1,120})’"
+)
 
 
 def _validate_section_text(value: str, field_name: str, *, required: bool) -> str:
@@ -250,6 +254,26 @@ def basic_disclosure_content_check(
     issues: list[dict[str, Any]] = []
     for issue in check_quantitative_facts(text, source_materials):
         issues.append({"rule": "unsupported_quantitative_fact", **issue})
+
+    normalized_source = re.sub(r"\s+", "", source_materials)
+    unsupported_literals: list[str] = []
+    for statement in re.split(r"(?<=[。！？；])|\n+", text):
+        if not ILLUSTRATIVE_CUE.search(statement):
+            continue
+        for match in QUOTED_LITERAL.finditer(statement):
+            literal = next(
+                group for group in match.groups() if group is not None
+            ).strip()
+            if literal and re.sub(r"\s+", "", literal) not in normalized_source:
+                unsupported_literals.append(literal)
+    if unsupported_literals:
+        issues.append(
+            {
+                "rule": "unsupported_illustrative_literal",
+                "message": "结构化交底书包含 CASE MATERIALS 未提供的示例字面量。",
+                "count": len(set(unsupported_literals)),
+            }
+        )
 
     search_status = str(prior_art.get("search_status") or "")
     if search_status in {

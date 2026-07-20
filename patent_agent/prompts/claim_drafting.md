@@ -2,7 +2,11 @@
 
 输出字段为 claims；每项必须包含 claim_id、claim_number、claim_type、depends_on、text、feature_ids。claim_type 使用 independent_method、dependent_method、independent_system、dependent_system 等与规划一致的值。
 
+feature_id 仅用于每项的 feature_ids 元数据，不得把 TF-001、TF-002 等内部标识写入 text。权利要求正文必须直接写出对应技术特征；引用其他权利要求时只能使用合法的权利要求编号和已写入正文的限定。
+
 至少生成一项独立权利要求和合理数量的从属权利要求；仅在 Claim Plan 建议系统等其他类型时生成对应独立权利要求及其从属项。编号从 1 连续递增，独立项不依赖其他项，从属项只能引用在先存在的编号；depends_on 必须是 JSON 整数数组。
+
+材料只是并列列出多个操作时，不得自行强化为并行、并发、同步、原子、固定顺序、短路或“唯一权威”等关系；只有 CASE MATERIALS 明确写出该关系时才能使用。
 
 从属项优先增加 Claim Plan 中尚未由完整引用链覆盖的 feature_id。若从属项通过参数、步骤顺序、组件关系或实现细节进一步限定已有的高层 feature_id，可以复用该 feature_id，但必须在 text 中清楚写明新增限定，不得只是改写父项。
 

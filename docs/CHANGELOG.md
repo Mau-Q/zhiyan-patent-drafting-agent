@@ -2,10 +2,15 @@
 
 ## Unreleased
 
+- 完成 3 个结构不同脱敏业务 Case 的真实 `strict` 覆盖：执行覆盖 `3/3`，人工材料支撑通过 `1/3`；新增 Evidence/可靠性回放 Case 与多模态路径安全 Case 均因实现级语义误写判 `REWORK`，不以自动通过冒充稳定性完成。
+- Claim Validation 新增 `no_internal_feature_id_in_text`，阻断 Claim Plan 的 `TF-*` 内部标识进入最终权利要求正文。
+- 定量事实检查扩展到材料外裸数字；结构化交底书新增示例字面量门禁，阻断材料未提供的命名数据集、字段值等引号示例。
+- Claim Plan 与 Claims 提示禁止把材料中并列动作强化为并行、并发、同步、原子、固定顺序、短路或“唯一权威”关系。
+- 全量测试增至 111 项；新增门禁可重新判定旧错误制品，但多 Case 证据仍证明人工源码/材料支撑复核不可取消。
 - Claim Plan 直接接收原始 `CASE MATERIALS`；交底书、Claim Plan 和 Claims Prompt 明确禁止把派生摘要当作新增技术细节的事实来源，并限制示例参数和保护范围强化词。
 - 同输入真实业务 `strict` Run `20260720102714-c62283c1` 使用真实 Qwen/CNIPA、无 Fixture/best-effort，取得 2 条可比较记录，完成 4 项 Claims、0 Issue、11 个有效 Hash 和可打开 DOCX；人工材料支撑复核通过，但从属保护层次仍可优化。
 - Fictional 外部 smoke 证明 Prompt 约束不能替代语义支撑复核：一条 Run 被无来源定量值硬阻断，最终自动通过 Run 仍含材料外“加权、实时、比值和预算定义”，人工判定 `REWORK`。
-- 新增 `STRICT_STABILITY_MATRIX.md`；3 个结构不同脱敏业务 Case 的稳定性目标当前为 `1/3`，Fictional Demo 不计入，等待两个额外业务 Case。
+- 新增 `STRICT_STABILITY_MATRIX.md`；Fictional Demo 不计入业务 Case。后续已补齐两个脱敏业务输入，当前执行覆盖 `3/3`、人工质量通过 `1/3`。
 - 校准 `strict` 质量门禁：真实性、支撑、依赖、候选特征和安全问题继续阻断；可无损格式差异改为带审计记录的确定性规范化。
 - Claim Plan 的推荐类型按实际独立项规划规范化；Claims 的整数标量依赖规范化为整数数组；其它错误类型继续拒绝。
 - 从属项未新增高层 feature_id 改为人工核对 Warning，避免高层特征粒度误杀参数、顺序、组件关系和实现细节限定；规划覆盖和依赖错误仍阻断。

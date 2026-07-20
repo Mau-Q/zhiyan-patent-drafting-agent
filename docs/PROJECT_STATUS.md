@@ -3,7 +3,7 @@
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
 - **当前阶段**：`PATENT_DRAFTING_AGENT_STRICT_STABILITY_VALIDATION_PARTIAL`
-- **当前状态**：`PUBLIC_V1_0_2_RELEASED_SINGLE_BUSINESS_CASE_PASS_ADDITIONAL_INPUTS_REQUIRED`
+- **当前状态**：`PUBLIC_V1_0_2_RELEASED_THREE_BUSINESS_CASES_AUDITED_ONE_PASS_TWO_REWORK`
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
 - **公开仓库**：[`Mau-Q/zhiyan-patent-drafting-agent`](https://github.com/Mau-Q/zhiyan-patent-drafting-agent)
@@ -29,7 +29,10 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 - Fictional Run `20260720103817-841ec752` 被无来源权重和 30/120 秒冷却时长正确阻断；未放宽 strict。
 - Fictional 最终 Run `20260720104439-841ec752` 自动 Gate 通过，但人工复核仍发现材料外“加权、实时、比值和预算定义”，判定 `REWORK`；不得计入业务稳定性 PASS。
 - Claim Plan 已直接接收原始材料；派生摘要不得授权新增技术细节。该 Prompt 改进降低风险，但没有证明可替代语义支撑复核。
-- 稳定性目标当前为业务 Case `1/3`；仓库缺少另外两个结构不同的脱敏业务 Case。完整矩阵见 [`STRICT_STABILITY_MATRIX.md`](STRICT_STABILITY_MATRIX.md)。
+- Agent 已从现有项目的已实现代码、合同和测试中脱敏整理另外两个本地 Case；Case 和选择响应均保持 Git 忽略。
+- Evidence/可靠性回放 Case 最终 Run `20260720113832-9c6dd159` 与多模态路径安全 Case 最终 Run `20260720113313-98cb63a9` 均使用真实 Qwen/CNIPA、无 Fixture/best-effort，自动 Gate、Claims、11/11 Hash 和 DOCX 检查通过，但人工源码/材料支撑复核均判 `REWORK`。
+- 新增门禁阻断最终 Claims 中的内部 `TF-*` 标识、材料外裸数字及未在材料出现的示例字面量；Prompt 禁止把并列操作强化为并行、同步、原子或唯一权威关系。
+- 全量自动化为 `111/111`。3 个结构不同业务 Case 的执行覆盖已完成 `3/3`，人工质量通过仍为 `1/3`；不再以缺少输入为阻断，也不得宣称稳定性门禁完成。完整矩阵见 [`STRICT_STABILITY_MATRIX.md`](STRICT_STABILITY_MATRIX.md)。
 
 ### 2026-07-20 strict 真实验收与门禁校准
 
@@ -68,10 +71,10 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 ## 后续改进冻结决议
 
 - V1.0.2 保持当前公开交付基线，不继续修改运行语义或自动启动新 Pilot。
-- 单个真实 `strict` 业务 Case 已同时通过自动 Gate、Artifact 校验和人工材料支撑复核；3 Case 目标尚未完成。
-- 下一步需要两个结构不同的脱敏业务 Case，并为每个 Case 保留人工专利点选择；不得用 Fictional Demo 或同一输入重复运行凑数。
-- 自动 Claim Validation 0 Issue 不等于材料支撑通过；Fictional smoke 已证明该边界。
-- Claim–Evidence 自动化仍未实施；是否进入该专项由新增业务 Case 的重复问题决定，不继续无限叠加 Prompt。
+- 3 个结构不同的真实 `strict` 业务 Case 已完成执行覆盖；只有 1 个同时通过自动 Gate、Artifact 校验和人工材料支撑复核，另外 2 个为 `REWORK`。
+- 自动 Claim Validation 0 Issue 不等于材料支撑通过；两个新增业务 Case 已再次证明该边界。
+- 当前流程必须保留人工交底书/Claims—材料逐项复核。未经该复核，不得把自动完成状态作为可提交结论。
+- Claim–Evidence 自动化仍未实施。本阶段停止无限叠加 Prompt；若继续，应单独授权轻量支撑合同或先由专业人员修订草案后再复验。
 - 完整优先级、验收矩阵和安全边界见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)。
 
 ### V1.0.1 历史交付证据

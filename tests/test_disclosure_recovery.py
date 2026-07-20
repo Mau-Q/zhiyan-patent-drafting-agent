@@ -267,6 +267,27 @@ class DisclosureRenderAndCheckTests(unittest.TestCase):
             "unsupported_quantitative_fact",
         )
 
+    def test_basic_check_blocks_unsupported_bare_counts_and_example_literals(self):
+        raw = _fake_disclosure_sections()
+        raw["embodiments"] = (
+            "例如，来源集合为['Unlisted-A', 'Unlisted-B']，"
+            "两类来源的目标数量分别为150和150。"
+        )
+        report = basic_disclosure_content_check(
+            DisclosureSections.model_validate(raw),
+            source_materials="材料未给出具体来源名称或数量。",
+            prior_art={"search_status": "complete_with_records", "records": []},
+        )
+        self.assertFalse(report["passed"])
+        self.assertIn(
+            "unsupported_quantitative_fact",
+            {issue["rule"] for issue in report["issues"]},
+        )
+        self.assertIn(
+            "unsupported_illustrative_literal",
+            {issue["rule"] for issue in report["issues"]},
+        )
+
     def test_structured_quantitative_sanitizer_changes_only_unsupported_fields(self):
         raw = _fake_disclosure_sections()
         raw["beneficial_effects"] = "实测吞吐量提升 37%。"

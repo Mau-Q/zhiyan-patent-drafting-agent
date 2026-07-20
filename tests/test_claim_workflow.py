@@ -341,6 +341,10 @@ class ClaimWorkflowTests(unittest.TestCase):
         cases.append(("publication", bad, "no_publication_or_link"))
 
         bad = copy.deepcopy(baseline)
+        bad["claims"][2]["text"] = "3. 根据权利要求2所述的方法，其中各状态定义与TF-001一致。"
+        cases.append(("internal_feature_id", bad, "no_internal_feature_id_in_text"))
+
+        bad = copy.deepcopy(baseline)
         bad["claims"][2]["feature_ids"] = ["TF-999"]
         cases.append(("unknown_feature", bad, "known_feature_ids"))
 

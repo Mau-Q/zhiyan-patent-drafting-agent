@@ -1946,6 +1946,10 @@ beneficial_effects, embodiments, drawing_description.
 Every required field except drawing_description must be a non-empty string.
 Do not output Markdown headings, numbering, code fences, Mermaid, explanatory text, or keys outside the contract.
 Do not draft formal claims. Do not invent patent numbers, links, experiment results, thresholds, formulas, or source facts.
+Do not invent illustrative embodiments, named datasets, literal field values, record counts,
+performance or complexity claims, deployment claims, implementation environments, or examples.
+An embodiment must restate only an implemented flow from CASE MATERIALS unless CASE MATERIALS
+itself supplies the exact example and labels it as such.
 Do not infer that prior art or related solutions do not exist from zero results or a partial search.
 Do not make novelty, inventiveness, grant, infringement, or other legal conclusions.
 Keep the technical solution and embodiments faithful to CASE MATERIALS.
@@ -2304,6 +2308,9 @@ recommended_claim_types must list exactly the claim types implemented by indepen
 do not recommend a type without an independent plan and do not omit an independently planned type.
 Dependent groups may add a new high-level feature_id or further limit an independent feature by
 parameter, sequence, component relation, or implementation detail under the same feature_id.
+Do not turn operations merely listed together in CASE MATERIALS into parallel, concurrent,
+synchronous, atomic, ordered, short-circuit, or uniquely authoritative behavior unless the
+materials explicitly state that relationship.
 Every dependent limitation must be explicitly stated in CASE MATERIALS. Do not add illustrative
 items, normalization modes, execution order, short-circuit behavior, parameters, state mappings,
 or thresholds unless CASE MATERIALS states them. Omit an ungrounded dependent group instead of
@@ -2377,6 +2384,11 @@ CASE MATERIALS:
 Return JSON {{"claims": [...]}}. Each item must contain claim_id, claim_number,
 claim_type, depends_on, text, feature_ids.
 Follow CLAIM PLAN exactly. Use only feature_id values present in CLAIM PLAN and DIFFERENCE ANALYSIS.
+Keep feature_id values only in the feature_ids metadata array. Never write internal identifiers
+such as TF-001 or TF-002 into claim text; spell out the technical feature itself instead.
+Do not turn operations merely listed together in CASE MATERIALS into parallel, concurrent,
+synchronous, atomic, ordered, short-circuit, or uniquely authoritative behavior unless the
+materials explicitly state that relationship.
 Number claims continuously from 1. Independent claims have no dependency. A dependent claim
 must reference an earlier claim; depends_on must be a JSON array of integers. Prefer adding a
 planned feature_id not inherited from its ancestor chain. When the dependent claim instead narrows

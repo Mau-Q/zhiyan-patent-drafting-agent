@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- 新增 `disclosure_evidence_review.json/.md`：为技术问题、技术方案、有益效果和具体实施方式记录稳定段落 ID、源文件 Hash、解析行号及候选摘录；候选定位不自动判定材料支撑。
+- Claim–Evidence 候选位置同步增加稳定段落 ID；两类定位 Artifact 进入 Run Manifest、Status、无外部调用 `revalidate` 和 `prepare-revision` 工作区。
+- Claim Validation 升级为 `claim_validation_v2`：失败关闭正文显式起始编号/`claim_number` 不一致、引用编号/`depends_on` 不一致、保护主题/`claim_type` 漂移和无新增限定的从属项；正文未显式编号时由渲染器确定性补齐。含混用语、可能不清楚的在先基础和低词面对应保持为人工复核 Warning。
+- Claims Prompt 新增引用基础、稳定术语和保护主题一致性约束；全量自动化由 118 项增至 121 项，不增加自动材料支撑或法律结论。
 - 新增 `prepare-revision`：校验父 Run Manifest 后，在被忽略的 `outputs/revisions/` 创建可编辑 Artifact、集中问题摘要、Claim–Evidence 定位表、工作区 Hash 和完整离线复验命令；拒绝覆盖已有目录或写出配置的 `outputs_dir`。
 - 新增 `record-review`：将外部逐 feature 审核保存为独立、带 Hash 的记录；严格绑定 Run 输入与 Claims，校验 feature 全覆盖和 PASS/REWORK 一致性，不修改原 Run，不验证审核者资质，也不接受法律意见标记。
 - 新增执行顺序、路径判断和材料外技术效果 REWORK Fixture，确认含 `UNSUPPORTED/PARTIAL` feature 的伪整体 PASS 失败关闭；全量自动化由 112 项增至 118 项。

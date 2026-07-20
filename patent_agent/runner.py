@@ -34,7 +34,10 @@ from patent_agent.claim_workflow import (
     render_claims_markdown,
     validate_claims,
 )
-from patent_agent.claim_evidence import write_claim_evidence_review
+from patent_agent.claim_evidence import (
+    write_claim_evidence_review,
+    write_disclosure_evidence_review,
+)
 from patent_agent.config import AppConfig
 from patent_agent.disclosure import (
     DisclosureSections,
@@ -84,6 +87,7 @@ STAGES = [
     "recover_missing_disclosure_fields",
     "render_disclosure_markdown",
     "basic_disclosure_content_check",
+    "build_disclosure_evidence_review",
     "build_claim_plan",
     "draft_claims",
     "validate_claims",
@@ -1296,12 +1300,14 @@ class PatentRunner:
                 "status": "not_needed",
             },
             "disclosure_sections": None,
+            "disclosure_evidence_review": None,
             "claim_plan": None,
             "claims": None,
             "claim_validation": None,
             "claim_evidence_review": None,
             "release_readiness": {
                 "status": "not_evaluated",
+                "human_disclosure_evidence_review_required": True,
                 "human_claim_evidence_review_required": True,
             },
             "warnings": [],
@@ -1626,6 +1632,7 @@ class PatentRunner:
                     store.path / "artifacts" / "disclosure_sections.json"
                 ),
             },
+            "disclosure_evidence_review": None,
             "claim_plan": {
                 "path": "artifacts/claim_plan.json",
                 "schema_version": "claim_plan_v1",
@@ -1651,6 +1658,7 @@ class PatentRunner:
             "claim_evidence_review": None,
             "release_readiness": {
                 "status": "not_evaluated",
+                "human_disclosure_evidence_review_required": True,
                 "human_claim_evidence_review_required": True,
             },
             "warnings": list(
@@ -1686,6 +1694,7 @@ class PatentRunner:
             store.complete_stage(state, "load_rework_artifacts")
             self._stage_render_disclosure(store, state)
             self._stage_basic_disclosure_check(store, state)
+            self._stage_disclosure_evidence_review(store, state)
             self._stage_validate_claims(store, state)
             self._stage_claim_evidence_review(store, state)
             self._stage_export(store, state)
@@ -1757,6 +1766,10 @@ class PatentRunner:
                 self._stage_render_disclosure(store, state)
             if "basic_disclosure_content_check" not in state["completed_stages"]:
                 self._stage_basic_disclosure_check(store, state)
+            if "build_disclosure_evidence_review" not in state[
+                "completed_stages"
+            ]:
+                self._stage_disclosure_evidence_review(store, state)
             if "build_claim_plan" not in state["completed_stages"]:
                 self._stage_claim_plan(store, state, fake)
             if "draft_claims" not in state["completed_stages"]:
@@ -2756,6 +2769,38 @@ CASE MATERIALS: {materials[:120000]}
         ]
         store.complete_stage(state, stage)
 
+    def _stage_disclosure_evidence_review(
+        self,
+        store: RunStore,
+        state: dict[str, Any],
+    ) -> None:
+        stage = "build_disclosure_evidence_review"
+        store.begin_stage(state, stage)
+        review = write_disclosure_evidence_review(
+            run_path=store.path,
+            input_sha256=str(state["input_snapshot"]["sha256"]),
+            disclosure_sections=read_json(
+                store.path / "artifacts" / "disclosure_sections.json"
+            ),
+        )
+        json_path = (
+            store.path / "artifacts" / "disclosure_evidence_review.json"
+        )
+        markdown_path = (
+            store.path / "artifacts" / "disclosure_evidence_review.md"
+        )
+        state["disclosure_evidence_review"] = {
+            "json_path": json_path.relative_to(store.path).as_posix(),
+            "markdown_path": markdown_path.relative_to(store.path).as_posix(),
+            "schema_version": review["schema_version"],
+            "section_count": review["section_count"],
+            "missing_candidate_locator_count": review[
+                "missing_candidate_locator_count"
+            ],
+            "release_status": review["release_status"],
+        }
+        store.complete_stage(state, stage)
+
     def _stage_claim_plan(self, store: RunStore, state: dict[str, Any], fake: bool) -> None:
         stage = "build_claim_plan"
         store.begin_stage(state, stage)
@@ -2861,6 +2906,10 @@ must reference an earlier claim; depends_on must be a JSON array of integers. Pr
 planned feature_id not inherited from its ancestor chain. When the dependent claim instead narrows
 an inherited high-level feature by parameter, sequence, component relation, or implementation
 detail, it may reuse that feature_id, but its text must state the added limitation clearly.
+The claim numbers written in each dependent claim must exactly match depends_on. Keep the protected
+subject consistent with claim_type. Introduce each technical object with a clear name, then reuse
+the same term with an explicit antecedent such as "所述"; avoid vague, exemplary, preference, or
+approximation language such as "上述", "例如", "优选", "大约", "适当", and "必要时".
 Every added limitation must be explicitly stated in CASE MATERIALS. Do not add illustrative items,
 normalization modes, execution order, short-circuit behavior, parameters, state mappings, or
 thresholds merely because they appear plausible. Omit a dependent claim rather than inventing an
@@ -2992,6 +3041,10 @@ CASE MATERIALS:
             "schema_version": report["schema_version"],
             "passed": report["passed"],
             "issue_count": len(report["issues"]),
+            "warning_count": len(report["warnings"]),
+            "professional_quality_status": report[
+                "professional_quality"
+            ]["status"],
         }
         if not report["passed"]:
             store.save(state)
@@ -3028,6 +3081,7 @@ CASE MATERIALS:
         }
         state["release_readiness"] = {
             "status": "human_claim_evidence_review_required",
+            "human_disclosure_evidence_review_required": True,
             "human_claim_evidence_review_required": True,
             "automatic_quality_gate_passed": (
                 state.get("quality_gate", {}).get("final_quality_status")
@@ -3036,7 +3090,7 @@ CASE MATERIALS:
             ),
         }
         warning = (
-            "Claim–Evidence 人工材料支撑复核尚未完成；"
+            "交底书章节与 Claim–Evidence 人工材料支撑复核尚未完成；"
             "自动 Gate 通过不得单独作为可提交结论。"
         )
         state["warnings"] = list(
@@ -3288,6 +3342,26 @@ DRAFT:
                     / "basic_disclosure_content_check.json"
                 ),
             },
+            "disclosure_evidence_review_json": {
+                "path": "artifacts/disclosure_evidence_review.json",
+                "sha256": sha256_file(
+                    store.path
+                    / "artifacts"
+                    / "disclosure_evidence_review.json"
+                ),
+                "release_status": state.get(
+                    "disclosure_evidence_review",
+                    {},
+                ).get("release_status"),
+            },
+            "disclosure_evidence_review_markdown": {
+                "path": "artifacts/disclosure_evidence_review.md",
+                "sha256": sha256_file(
+                    store.path
+                    / "artifacts"
+                    / "disclosure_evidence_review.md"
+                ),
+            },
             "claim_plan": {
                 "path": "artifacts/claim_plan.json",
                 "sha256": sha256_file(store.path / "artifacts" / "claim_plan.json"),
@@ -3451,6 +3525,9 @@ def status_payload(config: AppConfig, run_id: str) -> dict[str, Any]:
         "claim_plan": state.get("claim_plan"),
         "claims": state.get("claims"),
         "claim_validation": state.get("claim_validation"),
+        "disclosure_evidence_review": state.get(
+            "disclosure_evidence_review"
+        ),
         "claim_evidence_review": state.get("claim_evidence_review"),
         "release_readiness": state.get("release_readiness"),
         "external_evidence_reuse": state.get("external_evidence_reuse"),

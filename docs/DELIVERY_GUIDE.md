@@ -202,9 +202,16 @@ python -m patent_agent status --run-id <run_id>
 
 `artifacts/manifest.json` 保存必要结构化和派生输出的 SHA-256。`disclosure_sections.json` 是交底书主业务合同，Markdown/DOCX 为派生文件。Claims JSON/Markdown 和 Claim Validation 是草案与确定性检查，不是专业法律批准。
 
-新 Run 同时生成 `artifacts/claim_evidence_review.json` 和
-`artifacts/claim_evidence_review.md`。候选材料摘录、解析文本行号、源文件 Hash 和词面匹配分数
-用于缩短人工定位时间，不表示系统已经作出语义支撑判断。正式放行仍要求人工逐项复核。
+新 Run 同时生成 `artifacts/disclosure_evidence_review.json/.md` 和
+`artifacts/claim_evidence_review.json/.md`。前者定位技术问题、技术方案、
+有益效果和具体实施方式，后者定位逐 feature Claims。候选材料摘录、稳定段落 ID、
+解析文本行号、源文件 Hash 和词面匹配分数用于缩短人工定位时间，不表示系统已经
+作出语义支撑判断。正式放行仍要求人工逐项复核。
+
+`claim_validation_v2` 对正文显式编号与 `claim_number`、引用编号与 `depends_on`、
+保护主题与 `claim_type`、从属项新增限定执行确定性失败关闭；正文没有重复编号时
+由渲染器按元数据补齐。含混用语、在先基础和 feature 词面对应只作为人工复核
+Warning，不构成专业批准或法律意见。
 
 完成后的文书修订可使用：
 
@@ -214,7 +221,7 @@ python -m patent_agent prepare-revision \
 ```
 
 该命令在被忽略的 `outputs/revisions/` 下生成可编辑 JSON、集中问题摘要、
-Claim–Evidence 定位表和完整复验命令，并拒绝覆盖已有工作区。
+交底书章节/Claim–Evidence 定位表和完整复验命令，并拒绝覆盖已有工作区。
 
 ```bash
 python -m patent_agent revalidate \

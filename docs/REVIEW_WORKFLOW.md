@@ -16,13 +16,17 @@ python -m patent_agent prepare-revision \
 - `disclosure_sections.json`
 - `claim_plan.json`
 - `claims.json`
+- `disclosure_evidence_review.json/.md`（新 Run）
 - `claim_evidence_review.json/.md`
 - `REVISION_GUIDE.md`
 - `workspace_manifest.json`
 
 `REVISION_GUIDE.md` 集中列出 Quality Gate、Claim Validation、Run Warning、
-Claim–Evidence 定位数量和完整 `revalidate` 命令。工作区不会覆盖已有目录；
+交底书章节与 Claim–Evidence 定位数量和完整 `revalidate` 命令。工作区不会覆盖已有目录；
 显式 `--output-dir` 时，目标也必须位于配置的 `outputs_dir` 内。
+
+章节定位覆盖技术问题、技术方案、有益效果和具体实施方式。每条候选位置记录稳定
+段落 ID、源文件 Hash 与解析文本行号；词面匹配只用于定位，不自动判定章节受到支撑。
 
 ## 2. 离线复验
 

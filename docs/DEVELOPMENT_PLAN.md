@@ -58,3 +58,16 @@ Claim–Evidence 定位表、工作区 Hash 和完整 `revalidate` 命令。
 恰好覆盖并校验 PASS/REWORK 一致性，在 `outputs/reviews/` 生成独立审核记录和
 文件 Hash；不修改原 Run，不验证审核者专业身份，也不提供法律意见。已复现的执行
 顺序与路径语义问题进入脱敏 Fixture 回归，全量自动化增至 118 项。
+
+## 阶段 10：章节材料定位与 Claims 专业质量门禁（开发分支完成）
+
+四个核心交底书章节新增 `disclosure_evidence_review.json/.md`，记录稳定段落 ID、
+源文件 Hash、解析文本行号、候选摘录和词面匹配分数。该 Artifact 只缩短人工定位
+时间，不自动判断章节是否获得材料支撑。
+
+`claim_validation_v2` 新增高置信度失败关闭：正文显式编号必须与 `claim_number`
+一致，引用编号必须与 `depends_on` 一致，保护主题必须与 `claim_type` 一致，
+从属项必须写出可识别的新增限定。正文没有重复编号时由渲染器按元数据补齐。含混
+用语、可能不清楚的“该…”在先基础和低词面对应只形成 Warning，避免把启发式检查
+冒充专业法律判断。新 Run、Resume、无外部调用 `revalidate`、修订工作区和 Manifest
+均已接入，全量自动化增至 121 项。

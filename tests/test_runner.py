@@ -289,6 +289,8 @@ flowchart TD
                 "claims_json",
                 "claims_markdown",
                 "claim_validation",
+                "disclosure_evidence_review_json",
+                "disclosure_evidence_review_markdown",
                 "claim_evidence_review_json",
                 "claim_evidence_review_markdown",
             ):
@@ -298,6 +300,36 @@ flowchart TD
             self.assertEqual(
                 completed["release_readiness"]["status"],
                 "human_claim_evidence_review_required",
+            )
+            self.assertTrue(
+                completed["release_readiness"][
+                    "human_disclosure_evidence_review_required"
+                ]
+            )
+            disclosure_review = read_json(
+                config.runs_dir
+                / run_id
+                / "artifacts"
+                / "disclosure_evidence_review.json"
+            )
+            self.assertEqual(
+                disclosure_review["schema_version"],
+                "disclosure_evidence_review_v1",
+            )
+            self.assertFalse(
+                disclosure_review["automatic_support_decision"]
+            )
+            self.assertEqual(disclosure_review["section_count"], 4)
+            self.assertTrue(
+                all(
+                    entry["review_verdict"] == "REVIEW_REQUIRED"
+                    and entry["candidate_evidence"]
+                    and all(
+                        candidate["paragraph_id"].startswith("P-")
+                        for candidate in entry["candidate_evidence"]
+                    )
+                    for entry in disclosure_review["entries"]
+                )
             )
             review = read_json(
                 config.runs_dir
@@ -470,6 +502,12 @@ flowchart TD
             )
             self.assertEqual(
                 manifest["claim_evidence_review_json"][
+                    "release_status"
+                ],
+                "human_review_required",
+            )
+            self.assertEqual(
+                manifest["disclosure_evidence_review_json"][
                     "release_status"
                 ],
                 "human_review_required",

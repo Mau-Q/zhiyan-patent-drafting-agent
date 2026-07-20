@@ -133,6 +133,8 @@ class ReviewWorkflowIntegrationTests(unittest.TestCase):
                 "disclosure_sections.json",
                 "claim_plan.json",
                 "claims.json",
+                "disclosure_evidence_review.json",
+                "disclosure_evidence_review.md",
                 "claim_evidence_review.json",
                 "claim_evidence_review.md",
                 "REVISION_GUIDE.md",
@@ -250,6 +252,37 @@ class ReviewWorkflowIntegrationTests(unittest.TestCase):
                 prepare_revision_workspace(config, run_id)
             self.assertIn(
                 "claims_sha256 does not match",
+                str(caught.exception),
+            )
+
+    def test_prepare_rejects_internally_inconsistent_disclosure_locator(self):
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            os.environ,
+            self._env(td),
+            clear=False,
+        ):
+            config = load_config(fake_mode=True)
+            run_id, run_path = self._completed_fake_run(config)
+            locator_path = (
+                run_path
+                / "artifacts"
+                / "disclosure_evidence_review.json"
+            )
+            locator = read_json(locator_path)
+            locator["disclosure_sections_sha256"] = "0" * 64
+            write_json(locator_path, locator)
+            manifest_path = run_path / "artifacts" / "manifest.json"
+            manifest = read_json(manifest_path)
+            manifest["disclosure_evidence_review_json"][
+                "sha256"
+            ] = sha256_file(locator_path)
+            write_json(manifest_path, manifest)
+
+            with self.assertRaises(ParseError) as caught:
+                prepare_revision_workspace(config, run_id)
+
+            self.assertIn(
+                "disclosure evidence hash does not match",
                 str(caught.exception),
             )
 

@@ -267,9 +267,10 @@ runs/<run_id>/interrupts/patent_point_selection_request.json
 | PriorArtRecord | 规范化专利记录 | 公开号、申请号、标题、申请人、日期、摘要、来源 |
 | Difference Analysis | 当前记录范围内的差异分析 | 目标特征、comparisons、候选区别特征、限制 |
 | DisclosureSections | 交底书主业务合同 | 标题、技术领域、背景、问题、方案、效果、实施方式 |
+| Disclosure Evidence Review | 章节人工定位包 | 四个核心章节、稳定段落 ID、源文件 Hash、候选摘录 |
 | Claim Plan | 权利要求规划 | 推荐类型、独立项必要特征、从属特征组、警告 |
 | Claims | 权利要求草案 | 编号、类型、父项、正文、特征引用 |
-| Claim Validation | 确定性检查报告 | passed、issues、检查项 |
+| Claim Validation | 结构与专业质量确定性检查 | passed、issues、warnings、professional_quality |
 | Artifact Manifest | 最终交付索引 | 路径、SHA-256、真实/Fixture 分类、DOCX 状态 |
 
 ## 4.1 `Run State`
@@ -518,11 +519,12 @@ flowchart LR
 3. 生成权利要求 Markdown；
 4. 尝试生成交底书 DOCX；
 5. 分别记录 DOCX 请求、生成、字体、渲染检查和人工视觉 QA 状态；
-6. 生成 Claim–Evidence 人工审核包，候选定位不作自动语义支撑判断；
-7. 计算核心 Artifact SHA-256；
-8. 写入 `manifest.json`；
-9. 根据质量、Fixture 和 Warning 决定最终状态；
-10. 写入阶段结果摘要。
+6. 生成四个核心交底书章节的材料定位审核包；
+7. 生成 Claim–Evidence 人工审核包；两类候选定位均不作自动语义支撑判断；
+8. 计算核心 Artifact SHA-256；
+9. 写入 `manifest.json`；
+10. 根据质量、Fixture 和 Warning 决定最终状态；
+11. 写入阶段结果摘要。
 
 ---
 
@@ -555,9 +557,10 @@ flowchart LR
 | Analyze Differences | 材料、检索记录 | 差异分析 JSON | 未知记录或法律结论终止 |
 | Generate Disclosure | 材料、差异分析 | DisclosureSections | 最多一次定向补全 |
 | Basic Content Check | Sections、材料、检索 | 检查报告 | 阻断 Issue 终止 |
+| Build Disclosure Evidence Review | Sections、解析材料 | JSON/Markdown 章节定位包 | 只生成候选定位，不自动判定支撑 |
 | Build Claim Plan | 差异分析、交底书 | Claim Plan | 特征遗漏或非法类型终止 |
 | Draft Claims | Claim Plan、交底书 | Claims JSON/Markdown | Schema 错误终止 |
-| Validate Claims | Claims、Plan、材料 | Validation 报告 | 未通过则终止 |
+| Validate Claims | Claims、Plan、材料 | Validation v2 报告 | 客观缺陷阻断，启发式项 Warning |
 | Build Claim–Evidence Review | Claims、Plan、差异特征、解析材料 | JSON/Markdown 人工审核包 | 只生成候选定位，不自动判定支撑 |
 | Export Results | 已验证资产 | Markdown、DOCX、Manifest | 必需 DOCX 失败返回 `25` |
 
@@ -865,20 +868,28 @@ program_product
 
 ## 9.5 Claim Validation
 
-当前确定性检查包括：
+`claim_validation_v2` 的确定性检查包括：
 
 - 权利要求编号连续性和唯一性；
 - 从属项父项存在且在先；
 - 依赖循环；
 - 空正文；
+- 正文显式起始编号是否与 `claim_number` 一致；未显式编号时由渲染器确定性补齐；
 - 从属项是否增加进一步限定特征；
+- 正文引用编号是否与 `depends_on` 完全一致；
+- 正文保护主题是否与 `claim_type` 一致；
+- 从属项是否清楚写出相对引用项的新增限定；
 - Claim 类型与规划一致；
 - 规划必要特征和候选区别特征覆盖；
 - 未由当前检索记录支持的公开号或链接；
 - 确定的新颖性、创造性、授权、侵权等结论；
 - 无来源定量结果。
 
-它不等于专业法律审查，也不覆盖完整的 Claim Element–Evidence 支撑矩阵。
+含混、示例或偏好用语，可能不清楚的“该…”在先基础，以及 feature 元数据与正文
+词面对应较弱，只形成审核 Warning，不执行启发式失败关闭。
+
+它不等于专业法律审查，也不覆盖完整的 Claim Element–Evidence 语义支撑矩阵、
+保护范围最终取舍或新颖性/创造性判断。
 
 ## 9.6 Manifest 与 DOCX 状态
 
@@ -1083,7 +1094,7 @@ Fixture 路径的唯一目的，是在无网络或无真实凭据时验证本地
 
 | 验证项 | 结果 |
 |---|---:|
-| 当前 Python 3.14 环境自动化测试 | `118/118 PASS` |
+| 当前 Python 3.14 环境自动化测试 | `121/121 PASS` |
 | Windows 11 + CPython 3.13.3 自动化测试 | `106/106 PASS` |
 | compileall | PASS |
 | Repository verifier | PASS |
@@ -1102,7 +1113,7 @@ Fixture 路径的唯一目的，是在无网络或无真实凭据时验证本地
 | 真实 `strict` 端到端验收 | 单个脱敏业务 Case 通过自动 Gate、Artifact 与人工材料支撑复核 |
 | `strict` 小规模稳定性确认 | 项目级 `3/3 PASS`；其中两个修订 Case 的独立 GPT 复核由项目所有者接受为等效确认 |
 
-冻结版已验证 Apple Silicon macOS，Python `3.12`、`3.13`、`3.14`。当前源码树另在 Windows 11 + 原生 CPython 3.13.3 完成 PowerShell Bootstrap、Doctor、Mermaid PNG smoke、完整 Fake 中断/Resume 和一次真实 `flow_first` 端到端验收；当前审核与修订效率改进后的 118 项测试、Fake `flow_first`/`strict`、无外部调用修订复验和独立审核记录回归在 Apple Silicon macOS 上通过。Linux 与 Windows Python 3.12/3.14 尚未完成当前源码树矩阵。
+冻结版已验证 Apple Silicon macOS，Python `3.12`、`3.13`、`3.14`。当前源码树另在 Windows 11 + 原生 CPython 3.13.3 完成 PowerShell Bootstrap、Doctor、Mermaid PNG smoke、完整 Fake 中断/Resume 和一次真实 `flow_first` 端到端验收；当前章节材料定位与 Claims 专业质量门禁改进后的 121 项测试、Fake `flow_first`/`strict`、无外部调用修订复验和独立审核记录回归在 Apple Silicon macOS 上通过。Linux 与 Windows Python 3.12/3.14 尚未完成当前源码树矩阵。
 
 当前发布状态：
 

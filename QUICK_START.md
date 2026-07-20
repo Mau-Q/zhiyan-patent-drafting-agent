@@ -171,7 +171,15 @@ python -m patent_agent resume \
 python -m patent_agent status --run-id <run_id>
 ```
 
-在 `runs/<run_id>/artifacts/manifest.json` 查看 SHA-256。主要输出为 `disclosure_sections.json`、`disclosure.md`、可选 `disclosure.docx`、`claim_plan.json`、`claims.json`、`claims.md` 和 `claim_validation.json`。
+在 `runs/<run_id>/artifacts/manifest.json` 查看 SHA-256。主要输出为
+`disclosure_sections.json`、`disclosure.md`、可选 `disclosure.docx`、
+`disclosure_evidence_review.json/.md`、`claim_plan.json`、`claims.json`、
+`claims.md`、`claim_validation.json` 和 `claim_evidence_review.json/.md`。
+
+`disclosure_evidence_review` 为技术问题、技术方案、有益效果和具体实施方式
+提供候选材料段落、解析文本行号和源文件 Hash。`claim_validation_v2` 对引用编号、
+保护主题和从属项新增限定执行确定性阻断，对含混用语、在先基础和低词面对应只提示
+人工复核；两者都不自动形成材料支撑或法律结论。
 
 交底书和权利要求都是需要专业审核的草案。`docx_generated=true` 不等于跨平台视觉 QA 通过；还需分别查看 `render_check_status` 和 `visual_qa_status`。
 

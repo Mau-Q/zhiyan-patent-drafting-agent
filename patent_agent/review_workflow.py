@@ -111,6 +111,7 @@ def _review_summary(
     *,
     run_id: str,
     state: dict[str, Any],
+    disclosure_review: dict[str, Any] | None,
     review: dict[str, Any],
     command: str,
 ) -> str:
@@ -129,6 +130,14 @@ def _review_summary(
         f"- Claims SHA-256：`{review.get('claims_sha256')}`",
         f"- Claim–Evidence 特征数：`{review.get('feature_count', 0)}`",
         f"- 未定位候选材料：`{review.get('missing_candidate_locator_count', 0)}`",
+        (
+            "- 交底书核心章节数："
+            f"`{(disclosure_review or {}).get('section_count', 0)}`"
+        ),
+        (
+            "- 未定位章节候选材料："
+            f"`{(disclosure_review or {}).get('missing_candidate_locator_count', 0)}`"
+        ),
         f"- Quality Gate 未解决项：`{len(quality_issues)}`",
         f"- Claim Validation Issue：`{len(claim_issues)}`",
         f"- Run Warning：`{len(warnings)}`",
@@ -153,6 +162,25 @@ def _review_summary(
     for warning in warnings:
         lines.append(f"- Run Warning：{warning}")
     if quality_issues or claim_issues or warnings:
+        lines.append("")
+    lines.extend(
+        [
+            "## 交底书章节—材料定位摘要",
+            "",
+        ]
+    )
+    disclosure_entries = (disclosure_review or {}).get("entries") or []
+    if not disclosure_entries:
+        lines.extend(["- 当前 Run 没有章节材料定位 Artifact。", ""])
+    else:
+        for entry in disclosure_entries:
+            if not isinstance(entry, dict):
+                continue
+            lines.append(
+                f"- `{entry.get('section_key', 'unknown')}`："
+                f"候选材料位置 `{len(entry.get('candidate_evidence') or [])}`；"
+                f"当前结论 `{entry.get('review_verdict', 'REVIEW_REQUIRED')}`"
+            )
         lines.append("")
     lines.extend(
         [
@@ -181,8 +209,8 @@ def _review_summary(
             "- `claim_plan.json`",
             "- `claims.json`",
             "",
-            "候选材料位置见 `claim_evidence_review.md`。该文件只帮助定位，"
-            "不自动判定材料支撑。",
+            "候选材料位置见 `disclosure_evidence_review.md`（如存在）和 "
+            "`claim_evidence_review.md`。这些文件只帮助定位，不自动判定材料支撑。",
             "",
             "## 离线复验命令",
             "",
@@ -235,6 +263,51 @@ def prepare_revision_workspace(
             relative_path="artifacts/claim_evidence_review.md",
         ),
     }
+    disclosure_review: dict[str, Any] | None = None
+    disclosure_review_json = (
+        store.path / "artifacts" / "disclosure_evidence_review.json"
+    )
+    disclosure_review_markdown = (
+        store.path / "artifacts" / "disclosure_evidence_review.md"
+    )
+    if (
+        "disclosure_evidence_review_json" in manifest
+        or disclosure_review_json.exists()
+        or disclosure_review_markdown.exists()
+    ):
+        sources["disclosure_evidence_review.json"] = _verified_artifact(
+            store,
+            manifest,
+            manifest_key="disclosure_evidence_review_json",
+            relative_path="artifacts/disclosure_evidence_review.json",
+        )
+        sources["disclosure_evidence_review.md"] = _verified_artifact(
+            store,
+            manifest,
+            manifest_key="disclosure_evidence_review_markdown",
+            relative_path="artifacts/disclosure_evidence_review.md",
+        )
+        loaded_disclosure_review = _read_json_file(
+            sources["disclosure_evidence_review.json"],
+            label="disclosure evidence review",
+        )
+        if not isinstance(loaded_disclosure_review, dict):
+            raise ParseError(
+                "disclosure evidence review must be a JSON object"
+            )
+        if loaded_disclosure_review.get("input_sha256") != state.get(
+            "input_sha256"
+        ):
+            raise ParseError(
+                "disclosure evidence input_sha256 does not match the Run"
+            )
+        if loaded_disclosure_review.get(
+            "disclosure_sections_sha256"
+        ) != sha256_file(sources["disclosure_sections.json"]):
+            raise ParseError(
+                "disclosure evidence hash does not match the Run disclosure"
+            )
+        disclosure_review = loaded_disclosure_review
     review = _read_json_file(
         sources["claim_evidence_review.json"],
         label="Claim–Evidence review",
@@ -273,6 +346,7 @@ def prepare_revision_workspace(
         _review_summary(
             run_id=run_id,
             state=state,
+            disclosure_review=disclosure_review,
             review=review,
             command=command,
         ),

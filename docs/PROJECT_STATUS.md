@@ -2,9 +2,9 @@
 
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
-- **当前阶段**：`PATENT_DRAFTING_AGENT_STRICT_QUALITY_MAIN_MERGED`
-- **当前状态**：`MAIN_MERGED_NO_NEW_TAG_OR_RELEASE_THREE_CASE_PROJECT_GATE_PASS`
-- **当前源码分支**：`main`
+- **当前阶段**：`PATENT_DRAFTING_AGENT_GROUNDED_CLAIM_QUALITY`
+- **当前状态**：`DEVELOPMENT_BRANCH_VALIDATED_NOT_PUSHED`
+- **当前源码分支**：`codex/grounded-claim-quality`
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
 - **公开仓库**：[`Mau-Q/zhiyan-patent-drafting-agent`](https://github.com/Mau-Q/zhiyan-patent-drafting-agent)
@@ -22,6 +22,16 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 当前 Python 合同为 `>=3.12,<3.15`，已在 Apple Silicon macOS 26.4 上实际验证 Python 3.12、3.13、3.14，并在 Windows 11 上验证原生 CPython 3.13.3。Windows Python 3.12/3.14 和 Linux 尚未完成当前源码树矩阵。Python 运行依赖通过 `requirements.lock` 固定精确版本与发行包 Hash；Node 通过现有 `package-lock.json` 和 `npm ci` 固定。Puppeteer 浏览器缓存固定到仓库内被忽略的本地缓存；Bootstrap 显式安装 Puppeteer Chrome，并使用 `python -m playwright install chromium` 安装 Playwright Chromium。
 
 ## 验证证据
+
+### 2026-07-20 章节材料定位与 Claims 专业质量门禁（开发分支完成）
+
+- 新 Run 与修订 Run 均生成 `disclosure_evidence_review.json/.md`，覆盖技术问题、技术方案、有益效果和具体实施方式四个核心章节。
+- 每个候选材料位置记录稳定段落 ID、源文件路径与 SHA-256、解析文本路径与行号、候选摘录和词面匹配分数；`automatic_support_decision=false`，不得解释为语义支撑结论。
+- Claim–Evidence 候选位置同步补充稳定段落 ID；交底书与 Claims 两类定位 Artifact 均进入最终 Manifest 和 `prepare-revision` 工作区。
+- `claim_validation_v2` 阻断正文显式起始编号与 `claim_number` 不一致、引用编号与 `depends_on` 不一致、正文保护主题与 `claim_type` 漂移、从属项没有清楚新增限定；正文未显式编号时由渲染器确定性补齐。含混用语、可能不清楚的在先基础和低词面对应只形成审核 Warning。
+- Claims Prompt 同步要求引用编号、保护主题、术语和在先基础一致；专业质量状态不提供自动法律结论，也不替代专利专业人员审核。
+- compileall、全量 `121/121` 测试和 Repository verifier 通过；Fake `flow_first` Run `20260720153318-841ec752`、Fake `strict` Run `20260720153327-841ec752` 与无外部调用修订 Run `20260720153335-841ec752-rework` 均通过。修订 Run 的新 Qwen/CNIPA 调用为 `0/0`，并成功生成包含两类定位 Artifact 的修订工作区。
+- 新门禁进一步对既有 3 个真实业务草案执行零外部调用兼容性重放：Run `20260720153607-c62283c1-rework`、`20260720153607-9c6dd159-rework`、`20260720153607-98cb63a9-rework` 均为 Claim Validation v2 0 Issue、0 Warning、`professional_quality_status=passed`，未改写父 Run。
 
 ### 2026-07-20 审核闭环与修订效率（已合并 `main`）
 

@@ -25,6 +25,25 @@ INTERNAL_FEATURE_ID = re.compile(
     r"(?<![A-Za-z0-9])TF-\d{3,}(?![A-Za-z0-9])",
     re.IGNORECASE,
 )
+CLAIM_REFERENCE = re.compile(
+    r"根据权利要求(?P<references>[^，。；]{1,60}?)所述的?"
+    r"(?P<subject>计算机可读存储介质|存储介质|计算机程序产品|"
+    r"程序产品|方法|系统|装置|设备)"
+)
+AMBIGUOUS_CLAIM_LANGUAGE = re.compile(
+    r"本发明|上述|例如|举例|优选|大约|约为|适当|必要时|等等"
+)
+UNCLEAR_ANTECEDENT = re.compile(
+    r"该(?:方法|系统|装置|设备|介质|程序产品|模块|单元|对象|"
+    r"数据|参数|步骤|结果|状态|请求|响应|信号)"
+)
+CLAIM_SUBJECT_TERMS = {
+    "method": {"方法"},
+    "system": {"系统"},
+    "device": {"装置", "设备"},
+    "storage_medium": {"存储介质", "计算机可读存储介质"},
+    "program_product": {"程序产品", "计算机程序产品"},
+}
 PARTIAL_SEARCH_STATUSES = {"partial_with_records", "partial_no_records"}
 NO_COMPARABLE_ANALYSIS_STATUSES = {
     "no_comparable_prior_art",
@@ -56,6 +75,62 @@ def _list(value: Any, field: str) -> list[Any]:
     if not isinstance(value, list):
         raise ParseError(f"{field} must be a list")
     return value
+
+
+def _text_units(text: str) -> set[str]:
+    compact = "".join(
+        re.findall(r"[\u3400-\u9fffA-Za-z0-9]", text)
+    ).lower()
+    if len(compact) < 2:
+        return {compact} if compact else set()
+    return {
+        compact[index : index + 2]
+        for index in range(len(compact) - 1)
+    }
+
+
+def _text_overlap_score(query: str, candidate: str) -> float:
+    query_units = _text_units(query)
+    if not query_units:
+        return 0.0
+    return len(query_units & _text_units(candidate)) / len(query_units)
+
+
+def _claim_reference_numbers(value: str) -> set[int]:
+    numbers = {
+        int(number)
+        for number in re.findall(r"\d+", value)
+        if int(number) > 0
+    }
+    for start_text, end_text in re.findall(
+        r"(\d+)\s*(?:至|到|[-—~～])\s*(\d+)",
+        value,
+    ):
+        start = int(start_text)
+        end = int(end_text)
+        if 0 < start <= end and end - start <= 100:
+            numbers.update(range(start, end + 1))
+    return numbers
+
+
+def _plan_feature_texts(
+    claim_plan: dict[str, Any],
+) -> dict[str, list[str]]:
+    feature_texts: dict[str, list[str]] = {}
+    for independent in claim_plan["independent_claims"]:
+        for feature in independent["essential_features"]:
+            feature_texts.setdefault(feature["feature_id"], []).append(
+                feature["text"]
+            )
+    for group in claim_plan["dependent_feature_groups"]:
+        for feature in group["features"]:
+            feature_texts.setdefault(feature["feature_id"], []).append(
+                feature["text"]
+            )
+    return {
+        feature_id: list(dict.fromkeys(texts))
+        for feature_id, texts in feature_texts.items()
+    }
 
 
 def normalize_difference_analysis(
@@ -495,6 +570,7 @@ def validate_claims(
         for row in claim_plan["dependent_feature_groups"]
         for feature in row["features"]
     }
+    plan_feature_texts = _plan_feature_texts(claim_plan)
     if len(by_number) != len(claims):
         issues.append({"rule": "unique_numbering", "message": "权利要求编号不得重复。"})
 
@@ -504,6 +580,20 @@ def validate_claims(
     for row in claims:
         number = row["claim_number"]
         dependent = row["claim_type"].startswith("dependent_")
+        text_number = re.match(r"^\s*(\d+)\s*[.．、]", row["text"])
+        if (
+            text_number is not None
+            and int(text_number.group(1)) != number
+        ):
+            issues.append(
+                {
+                    "rule": "text_number_matches_metadata",
+                    "claim_number": number,
+                    "message": (
+                        "权利要求正文显式起始编号与 claim_number 元数据不一致。"
+                    ),
+                }
+            )
         if row["claim_type"] not in allowed_claim_types:
             issues.append({"rule": "planned_claim_type", "claim_number": number, "message": "权利要求类型不在 Claim Plan 中。"})
         unknown_features = set(row["feature_ids"]) - known_feature_ids
@@ -539,6 +629,146 @@ def validate_claims(
             )
         if LEGAL_CONCLUSION.search(row["text"]):
             issues.append({"rule": "no_legal_conclusion", "claim_number": number, "message": "权利要求正文不得包含法律结论。"})
+        claim_kind, _, claim_subject = row["claim_type"].partition("_")
+        allowed_subject_terms = CLAIM_SUBJECT_TERMS.get(
+            claim_subject,
+            set(),
+        )
+        if claim_kind == "independent":
+            if CLAIM_REFERENCE.search(row["text"]):
+                issues.append(
+                    {
+                        "rule": "independent_no_reference_text",
+                        "claim_number": number,
+                        "message": "独立权利要求正文不得引用其他权利要求。",
+                    }
+                )
+            subject_prefix = row["text"].split("其特征在于", 1)[0]
+            if (
+                allowed_subject_terms
+                and not any(
+                    term in subject_prefix
+                    for term in allowed_subject_terms
+                )
+            ):
+                issues.append(
+                    {
+                        "rule": "claim_subject_consistency",
+                        "claim_number": number,
+                        "message": (
+                            "权利要求正文的保护主题与 claim_type 不一致。"
+                        ),
+                    }
+                )
+        elif dependent:
+            reference = CLAIM_REFERENCE.search(row["text"])
+            if reference is None:
+                issues.append(
+                    {
+                        "rule": "reference_matches_dependency",
+                        "claim_number": number,
+                        "message": (
+                            "从属权利要求正文缺少可识别的在先权利要求引用。"
+                        ),
+                    }
+                )
+            else:
+                referenced_numbers = _claim_reference_numbers(
+                    reference.group("references")
+                )
+                if referenced_numbers != set(row["depends_on"]):
+                    issues.append(
+                        {
+                            "rule": "reference_matches_dependency",
+                            "claim_number": number,
+                            "message": (
+                                "从属权利要求正文引用编号与 depends_on "
+                                "元数据不一致。"
+                            ),
+                            "text_references": sorted(referenced_numbers),
+                            "depends_on": sorted(row["depends_on"]),
+                        }
+                    )
+                if (
+                    allowed_subject_terms
+                    and reference.group("subject")
+                    not in allowed_subject_terms
+                ):
+                    issues.append(
+                        {
+                            "rule": "claim_subject_consistency",
+                            "claim_number": number,
+                            "message": (
+                                "从属权利要求正文的保护主题与 claim_type "
+                                "不一致。"
+                            ),
+                        }
+                    )
+                added_text = row["text"][reference.end() :]
+                added_units = _text_units(
+                    re.sub(
+                        r"^[，,；;。\s]*(?:其特征在于|其中)?[，,；;。\s]*",
+                        "",
+                        added_text,
+                    )
+                )
+                if len(added_units) < 4:
+                    issues.append(
+                        {
+                            "rule": "dependent_limitation_present",
+                            "claim_number": number,
+                            "message": (
+                                "从属权利要求没有清楚写出相对引用项的新增限定。"
+                            ),
+                        }
+                    )
+        ambiguous_terms = sorted(
+            set(AMBIGUOUS_CLAIM_LANGUAGE.findall(row["text"]))
+        )
+        if ambiguous_terms:
+            warnings.append(
+                {
+                    "rule": "clarity_ambiguous_language",
+                    "claim_number": number,
+                    "message": (
+                        "权利要求包含可能影响清楚性的相对、示例或偏好用语，"
+                        "需人工确认是否删除或改为确定限定。"
+                    ),
+                    "terms": ambiguous_terms,
+                }
+            )
+        unclear_antecedents = sorted(
+            set(UNCLEAR_ANTECEDENT.findall(row["text"]))
+        )
+        if unclear_antecedents:
+            warnings.append(
+                {
+                    "rule": "antecedent_basis_review",
+                    "claim_number": number,
+                    "message": (
+                        "权利要求使用“该…”引用，需人工确认其在先基础唯一且"
+                        "明确；必要时改用稳定术语和“所述”引用。"
+                    ),
+                    "terms": unclear_antecedents,
+                }
+            )
+        for feature_id in row["feature_ids"]:
+            planned_texts = plan_feature_texts.get(feature_id, [])
+            if planned_texts and max(
+                _text_overlap_score(text, row["text"])
+                for text in planned_texts
+            ) < 0.08:
+                warnings.append(
+                    {
+                        "rule": "feature_text_alignment_review",
+                        "claim_number": number,
+                        "feature_id": feature_id,
+                        "message": (
+                            "该 feature_id 与权利要求正文的词面对应较弱，"
+                            "需人工确认元数据和正文是否指向同一技术特征。"
+                        ),
+                    }
+                )
 
     def has_cycle(start: int, current: int, visiting: set[int]) -> bool:
         if current in visiting:
@@ -626,8 +856,29 @@ def validate_claims(
                 "detail": issue,
             }
         )
+    professional_blocking_rules = {
+        "text_number_matches_metadata",
+        "independent_no_reference_text",
+        "reference_matches_dependency",
+        "claim_subject_consistency",
+        "dependent_limitation_present",
+    }
+    professional_advisory_rules = {
+        "dependent_adds_feature",
+        "clarity_ambiguous_language",
+        "feature_text_alignment_review",
+        "antecedent_basis_review",
+    }
+    professional_issue_count = sum(
+        issue.get("rule") in professional_blocking_rules
+        for issue in issues
+    )
+    professional_warning_count = sum(
+        warning.get("rule") in professional_advisory_rules
+        for warning in warnings
+    )
     return {
-        "schema_version": "claim_validation_v1",
+        "schema_version": "claim_validation_v2",
         "artifact_metadata": {
             "search_mode": claims_payload.get("artifact_metadata", {}).get("search_mode"),
             "search_status": claims_payload.get("artifact_metadata", {}).get("search_status"),
@@ -636,6 +887,29 @@ def validate_claims(
         "passed": not issues,
         "issues": issues,
         "warnings": warnings,
+        "professional_quality": {
+            "status": (
+                "failed"
+                if professional_issue_count
+                else (
+                    "passed_with_advisories"
+                    if professional_warning_count
+                    else "passed"
+                )
+            ),
+            "blocking_issue_count": professional_issue_count,
+            "advisory_warning_count": professional_warning_count,
+            "automatic_legal_conclusion": False,
+            "dimensions_checked": [
+                "reference_metadata_consistency",
+                "text_number_metadata_consistency",
+                "claim_subject_consistency",
+                "dependent_limitation_presence",
+                "clarity_language_advisory",
+                "antecedent_basis_advisory",
+                "feature_text_alignment_advisory",
+            ],
+        },
         "rules_checked": [
             "continuous_numbering",
             "independent_no_dependency",
@@ -652,6 +926,14 @@ def validate_claims(
             "no_internal_feature_id_in_text",
             "no_legal_conclusion",
             "no_unsupported_measured_result",
+            "text_number_matches_metadata",
+            "independent_no_reference_text",
+            "reference_matches_dependency",
+            "claim_subject_consistency",
+            "dependent_limitation_present",
+            "clarity_ambiguous_language",
+            "antecedent_basis_review",
+            "feature_text_alignment_review",
         ],
     }
 
@@ -676,5 +958,10 @@ def render_claims_markdown(claims_payload: dict[str, Any], title: str) -> str:
     search_limitation = claims_payload["artifact_metadata"].get("search_limitation")
     if search_limitation:
         lines.extend([f"> 检索限制：{search_limitation}", ""])
-    lines.extend(row["text"] for row in claims_payload["claims"])
+    for row in claims_payload["claims"]:
+        body = row["text"].strip()
+        if re.match(r"^\d+\s*[.．、]", body):
+            lines.append(body)
+        else:
+            lines.append(f"{row['claim_number']}. {body}")
     return "\n\n".join(lines).rstrip() + "\n"

@@ -305,15 +305,54 @@ class ClaimWorkflowTests(unittest.TestCase):
             source_materials="材料包含双时间窗、写入预算、冷却状态、版本核验、摘要核验和失败回退。",
         )
         self.assertTrue(report["passed"], report["issues"])
+        self.assertEqual(report["schema_version"], "claim_validation_v2")
+        self.assertIn(
+            report["professional_quality"]["status"],
+            {"passed", "passed_with_advisories"},
+        )
+        self.assertFalse(
+            report["professional_quality"]["automatic_legal_conclusion"]
+        )
         self.assertEqual(len(claims["claims"]), 6)
         markdown = render_claims_markdown(claims, plan["title"])
         self.assertIn("AI 辅助生成的权利要求草案", markdown)
         self.assertIn("1. 一种分层缓存自适应迁移方法", markdown)
         self.assertNotIn("FIXTURE-CN-0001", markdown)
+        without_text_number = copy.deepcopy(claims)
+        without_text_number["claims"][0]["text"] = (
+            without_text_number["claims"][0]["text"].split(". ", 1)[1]
+        )
+        legacy_compatible_report = validate_claims(
+            without_text_number,
+            plan,
+            source_materials=(
+                "材料包含双时间窗、写入预算、冷却状态、"
+                "版本核验、摘要核验和失败回退。"
+            ),
+        )
+        self.assertTrue(
+            legacy_compatible_report["passed"],
+            legacy_compatible_report["issues"],
+        )
+        rendered = render_claims_markdown(
+            without_text_number,
+            plan["title"],
+        )
+        self.assertIn("1. 一种分层缓存自适应迁移方法", rendered)
 
     def test_claim_validation_detects_required_deterministic_failures(self):
         _difference, plan, baseline = normalized_payloads()
         cases: list[tuple[str, dict, str]] = []
+
+        bad = copy.deepcopy(baseline)
+        bad["claims"][1]["text"] = bad["claims"][1]["text"].replace(
+            "2.",
+            "7.",
+            1,
+        )
+        cases.append(
+            ("text_number_metadata", bad, "text_number_matches_metadata")
+        )
 
         bad = copy.deepcopy(baseline)
         bad["claims"][1]["claim_number"] = 8
@@ -365,6 +404,90 @@ class ClaimWorkflowTests(unittest.TestCase):
                 )
                 self.assertFalse(report["passed"])
                 self.assertIn(expected_rule, {issue["rule"] for issue in report["issues"]})
+
+    def test_professional_quality_gate_blocks_objective_claim_defects(self):
+        _difference, plan, baseline = normalized_payloads()
+        cases: list[tuple[str, dict, str]] = []
+
+        bad = copy.deepcopy(baseline)
+        bad["claims"][1]["text"] = bad["claims"][1]["text"].replace(
+            "权利要求1",
+            "权利要求3",
+        )
+        cases.append(
+            ("reference_metadata", bad, "reference_matches_dependency")
+        )
+
+        bad = copy.deepcopy(baseline)
+        bad["claims"][1]["text"] = bad["claims"][1]["text"].replace(
+            "所述的方法",
+            "所述的系统",
+        )
+        cases.append(
+            ("subject_drift", bad, "claim_subject_consistency")
+        )
+
+        bad = copy.deepcopy(baseline)
+        bad["claims"][1]["text"] = "2. 根据权利要求1所述的方法。"
+        cases.append(
+            ("empty_limitation", bad, "dependent_limitation_present")
+        )
+
+        bad = copy.deepcopy(baseline)
+        bad["claims"][0]["text"] = bad["claims"][0]["text"].replace(
+            "迁移方法",
+            "迁移系统",
+            1,
+        )
+        cases.append(
+            ("independent_subject", bad, "claim_subject_consistency")
+        )
+
+        for name, payload, expected_rule in cases:
+            with self.subTest(name=name):
+                report = validate_claims(
+                    payload,
+                    plan,
+                    source_materials=(
+                        "材料包含双时间窗、写入预算、冷却状态、"
+                        "版本核验、摘要核验和失败回退。"
+                    ),
+                )
+                self.assertFalse(report["passed"])
+                self.assertEqual(
+                    report["professional_quality"]["status"],
+                    "failed",
+                )
+                self.assertIn(
+                    expected_rule,
+                    {issue["rule"] for issue in report["issues"]},
+                )
+
+    def test_professional_quality_heuristics_remain_advisory(self):
+        _difference, plan, claims = normalized_payloads()
+        claims["claims"][1]["text"] = claims["claims"][1]["text"].replace(
+            "执行所述缓存层间迁移",
+            "例如，执行所述缓存层间迁移",
+        )
+
+        report = validate_claims(
+            claims,
+            plan,
+            source_materials=(
+                "材料包含双时间窗、写入预算、冷却状态、"
+                "版本核验、摘要核验和失败回退。"
+            ),
+        )
+
+        self.assertTrue(report["passed"], report["issues"])
+        self.assertEqual(
+            report["professional_quality"]["status"],
+            "passed_with_advisories",
+        )
+        self.assertIn(
+            "clarity_ambiguous_language",
+            {warning["rule"] for warning in report["warnings"]},
+        )
 
 
 if __name__ == "__main__":

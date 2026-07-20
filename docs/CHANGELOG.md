@@ -3,8 +3,12 @@
 ## Unreleased
 
 - 默认配置示例和本地实际 API 模型由旧版 `qwen-plus` 切换为
-  `qwen3.7-plus`；最小真实 `smoke-qwen` 返回 `status=ok` 且服务端模型标识为
-  `qwen3.7-plus`。历史 Run 的 `qwen-plus` 证据保持原样，本次未重跑完整真实 Case。
+  `qwen3.7-plus`；Qwen Adapter 对严格 JSON 请求显式关闭混合模型默认思考模式，
+  修复首次完整 Run 的真实超时，不提高本地超时预算。
+- 新增同代码、同输入快照、同 `strict` 合同的真实模型 A/B：3.7 的 Claims/材料定位
+  feature 为 `12/5`，基线为 `7/3`，Warning/从属项为 `6/10` 对 `5/5`；3.7
+  结构化交底书约长 21%、模型阶段约慢 22%。两边 CNIPA 均全量零结果，不能比较
+  召回、新颖性或创造性，结论限定为单 Case 有代价质量提升。
 - 权利要求质量、CNIPA 召回基准和 DOCX 视觉 QA 三个连续阶段已快进合并到本地
   `main`；合并后全量 134 项测试与 Repository verifier 通过，尚未推送，不创建
   Tag、GitHub Release 或 ZIP。

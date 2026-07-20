@@ -17,9 +17,11 @@
 | 修订复验 | 两次 `revalidate` 观测约 `1.002s`、`0.996s`；新 Qwen/CNIPA 调用均为 `0/0` |
 | CNIPA 种子基准 | 3 个公开主题、5 件已知相关专利；真实 baseline Micro Recall@3 `0.40` |
 | DOCX 质量 | 独立逐页渲染检查已实现；中文字体回退、自动规则与 GPT/人工复核分别留痕 |
+| Qwen API | 默认 `qwen3.7-plus`；同代码同快照 A/B 为单 Case 有代价质量提升 |
 | 已验证环境 | Apple Silicon macOS：Python 3.12/3.13/3.14；Windows 11：原生 CPython 3.13 |
 
 其中两个修订 Case 的独立 GPT 逐项复核由项目所有者接受为项目 Gate 的等效确认。该口径不表示人类专利专业人员已审核，也不构成新颖性、创造性、授权、侵权或其它法律意见。证据见[项目状态](docs/PROJECT_STATUS.md)和[strict 稳定性矩阵](docs/STRICT_STABILITY_MATRIX.md)。
+Qwen 模型升级的同 Case 质量与耗时证据见[Qwen 3.7 Plus 对比](docs/QWEN37_MODEL_COMPARISON.md)。
 
 ## 选择运行模式
 

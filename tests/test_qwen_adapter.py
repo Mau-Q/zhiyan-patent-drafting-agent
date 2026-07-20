@@ -44,6 +44,7 @@ class QwenAdapterTests(unittest.TestCase):
         request = mocked.call_args.args[0]
         body = json.loads(request.data.decode("utf-8"))
         self.assertEqual(body["response_format"], {"type": "json_object"})
+        self.assertIs(body["enable_thinking"], False)
         self.assertEqual(body["temperature"], 0)
 
     def test_invalid_json_is_rejected(self):

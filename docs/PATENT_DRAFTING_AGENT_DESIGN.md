@@ -228,6 +228,10 @@ QWEN_API_KEY=
 
 进程环境变量优先于 dotenv 文件。程序兼容既有 `CHUNK_QA_MODEL_*` 和 `DASHSCOPE_API_KEY` 变量，但不会打印密钥值。
 
+Qwen Adapter 的所有业务调用均要求严格 JSON 对象，因此对支持混合思考的模型显式
+发送 `enable_thinking=false`。这属于当前结构化输出与时延合同，不开放为运行时模式；
+若未来评估思考模式，必须另建流式输出、JSON 修复、Token/成本和质量基准。
+
 ## 3.4 人工选择响应
 
 新 Run 在候选专利点生成后写入：

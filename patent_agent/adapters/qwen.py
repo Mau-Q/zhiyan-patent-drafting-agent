@@ -54,6 +54,10 @@ class QwenAdapter:
             "temperature": self.config.temperature if temperature is None else temperature,
             "max_tokens": self.config.max_tokens if max_tokens is None else max_tokens,
             "response_format": {"type": self.config.response_format},
+            # Every model call in this adapter requires a strict JSON object.
+            # Qwen hybrid models default to thinking mode, which is slower and
+            # is not the production JSON-mode contract used by this workflow.
+            "enable_thinking": False,
         }
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         headers = {

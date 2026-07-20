@@ -2,7 +2,7 @@
 
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
-- **当前阶段**：`PATENT_DRAFTING_AGENT_DOCX_VISUAL_QA`
+- **当前阶段**：`PATENT_DRAFTING_AGENT_QWEN37_VALIDATION`
 - **当前状态**：`LOCAL_MAIN_VALIDATED_NOT_PUSHED`
 - **当前源码分支**：`main`
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
@@ -27,10 +27,19 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 
 - 被 Git 忽略的本地 `.env` 和公开配置示例已从旧版 `qwen-plus` 切换为
   `qwen3.7-plus`；API Key 未进入源码或验证输出。
-- 最小真实 `smoke-qwen` 返回 `status=ok`，服务端模型标识为
-  `qwen3.7-plus`，证明 OpenAI-compatible 结构化 JSON 调用链可用。
-- 本次只验证模型连通性和结构化返回，不重跑完整真实 `strict` Case；历史 Run 的
-  `qwen-plus` 模型与质量结论保持历史事实，不追溯改写。
+- `qwen3.7-plus` 默认思考模式使首次完整 Run
+  `20260720164724-c62283c1` 在候选生成阶段真实超时；Adapter 对严格 JSON 请求显式
+  发送 `enable_thinking=false` 后，真实 smoke 和完整流程通过。
+- 同代码、同输入 SHA-256、同 `strict` 合同完成当前 `qwen-plus` 基线
+  `20260720170041-c62283c1` 与 3.7 Run `20260720165140-c62283c1`。两者均为真实
+  Qwen/CNIPA、无 Fixture/best-effort、0 Claim Validation Issue，终态均为
+  `completed_with_warnings`。
+- 3.7 形成 12 项 Claims、5 个 Claim–Evidence feature；基线为 7 项、3 个。
+  3.7 的 Warning/从属项为 `6/10`，基线为 `5/5`；结构化交底书正文约增加 21%，
+  模型阶段耗时约增加 22%。
+- 候选事实清洗问题 3.7 为 3 个、基线为 1 个，说明升级并非所有阶段都更稳定。
+  两边 CNIPA 均全量零结果，不能评价召回、新颖性或创造性。完整证据见
+  [`QWEN37_MODEL_COMPARISON.md`](QWEN37_MODEL_COMPARISON.md)。
 
 ### 2026-07-20 DOCX 独立逐页视觉 QA（已合并本地 main）
 

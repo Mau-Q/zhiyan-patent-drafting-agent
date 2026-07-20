@@ -42,8 +42,8 @@ W1–W3 已完成：跨平台 Python 安装/Demo 编排、PowerShell 薄入口�
 
 ## 阶段 8：V1.1.0 strict 质量提升与真实验收
 
-V1.0.2 继续作为公开冻结基线，新开发使用 `codex/strict-real-validation` 分支。阶段 8 先保证流程完整，不先建设新的质量评测平台或同时实现 Claim–Evidence、深层语义检查、自动视觉 QA 和平台矩阵。复用现有 106 项测试、Fake/Fixture、Run 状态和 Manifest 作为 Harness，完整优先级见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)。
+V1.0.2 继续作为公开冻结基线，当前开发使用 `codex/quality-improvement-roadmap` 分支。阶段 8 先保证流程完整，没有建设新的质量评测平台或同时实现深层语义检查、自动视觉 QA 和平台矩阵。复用现有 112 项测试、Fake/Fixture、Run 状态和 Manifest 作为 Harness，完整优先级见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)。
 
-本阶段先重放现有 Fake `flow_first` 和 Fake `strict` 完整路径；真实 Qwen/CNIPA 运行必须另行明确授权，并使用 Git 忽略目录中的脱敏 Case。随后执行 1 个真实 `strict` Run，按实际停止阶段做最小修复和对应离线回归，再复验同一 Case。单 Case 完整通过后才扩展到至少 3 个结构不同的 Case。
+本阶段已重放现有 Fake `flow_first` 和 Fake `strict` 完整路径，并完成 3 个结构不同脱敏 Case 的真实 `strict` 覆盖。两个 REWORK Case 通过零外部调用修订复验、Agent 预审和独立 GPT 复核；项目所有者接受独立 GPT 结果作为项目 Gate 等效确认，最终项目级结论为 `3/3 PASS`。
 
-V1.1.0 冻结首先要求完整流程 Gate：`flow_first` 回归无退化、正式验收 Run 均未使用 best-effort 或 Fixture、Claims 无确定性重建、Claim Validation 为 0 Issue、Artifact/Manifest Hash 有效且 DOCX 可打开。当前已实施轻量 Claim–Evidence 人工审核包和无外部调用修订复验；自动语义裁决、深层专业质量优化、自动逐页视觉 QA 和完整跨平台矩阵继续后置。
+V1.1.0 的完整流程 Gate 已满足：`flow_first` 回归无退化、正式验收 Run 均未使用 best-effort 或 Fixture、Claims 无确定性重建、Claim Validation 为 0 Issue、Artifact/Manifest Hash 有效且 DOCX 可打开。轻量 Claim–Evidence 审核包、无外部调用修订复验和项目级 `3/3` 稳定性确认均已完成；自动语义裁决、深层专业质量优化、自动逐页视觉 QA 和完整跨平台矩阵继续后置。

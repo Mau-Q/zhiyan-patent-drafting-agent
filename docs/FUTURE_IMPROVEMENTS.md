@@ -6,13 +6,13 @@
 
 ## 下一阶段建议：strict 真实验收
 
-V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真实 Run `20260719115206-841ec752` 最终为 `completed_with_warnings`，期间发生一次无依据定量值的确定性纠正和一次 Claims 确定性重建。2026-07-20 完成质量门禁校准后，同输入真实 `strict` Run `20260720100907-c62283c1` 已完整通过：真实 Qwen、真实 vendored CNIPA、无 Fixture、无 best-effort、Quality Gate 通过、4 项 Claims、Claim Validation 0 Issue、DOCX 和 Manifest Hash 完整。当前主要质量缺口已从“单 Case 流程能否完成”转为从属项限定质量、不同结构 Case 的稳定性和 DOCX 视觉 QA。
+V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真实 Run `20260719115206-841ec752` 最终为 `completed_with_warnings`，期间发生一次无依据定量值的确定性纠正和一次 Claims 确定性重建。2026-07-20 完成质量门禁校准后，同输入真实 `strict` Run `20260720100907-c62283c1` 已完整通过。随后 3 个结构不同业务 Case 完成执行覆盖，两个 REWORK Case 经最小修订、零外部调用复验、Agent 预审和独立 GPT 复核通过，并由项目所有者接受为项目 Gate 等效确认；当前项目级稳定性结论为 `3/3 PASS`。DOCX 自动视觉 QA 和实际申请前的专利专业审核继续作为独立边界。
 
-建议冻结公开发布的 V1.0.2 作为交付基线，在获得明确开发授权后使用 `codex/strict-real-validation` 开发线推进；达到以下验收条件后发布 V1.1.0。优化不得放宽 `strict` 的失败关闭语义，应优先改进两种模式共享的 Prompt、Adapter、结构合同和确定性检查，使模型首次输出直接通过 Gate。
+公开发布的 V1.0.2 继续作为交付基线，当前质量改进位于 `codex/quality-improvement-roadmap`。项目级 V1.1.0 质量 Gate 已满足，但本阶段不自动创建版本 Tag 或 Release；后续发布需单独授权。优化不得放宽 `strict` 的失败关闭语义，应优先改进两种模式共享的 Prompt、Adapter、结构合同和确定性检查，使模型首次输出直接通过 Gate。
 
 ### 优先原则：先保证流程完整
 
-下一阶段不先建设新的复杂评测平台，也不同时实现完整支撑矩阵、深层语义判断、自动视觉 QA 或跨平台矩阵。复用现有 106 项测试、Fake/Fixture 路径、Run 状态和 Manifest 作为当前 Harness，先证明 `strict` 可以从输入材料一直运行到最终 Artifact。
+本阶段没有建设新的复杂评测平台，也没有同时实现完整支撑矩阵、深层语义判断、自动视觉 QA 或跨平台矩阵。复用现有 112 项测试、Fake/Fixture 路径、Run 状态和 Manifest 作为 Harness，已证明 `strict` 可以从输入材料运行到最终 Artifact。
 
 | 排名 | 级别 | 改进项 | 完成标准 |
 |---:|---|---|---|
@@ -30,12 +30,12 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 2. **F1：单个真实 strict Run**。已完成；失败证据与最终成功证据见 `PROJECT_STATUS.md` 和 `PHASE_RESULT.md`。
 3. **F2：最小阻断修复**。已完成质量门禁校准和对应离线回归，没有放宽真实性、支撑、依赖和安全硬边界。
 4. **F3：同 Case 复验**。已恢复同输入同 Run 完成全部阶段；`input_snapshot.sha256` 与历史 Run 一致，未通过换输入或 Fixture 制造成功。
-5. **F4：小规模稳定性确认**。真实执行覆盖已完成 `3/3`，人工材料支撑通过仍为 `1/3`；Fictional 外部 smoke 不计入。证据和人工复核见 [`STRICT_STABILITY_MATRIX.md`](STRICT_STABILITY_MATRIX.md)。
-6. **F5：质量与时间效率专项**。已实施轻量 Claim–Evidence 人工审核包、阶段计时和不调用外部服务的 `revalidate` 修订路径；两个 REWORK Case 的最小修订复验均在约 1 秒完成，Quality Gate、Claim Validation、Manifest Hash 和 DOCX 检查通过，新外部调用为 `0/0`。Agent 逐项材料对照预审与独立 GPT 第二视角复核均通过，但正式人工确认仍未完成；在此之前不进入自动语义裁决、检索召回或 DOCX 自动视觉 QA。
+5. **F4：小规模稳定性确认**。真实执行覆盖和项目级材料支撑 Gate 均完成 `3/3`；两个修订 Case 的独立 GPT 结果由项目所有者接受为等效确认。Fictional 外部 smoke 不计入。证据见 [`STRICT_STABILITY_MATRIX.md`](STRICT_STABILITY_MATRIX.md)。
+6. **F5：质量与时间效率专项**。已实施轻量 Claim–Evidence 审核包、阶段计时和不调用外部服务的 `revalidate` 修订路径；两个 REWORK Case 的最小修订复验均在约 1 秒完成，Quality Gate、Claim Validation、Manifest Hash 和 DOCX 检查通过，新外部调用为 `0/0`。本阶段已完成；自动语义裁决、检索召回和 DOCX 自动视觉 QA 继续后置。
 
 当前阶段只记录以下最小指标：Run 是否完整、停止阶段、是否使用修复/降级、外部调用状态、Claim Validation Issue 数、Artifact/Hash 是否完整、DOCX 是否可打开以及人工修改量。样本较少时只报告事实，不建立综合质量分数，也不转换为新颖性、创造性、授权概率或其它法律评分。
 
-当前 Fictional smoke 已复现“自动 Gate 通过但人工材料支撑复核不通过”。因此，自动 0 Issue 不能单独计为稳定性 PASS；新增业务 Case 必须同时记录逐项材料支撑人工结论。当前轻量 Claim–Evidence 合同只提供候选定位、解析文本行号和 Hash，不自动作出支撑结论，也不继续只靠 Prompt 叠加规则。
+当前 Fictional smoke 已复现“自动 Gate 通过但材料支撑复核不通过”。因此，自动 0 Issue 不能单独计为稳定性 PASS；新增业务 Case 必须同时记录逐项材料支撑结论、审核主体和证据 Hash。当前轻量 Claim–Evidence 合同只提供候选定位、解析文本行号和 Hash，不自动作出支撑结论，也不继续只靠 Prompt 叠加规则。
 
 单个 `strict` 真实验收 Run 必须同时满足：
 
@@ -49,7 +49,7 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 - DOCX 可生成、可打开；视觉 QA 结果单独记录
 - `.env`、API Key、完整敏感材料、模型请求/响应和生成文书不进入 Git 或公开交付包
 
-`flow_first` 仍需作为回归基线保留，确保 strict 优化不会破坏日常试跑、人工中断/Resume、可审计 best-effort 和 Fixture 证据边界。本节只记录后续方向，不表示 V1.0.2 已具备真实 strict 验收结论，也不自动启动新的真实外部调用。
+`flow_first` 仍需作为回归基线保留，确保 strict 优化不会破坏日常试跑、人工中断/Resume、可审计 best-effort 和 Fixture 证据边界。公开 V1.0.2 Release 内容保持不变；当前开发分支已具备项目级 strict 稳定性结论，但不自动启动新的真实外部调用。
 
 ## V1.0 独立交付冻结边界
 

@@ -1,27 +1,29 @@
-# PATENT_DRAFTING_AGENT_STRICT_STABILITY_VALIDATION_PARTIAL_2026_07_20
+# PATENT_DRAFTING_AGENT_STRICT_STABILITY_VALIDATION_COMPLETE_2026_07_20
 
 ## 结论
 
-小规模稳定性确认已启动，但只完成 `1/3` 个脱敏业务 Case。真实业务 Run `20260720102714-c62283c1` 同时通过自动门禁、Artifact 独立校验和人工材料支撑复核；Fictional 外部 smoke 不计入业务 Case，且证明 Prompt 不能可靠替代深层语义支撑复核。
+3 个结构不同的脱敏业务 Case 已完成真实 `strict` 执行覆盖和项目级材料支撑 Gate，结论为 `3/3 PASS`。其中一个 Case 通过人工材料支撑复核；另外两个 Case 经最小修订、零外部调用复验、Agent 逐项预审和独立 GPT 第二视角复核后，由项目所有者明确接受独立 GPT 结果作为本项目 Gate 的等效确认。
 
-当前阶段判定为 `STRICT_STABILITY_VALIDATION_PARTIAL_ADDITIONAL_INPUTS_REQUIRED`，不能表述为 3 Case 稳定性确认完成。
+当前阶段判定为 `STRICT_STABILITY_VALIDATION_COMPLETE_OWNER_ACCEPTED_GPT_REVIEW`。该项目口径不表示人类专利专业人员已审核，也不构成新颖性、创造性、授权、侵权或其它法律意见。
 
 ## 最小修复与证据
 
-- Claim Plan 直接接收原始 `CASE MATERIALS`；交底书、Claim Plan 和 Claims 明确禁止用派生摘要授权新增技术细节；
-- 同输入业务 Run 使用真实 Qwen/CNIPA、无 Fixture/best-effort，CNIPA `complete_with_records`，2 条可比较记录；
-- 业务 Run 完成 4 项方法/系统 Claims、Claim Validation 0 Issue、无 Claims 重建、11/11 Manifest Hash、DOCX CRC/打开检查；
-- 人工复核确认旧 Claims 中材料外“忽略标点、执行顺序、短路逻辑”已消失；当前从属项材料有据，但保护层次仍可优化；
-- Fictional Run `20260720103817-841ec752` 因无来源权重和 30/120 秒冷却时长被 strict 正确阻断；
-- Fictional Run `20260720104439-841ec752` 自动完成 8 Claims、0 Issue，但人工发现材料外“加权、实时、比值和预算定义”，判定 `REWORK`；
-- 离线门禁：110/110 测试、compileall、Repository verifier、`git diff --check` 通过。
+- 3 个业务 Case 的真实 Run 均使用真实 Qwen/CNIPA、无 Fixture/best-effort，并完成自动 Gate、Claim Validation、Manifest Hash 和 DOCX 检查；
+- 两个 REWORK Case 的修订 Run 为 `20260720122906-9c6dd159-rework`、`20260720122906-98cb63a9-rework`，新 Qwen/CNIPA 调用均为 `0/0`；
+- 两个修订 Run 分别完成 4 Claims、2 Claims，Claim Validation 均为 0 Issue，13 项 Manifest Hash 一致，DOCX CRC/打开通过；
+- 两个修订 Run 的阶段总耗时约 `1.002s`、`0.996s`；
+- Agent 预审与独立 GPT 复核分别覆盖 `4/4`、`5/5` feature，整体 Verdict 为 `PASS`、阻断数 0；
+- 独立 GPT 原文 SHA-256 为 `17875f3685e113e47730265be2e5b276e67c5d755518174d65bdf067a1e52749`，并显式记录 `legal_opinion_provided=false`；
+- 项目所有者接受该独立 GPT 结果作为项目 Gate 等效确认；
+- 离线门禁：112/112 测试、compileall、Repository verifier、`git diff --check` 通过。
 
 ## 阶段边界
 
-- 仓库当前只有一个可用于业务验收的脱敏 Case；另外两个 Case 不能由 Fictional Demo、同输入重跑或 Fixture 替代；
-- 自动 Gate 当前不覆盖完整 Claim–Evidence 语义支撑；人工复核仍是必要 Gate；
-- 下一步需要用户提供两个结构不同的脱敏业务 Case，并分别完成专利点人工选择；
-- 若新增业务 Case 重复出现材料外限定，再决定是否单独实施轻量 Claim–Evidence 合同；本阶段不继续叠加 Prompt。
+- 自动 Gate 仍不覆盖完整 Claim–Evidence 语义支撑；本次项目级放行来自可追溯的独立复核和所有者接受记录；
+- 不得把项目所有者接受 GPT 复核表述为人类专利专业人员审核；
+- 实际专利申请前仍需专业人员审核专利语言、保护范围和法律风险；
+- 本阶段不继续叠加 Prompt，不建设自动语义裁决、RAG 或复杂质量平台；
+- 按项目所有者要求，不构建交付 ZIP；当前开发分支通过 GitHub 推送交付。
 
 完整矩阵见 [`STRICT_STABILITY_MATRIX.md`](STRICT_STABILITY_MATRIX.md)。
 

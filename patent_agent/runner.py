@@ -1726,7 +1726,13 @@ class PatentRunner:
             self._write_phase_result(store, state)
             raise
 
-    def resume(self, run_id: str, response_file: Path, *, allow_fixture_fallback: bool = False) -> int:
+    def resume(
+        self,
+        run_id: str,
+        response_file: Path | None = None,
+        *,
+        allow_fixture_fallback: bool = False,
+    ) -> int:
         store = RunStore(self.config, run_id)
         state = store.load()
         if state.get("status") in {"completed", "completed_with_warnings", "demo_completed_with_fixture"}:
@@ -1744,10 +1750,16 @@ class PatentRunner:
             exc = InputChangedError("run input snapshot is missing or changed; start a new run")
             store.fail(state, exc)
             raise exc
-        response_file = response_file.expanduser().resolve()
-        if not response_file.is_file():
-            raise ParseError(f"selection response not found: {response_file}")
-        response = read_json(response_file)
+        response: Any = None
+        if "patent_point_selection" not in state["completed_stages"]:
+            if response_file is None:
+                raise ParseError(
+                    "selection response is required until patent point selection is completed"
+                )
+            response_file = response_file.expanduser().resolve()
+            if not response_file.is_file():
+                raise ParseError(f"selection response not found: {response_file}")
+            response = read_json(response_file)
         fake = state.get("provider_mode") == "fake"
         if allow_fixture_fallback:
             state["allow_fixture_fallback"] = True
@@ -2013,8 +2025,11 @@ CASE MATERIALS:
         user = f"""TASK:PRIOR_ART_QUERIES
 Return JSON {{"queries": [...]}} containing 3 to 7 concise Chinese technical semantic blocks.
 Each query must be an abstract phrase suitable for a patent search. Do not include confidential full materials, patent numbers, URLs, generic words such as 系统/方法 alone, or explanations.
-Include at least one broader core technical noun phrase of 2 to 6 Chinese characters; use the remaining
-queries for narrower feature combinations.
+Preserve the literal technical nouns and operations used by the selected point. Cover each distinct
+technical object plus core operation with one focused phrase, such as "缓存动态管理" rather than
+replacing every source term with a plausible synonym. Include at least one broader core technical
+noun phrase of 2 to 6 Chinese characters; use the remaining queries for focused core phrases and
+narrower feature combinations. Do not spend the query budget on near-duplicate synonyms.
 SELECTED POINT:
 {json.dumps(selected, ensure_ascii=False)}
 """
@@ -3541,4 +3556,123 @@ def status_payload(config: AppConfig, run_id: str) -> dict[str, Any]:
         "parent_run_id": state.get("parent_run_id"),
         "parse_summary": state.get("parse_summary"),
         "warnings": state.get("warnings"),
+    }
+
+
+def status_summary_payload(
+    config: AppConfig,
+    run_id: str,
+) -> dict[str, Any]:
+    state = status_payload(config, run_id)
+    timings = [
+        row
+        for row in state.get("stage_timings") or []
+        if isinstance(row, dict)
+    ]
+    measured = [
+        row
+        for row in timings
+        if isinstance(row.get("elapsed_seconds"), (int, float))
+        and row.get("outcome") in {"completed", "failed"}
+    ]
+    total_elapsed = round(
+        sum(float(row["elapsed_seconds"]) for row in measured),
+        3,
+    )
+    slowest = (
+        max(measured, key=lambda row: float(row["elapsed_seconds"]))
+        if measured
+        else None
+    )
+    claim_validation = state.get("claim_validation") or {}
+    claims = state.get("claims") or {}
+    artifacts = state.get("artifacts") or {}
+    docx = artifacts.get("docx") or {}
+    release = state.get("release_readiness") or {}
+    status = str(state.get("status") or "")
+    pending = state.get("pending_action")
+    if pending == "PATENT_POINT_SELECTION":
+        next_action = "submit_patent_point_selection"
+    elif status == "failed":
+        next_action = "inspect_error_and_resume"
+    elif status in {
+        "completed",
+        "completed_with_warnings",
+        "demo_completed_with_fixture",
+    } and release.get("status") in {
+        "human_claim_evidence_review_required",
+        "human_review_required",
+    }:
+        next_action = "complete_human_evidence_review"
+    else:
+        next_action = None
+    key_artifacts: dict[str, str] = {}
+    for key in (
+        "disclosure_sections",
+        "claim_plan",
+        "claims_json",
+        "claim_validation",
+        "markdown",
+        "docx",
+    ):
+        value = artifacts.get(key)
+        if isinstance(value, dict) and isinstance(value.get("path"), str):
+            key_artifacts[key] = value["path"]
+    warnings = list(state.get("warnings") or [])
+    return {
+        "run_id": state["run_id"],
+        "status": status,
+        "current_stage": state.get("current_stage"),
+        "next_action": next_action,
+        "workflow_mode": state.get("workflow_mode"),
+        "provider_mode": state.get("provider_mode"),
+        "total_elapsed_seconds": total_elapsed,
+        "slowest_stage": (
+            {
+                "stage": slowest.get("stage"),
+                "attempt": slowest.get("attempt"),
+                "elapsed_seconds": slowest.get("elapsed_seconds"),
+                "outcome": slowest.get("outcome"),
+            }
+            if slowest is not None
+            else None
+        ),
+        "search": {
+            "mode": state.get("search_mode"),
+            "status": state.get("search_status"),
+            "external_check": (
+                state.get("external_checks") or {}
+            ).get("cnipa"),
+        },
+        "best_effort_used": bool(
+            (state.get("best_effort") or {}).get("used")
+        ),
+        "claims": {
+            "count": claims.get("claim_count", 0),
+            "types": claims.get("claim_types", []),
+            "validation_passed": claim_validation.get("passed"),
+            "issue_count": claim_validation.get("issue_count"),
+            "warning_count": claim_validation.get("warning_count"),
+            "professional_quality_status": claim_validation.get(
+                "professional_quality_status"
+            ),
+        },
+        "review": {
+            "disclosure": (
+                state.get("disclosure_evidence_review") or {}
+            ).get("release_status"),
+            "claims": (
+                state.get("claim_evidence_review") or {}
+            ).get("release_status"),
+            "release_readiness": release.get("status"),
+        },
+        "docx": {
+            "generated": docx.get("docx_generated"),
+            "render_check_status": docx.get("render_check_status"),
+            "visual_qa_status": docx.get("visual_qa_status"),
+        },
+        "warning_count": len(warnings),
+        "warnings": warnings,
+        "error": state.get("error"),
+        "key_artifacts": key_artifacts,
     }

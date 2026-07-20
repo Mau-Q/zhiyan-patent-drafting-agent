@@ -220,7 +220,12 @@ CNIPA 可能因超时、WAF/人机验证、网络、解析或上游工具状态�
 
 ```bash
 python -m patent_agent status --run-id <run_id>
+python -m patent_agent status --run-id <run_id> --summary
 ```
+
+`--summary` 只输出状态、下一动作、总耗时、最慢阶段、降级/阻断、审核状态和关键
+Artifact。首次人工选择必须提供 `--response`；若选择已经完成、Run 仅在后续阶段
+失败，可直接执行 `python -m patent_agent resume --run-id <run_id>`。
 
 `artifacts/manifest.json` 保存必要结构化和派生输出的 SHA-256。`disclosure_sections.json` 是交底书主业务合同，Markdown/DOCX 为派生文件。Claims JSON/Markdown 和 Claim Validation 是草案与确定性检查，不是专业法律批准。
 

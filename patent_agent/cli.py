@@ -18,7 +18,12 @@ from patent_agent.docx_qa import default_docx_qa_output, run_docx_qa
 from patent_agent.doctor import run_doctor
 from patent_agent.errors import ConfigurationError, PatentAgentError, SearchError
 from patent_agent.review_workflow import prepare_revision_workspace, record_review
-from patent_agent.runner import PatentRunner, RunStore, status_payload
+from patent_agent.runner import (
+    PatentRunner,
+    RunStore,
+    status_payload,
+    status_summary_payload,
+)
 
 
 def _common(parser: argparse.ArgumentParser, *, allow_fake: bool = True) -> None:
@@ -75,6 +80,11 @@ def build_parser() -> argparse.ArgumentParser:
     status = sub.add_parser("status", help="显示持久化 Run 状态与 Artifact 路径")
     _common(status, allow_fake=False)
     status.add_argument("--run-id", required=True)
+    status.add_argument(
+        "--summary",
+        action="store_true",
+        help="只显示耗时、检索、Claims、审核状态、Warning 和下一步",
+    )
 
     resume = sub.add_parser(
         "resume",
@@ -83,7 +93,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _common(resume, allow_fake=False)
     resume.add_argument("--run-id", required=True)
-    resume.add_argument("--response", type=Path, required=True)
+    resume.add_argument(
+        "--response",
+        type=Path,
+        default=None,
+        help="首次提交专利点选择时必需；选择已持久化后的失败恢复可省略",
+    )
     resume.add_argument(
         "--allow-cnipa-fixture-fallback",
         action="store_true",
@@ -282,7 +297,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "status":
             config = load_config(config_path=args.config, env_file=args.env_file, require_model=False)
-            _print(status_payload(config, args.run_id))
+            payload = (
+                status_summary_payload(config, args.run_id)
+                if args.summary
+                else status_payload(config, args.run_id)
+            )
+            _print(payload)
             return 0
 
         if args.command == "resume":

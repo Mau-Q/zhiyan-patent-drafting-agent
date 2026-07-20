@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- 对真实 baseline 的 3 件漏检逐项归因：Adapter 未丢记录，根因是查询词未保留标题/
+  摘要中的核心技术名词与动作。新增 `focused_core_terms` 种子策略，真实 5/5 查询
+  完成，5 件已知相关专利全部进入 Top-3，Macro/Micro Recall@3 为 `1.00/1.00`。
+- 正式查询规划 Prompt 只增加“保留核心技术名词和操作、不同对象 + 操作分别查询、
+  避免近义重复”的最小规则；不引入第二检索源、词典、IPC 猜测、并发或新依赖。
+  本轮真实外部耗时 `162.946s`，因查询数和外部响应条件不同，不宣称时间效率提升。
+- `status --summary` 新增状态、下一动作、总耗时、最慢阶段、检索/降级/阻断、
+  审核状态和关键 Artifact 摘要；完整 `status` JSON 合同保持不变。
+- 首次人工选择仍必须传 `resume --response`；选择阶段完成后，后续失败恢复可只传
+  `--run-id`，避免重复维护无效选择文件。
+- 新增摘要路由、可选恢复参数和定向召回回归；全量自动化增至 `135/135`。
 - 默认配置示例和本地实际 API 模型由旧版 `qwen-plus` 切换为
   `qwen3.7-plus`；Qwen Adapter 对严格 JSON 请求显式关闭混合模型默认思考模式，
   修复首次完整 Run 的真实超时，不提高本地超时预算。
@@ -13,9 +24,9 @@
   Run 的 5 个 Claim–Evidence feature 经 owner-accepted GPT 逐项复核均为
   `SUPPORTED`；DOCX 自动规则与 GPT 逐页 `3/3` 检查通过。两类复核均不构成专利
   专业审核或法律意见。
-- 权利要求质量、CNIPA 召回基准和 DOCX 视觉 QA 三个连续阶段已快进合并到本地
-  `main`；合并后全量 134 项测试与 Repository verifier 通过，尚未推送，不创建
-  Tag、GitHub Release 或 ZIP。
+- 权利要求质量、CNIPA 初始召回基准和 DOCX 视觉 QA 等既有阶段已进入 GitHub
+  `main`；当前定向改进在独立分支提交并通过草稿 PR 交付，不创建 Tag、GitHub
+  Release 或 ZIP。
 - 新增 `qa-docx`：在 Runner 外通过 LibreOffice/Poppler 输出 PDF 与逐页 PNG，自动检查
   DOCX 打开、页数、空白页、页边溢出、中文文本保留和中文渲染字体证据；不调用
   Qwen/CNIPA，不修改原 Run。

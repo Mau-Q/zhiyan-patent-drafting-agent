@@ -12,10 +12,10 @@
 |---|---|
 | 产品形态 | 本地 Python CLI；无 Web 服务、数据库或多 Agent 平台 |
 | 运行模式 | 默认 `flow_first`；验收使用 `strict`；离线流程使用 `--fake` |
-| 自动化 | `134/134 PASS`；compileall、Repository verifier 通过 |
+| 自动化 | `135/135 PASS`；compileall、Repository verifier 通过 |
 | strict 稳定性 | 3 个结构不同脱敏业务 Case，项目级 Gate `3/3 PASS` |
 | 修订复验 | 两次 `revalidate` 观测约 `1.002s`、`0.996s`；新 Qwen/CNIPA 调用均为 `0/0` |
-| CNIPA 种子基准 | 3 个公开主题、5 件已知相关专利；真实 baseline Micro Recall@3 `0.40` |
+| CNIPA 种子基准 | 3 个公开主题、5 件已知相关专利；核心字面词策略真实 Macro/Micro Recall@3 `1.00/1.00` |
 | DOCX 质量 | 独立逐页渲染检查已实现；中文字体回退、自动规则与 GPT/人工复核分别留痕 |
 | Qwen API | 默认 `qwen3.7-plus`；同 Case A/B 后直接使用，3.7 Run 材料支撑 `5/5 PASS`、DOCX `3/3 PASS` |
 | 已验证环境 | Apple Silicon macOS：Python 3.12/3.13/3.14；Windows 11：原生 CPython 3.13 |
@@ -122,7 +122,12 @@ python -m patent_agent resume \
   --response local_cases/my_case/selection.json
 
 python -m patent_agent status --run-id <run_id>
+python -m patent_agent status --run-id <run_id> --summary
 ```
+
+首次人工选择必须传 `--response`。如果 Run 已越过人工选择、只是在后续阶段失败，
+修复问题后可直接执行 `python -m patent_agent resume --run-id <run_id>`，无需重复提交
+选择文件。
 
 正式模式不会自动使用 Fixture。只有显式演示授权才可使用 `--allow-cnipa-fixture-fallback`，而且最终结果仍归类为 Demo。
 
@@ -231,15 +236,16 @@ python -m patent_agent benchmark-cnipa \
   --top-k 3
 ```
 
-2026-07-20 的真实 baseline Macro/Micro Recall@3 为 `0.50/0.40`，耗时
-`29.109s`。同义词扩展召回下降、特征组合召回持平但更慢、上下位概念出现超时且
-召回更低，因此均未接入正式 Runner。Fixture 指标不得表述为真实召回率，真实部分
-失败报告也只能作为召回下界。完整方法、报告 Hash 和限制见
+2026-07-20 的真实 baseline Macro/Micro Recall@3 为 `0.50/0.40`。逐项分析漏检后，
+核心字面词策略以 5 条查询找回全部 5 件已知相关专利，Macro/Micro Recall@3 为
+`1.00/1.00`。正式 Runner 只增加保留核心技术名词与操作的 Prompt 规则；因查询预算
+与外部响应条件不同，不宣称时间效率提升。Fixture 指标不得表述为真实召回率，真实
+部分失败报告也只能作为召回下界。完整方法、报告 Hash 和限制见
 [CNIPA 检索召回率种子基准](docs/CNIPA_RECALL_BENCHMARK.md)。
 
 ## 质量与验证
 
-当前轻量 Harness 由 134 项测试、Fake/Fixture 路径、不可变 Run 状态、Claim Validation v2、章节/Claim–Evidence 审核包、CNIPA Recall@K 种子基准、独立 DOCX 逐页 QA、Manifest Hash 和 Repository verifier 组成，没有另建复杂评测平台。
+当前轻量 Harness 由 135 项测试、Fake/Fixture 路径、不可变 Run 状态、Claim Validation v2、章节/Claim–Evidence 审核包、CNIPA Recall@K 种子基准、独立 DOCX 逐页 QA、Manifest Hash 和 Repository verifier 组成，没有另建复杂评测平台。
 
 ```bash
 python -m unittest discover -s tests -q

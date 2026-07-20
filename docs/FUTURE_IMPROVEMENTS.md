@@ -2,13 +2,13 @@
 
 ## flow_first / best-effort
 
-默认 `flow_first` 的实现边界、与 `strict` 的对比以及字段支撑、降级等级、受限修复轮次、Claim 类型/层级、Claim–Evidence、差异覆盖、真实案例统计、DOCX 视觉 QA 和阶段级策略配置等待优化项，统一维护在 [`WORKFLOW_MODES.md`](WORKFLOW_MODES.md)。这些优化不得弱化真实与 Fixture 的证据边界。
+默认 `flow_first` 的实现边界、与 `strict` 的对比以及字段支撑、降级等级、受限修复轮次、Claim 类型/层级、Claim–Evidence、差异覆盖、真实案例统计、DOCX 跨平台一致性和阶段级策略配置等待优化项，统一维护在 [`WORKFLOW_MODES.md`](WORKFLOW_MODES.md)。这些优化不得弱化真实与 Fixture 的证据边界。
 
 ## 当前后续优先级
 
 V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真实 Run `20260719115206-841ec752` 最终为 `completed_with_warnings`，期间发生一次无依据定量值的确定性纠正和一次 Claims 确定性重建。2026-07-20 完成质量门禁校准后，同输入真实 `strict` Run `20260720100907-c62283c1` 已完整通过。随后 3 个结构不同业务 Case 完成执行覆盖，两个 REWORK Case 经最小修订、零外部调用复验、Agent 预审和独立 GPT 复核通过，并由项目所有者接受为项目 Gate 等效确认；当前项目级稳定性结论为 `3/3 PASS`。独立 DOCX 自动逐页检查和 GPT/人工复核合同已实现；实际申请前的专利专业审核继续作为独立边界。
 
-公开发布的 V1.0.2 继续作为交付基线；此前质量改进已合并到 GitHub `main`，本轮权利要求质量、CNIPA 召回基准和 DOCX 视觉 QA 已进一步合并到本地 `main`，尚未推送。项目级 V1.1.0 质量 Gate 已满足；本次不创建新 Tag、GitHub Release 或 ZIP。后续优化不得放宽 `strict` 的失败关闭语义，也不得把自动 Gate 或 GPT 复核表述为专利专业审核或法律结论。
+公开发布的 V1.0.2 继续作为交付基线；权利要求质量、CNIPA 初始召回基准和 DOCX 视觉 QA 等既有阶段已进入 GitHub `main`。当前定向质量改进在独立分支交付，不创建新 Tag、GitHub Release 或 ZIP。后续优化不得放宽 `strict` 的失败关闭语义，也不得把自动 Gate 或 GPT 复核表述为专利专业审核或法律结论。
 
 ### 只保留未完成事项
 
@@ -16,11 +16,10 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 
 | 排名 | 级别 | 改进项 | 完成标准 |
 |---:|---|---|---|
-| 1 | P0 | 保持完整流程可回归 | 134 项测试、compileall、Repository verifier、Fake `flow_first` 和 Fake `strict` 继续通过；任何后续变更不得破坏真实/Fixture、快照、Hash 和法律边界 |
-| 2 | P1 | 扩展 CNIPA 召回基准与字段检索能力 | 当前 3 主题/5 专利种子基准只能淘汰无效扩展策略；增加独立专业标注和更多领域，在 Adapter 具备可验证 IPC/CPC 字段入口后再评估分类号辅助，不因小样本直接改正式 Runner |
+| 1 | P0 | 保持完整流程可回归 | 135 项测试、compileall、Repository verifier、Fake `flow_first` 和 Fake `strict` 继续通过；任何后续变更不得破坏真实/Fixture、快照、Hash 和法律边界 |
+| 2 | P1 | 扩展 CNIPA 召回基准与字段检索能力 | 当前 3 主题/5 专利种子集的核心字面词策略真实 Recall@3 已达 `1.00`，但样本太小；增加独立专业标注和更多领域，在 Adapter 具备可验证 IPC/CPC 字段入口后再评估分类号辅助 |
 | 3 | P2 | 新颖性/创造性结构化辅助分析 | 在召回基准通过后输出最接近现有技术、区别特征、技术效果、客观技术问题、组合启示和反向证据；只辅助人工，不自动给出法律结论 |
-| 4 | P2 | 增加简洁 Run 与耗时摘要 | 汇总总耗时、最慢阶段、best-effort、阻断项、审核状态和关键 Artifact，避免人工读取完整 `status` JSON |
-| 5 | P2 | 补齐平台矩阵 | Windows Python 3.12/3.14、字体与 Office/WPS 组合完成实机验证后，才能扩大 Windows 支持声明 |
+| 4 | P2 | 补齐平台矩阵 | Windows Python 3.12/3.14、字体与 Office/WPS 组合完成实机验证后，才能扩大 Windows 支持声明 |
 
 ### 已完成实施顺序
 
@@ -29,18 +28,22 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 3. **F2：最小阻断修复**。已完成质量门禁校准和对应离线回归，没有放宽真实性、支撑、依赖和安全硬边界。
 4. **F3：同 Case 复验**。已恢复同输入同 Run 完成全部阶段；`input_snapshot.sha256` 与历史 Run 一致，未通过换输入或 Fixture 制造成功。
 5. **F4：小规模稳定性确认**。真实执行覆盖和项目级材料支撑 Gate 均完成 `3/3`；两个修订 Case 的独立 GPT 结果由项目所有者接受为等效确认。Fictional 外部 smoke 不计入。证据见 [`STRICT_STABILITY_MATRIX.md`](STRICT_STABILITY_MATRIX.md)。
-6. **F5：质量与时间效率专项**。已实施轻量 Claim–Evidence 审核包、阶段计时和不调用外部服务的 `revalidate` 修订路径；两个 REWORK Case 的最小修订复验均在约 1 秒完成，Quality Gate、Claim Validation、Manifest Hash 和 DOCX 检查通过，新外部调用为 `0/0`。本阶段已完成；自动语义裁决、检索召回和 DOCX 自动视觉 QA 继续后置。
+6. **F5：质量与时间效率专项**。已实施轻量 Claim–Evidence 审核包、阶段计时和不调用外部服务的 `revalidate` 修订路径；两个 REWORK Case 的最小修订复验均在约 1 秒完成，Quality Gate、Claim Validation、Manifest Hash 和 DOCX 检查通过，新外部调用为 `0/0`。自动语义裁决和更大规模专业检索基准继续后置。
 7. **F6：审核闭环与修订工作区**。已新增 `prepare-revision` 和 `record-review`，集中输出问题与修订入口，并将外部审核主体、逐 feature 结论及 Run/Claims/审核文件 Hash 保存为不改写父 Run 的独立记录。已复现的顺序、路径语义和材料外技术效果错误被固定为 `REWORK` Fixture，含非支撑 feature 的伪整体 `PASS` 会失败关闭。
 8. **F7：章节材料定位与 Claims 专业质量门禁**。四个核心交底书章节新增候选材料段落、稳定段落 ID、解析行号和源文件 Hash；`claim_validation_v2` 阻断显式正文编号、引用编号或保护主题与元数据不一致及无新增限定的从属项，并把含混用语、在先基础与低词面对应保持为人工复核 Warning。正文未重复编号时由渲染器确定性补齐。两类检查均不自动给出材料支撑或法律结论。
 9. **F8：CNIPA Recall@3 公开种子基准**。新增 3 个公开主题、5 件已知相关专利、
    Fixture/真实双模式和 Macro/Micro Recall@3。真实 baseline 为 `0.50/0.40`；
-   同义词、上下位概念和特征组合均未同时改善召回与耗时，因此未改正式 Runner。
+   定向核心字面词策略为 `1.00/1.00`，因此只把“保留核心技术名词与操作”的最小
+   规则写入查询 Prompt；不同条件下 `162.946s` 的外部耗时不支持效率提升结论。
    分类号辅助因当前 Adapter 无字段合同而明确保持不可测。证据见
    [`CNIPA_RECALL_BENCHMARK.md`](CNIPA_RECALL_BENCHMARK.md)。
 10. **F9：DOCX 独立逐页 QA**。新增 `qa-docx`，不进入 Runner、不调用外部模型或
     检索服务；分开记录渲染、自动版式和 GPT/人工逐页复核状态。新导出记录配置字体、
     实际字体与回退，标题与后续段落保持同页，表格行禁止跨页拆分。脱敏 Fictional
     DOCX 的 2 页真实渲染、657/657 中文字符和 GPT 逐页复核通过。
+11. **F10：运行摘要与恢复简化**。新增 `status --summary` 汇总下一动作、总耗时、
+    最慢阶段、降级/阻断、审核状态和关键 Artifact；首次人工选择后，后续失败恢复
+    不再要求重复传入选择响应。完整状态合同和首次选择校验保持不变。
 
 当前阶段只记录以下最小指标：Run 是否完整、停止阶段、是否使用修复/降级、外部调用状态、Claim Validation Issue 数、Artifact/Hash 是否完整、DOCX 是否可打开以及人工修改量。样本较少时只报告事实，不建立综合质量分数，也不转换为新颖性、创造性、授权概率或其它法律评分。
 

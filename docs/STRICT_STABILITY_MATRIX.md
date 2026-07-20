@@ -2,7 +2,7 @@
 
 ## 当前结论
 
-截至 2026-07-20，3 个结构不同的脱敏业务 Case 已完成真实 `strict` 覆盖 `3/3`，但最终人工材料支撑验收仅通过 `1/3`，因此稳定性门禁未通过。两个 REWORK Case 已完成最小修订和零外部调用复验，Agent 逐项材料对照预审未再发现原问题，当前状态为等待人工确认，不计作正式 `3/3`。两个新增 Case 由现有本地项目的已实现代码、合同和测试脱敏整理，保存在被 Git 忽略的 `local_cases/`，不进入源码提交。Fictional Demo 仍不得计入业务 Case 数。
+截至 2026-07-20，3 个结构不同的脱敏业务 Case 已完成真实 `strict` 覆盖 `3/3`，但最终人工材料支撑验收仅通过 `1/3`，因此稳定性门禁未通过。两个 REWORK Case 已完成最小修订、零外部调用复验、Agent 逐项材料对照预审和独立 GPT 第二视角复核；两次模型审阅均未再发现原问题，当前状态为等待人工确认，不计作正式 `3/3`。两个新增 Case 由现有本地项目的已实现代码、合同和测试脱敏整理，保存在被 Git 忽略的 `local_cases/`，不进入源码提交。Fictional Demo 仍不得计入业务 Case 数。
 
 自动 Quality Gate 和 Claim Validation 只能证明结构、依赖、已实现的确定性事实规则及 Artifact 完整性通过，不能替代交底书和权利要求逐项材料支撑复核。新增 Run 反复证明：缩窄专利点、强化 Prompt 和增加小型确定性门禁可以拦截已知模式，但不能可靠消除新的语义强化或实现细节误写。
 
@@ -15,9 +15,15 @@
 | `841ec752…` | 同一 Fictional Demo 修复复验 | `20260720103817-841ec752` | Qwen/CNIPA passed；`complete_with_records`；无 Fixture/best-effort | 在 `basic_disclosure_content_check` 失败 | HARD FAIL：模型增加材料不存在的权重和 30/120 秒冷却时长；定量门禁正确阻断 | 否 |
 | `841ec752…` | 同一 Fictional Demo 最终复验 | `20260720104439-841ec752` | Qwen/CNIPA passed；`complete_with_records`；无 Fixture/best-effort | Quality Gate passed；8 Claims；0 Issue；6 条从属复用 Warning；11/11 Hash；DOCX 可打开 | REWORK：无来源定量值已消失，但仍出现材料外“加权、实时、比值和预算定义”；Claim Plan Warning 明确承认“加权”不在 CASE MATERIALS | 否 |
 | `9c6dd159…` | 脱敏业务 Case，Evidence 绑定与离线可靠性回放 | `20260720113832-9c6dd159` | Qwen/CNIPA passed；`complete_with_records`，3 条可比较记录；无 Fixture/best-effort | Quality Gate passed；4 Claims；0 Issue；11/11 Hash；DOCX CRC/打开通过；Claims 正文无内部 `TF-*` | REWORK：草案把实际“先校验再写出”写成“写入后校验”，并新增“低成本、防篡改、纯数据流、完全脱离运行时依赖”等无材料效果；前序 Run 还出现字符串归一化、唯一输入、不可变副本和内部 `TF-*` 泄漏 | 否；业务 Case 已覆盖，质量未通过 |
-| `9c6dd159…` | 同输入修订复验 | `20260720122906-9c6dd159-rework` | 复用父 Run 真实证据；新 Qwen/CNIPA 调用 `0/0` | Quality Gate passed；4 Claims；0 Issue；13 项 Manifest Hash；DOCX CRC/打开通过；总耗时约 `1.002s` | AGENT PRE-REVIEW PASS：`4/4` feature 逐项对照有候选材料，原顺序和效果扩写已删除；仍需人工确认审核表 | 否；等待人工确认 |
+| `9c6dd159…` | 同输入修订复验 | `20260720122906-9c6dd159-rework` | 复用父 Run 真实证据；新 Qwen/CNIPA 调用 `0/0` | Quality Gate passed；4 Claims；0 Issue；13 项 Manifest Hash；DOCX CRC/打开通过；总耗时约 `1.002s` | AGENT PRE-REVIEW PASS + INDEPENDENT GPT PASS：`4/4` feature PASS、0 阻断；仍需人工确认审核表 | 否；等待人工确认 |
 | `98cb63a9…` | 脱敏业务 Case，多模态清单校验与图像路径安全 | `20260720113313-98cb63a9` | Qwen/CNIPA passed；`complete_with_records`，1 条可比较记录；无 Fixture/best-effort | Quality Gate passed；4 Claims；0 Issue；11/11 Hash；DOCX CRC/打开通过；Claims 正文无内部 `TF-*` | REWORK：代码使用 `Path.is_absolute()` 和 `Path.parts`，草案误写为“以 `/` 开头”和任意 `..` 子串；并新增同步触发、原子失败和无中间状态。前序 Run 还捏造数据集名称、150+150 数量、线性内存和千级部署 | 否；业务 Case 已覆盖，质量未通过 |
-| `98cb63a9…` | 同输入修订复验 | `20260720122906-98cb63a9-rework` | 复用父 Run 真实证据；新 Qwen/CNIPA 调用 `0/0` | Quality Gate passed；2 Claims；0 Issue；13 项 Manifest Hash；DOCX CRC/打开通过；总耗时约 `0.996s` | AGENT PRE-REVIEW PASS：`5/5` feature 逐项对照有候选材料，路径语义与原子性扩写已删除；仍需人工确认审核表 | 否；等待人工确认 |
+| `98cb63a9…` | 同输入修订复验 | `20260720122906-98cb63a9-rework` | 复用父 Run 真实证据；新 Qwen/CNIPA 调用 `0/0` | Quality Gate passed；2 Claims；0 Issue；13 项 Manifest Hash；DOCX CRC/打开通过；总耗时约 `0.996s` | AGENT PRE-REVIEW PASS + INDEPENDENT GPT PASS：`5/5` feature PASS、0 阻断；仍需人工确认审核表 | 否；等待人工确认 |
+
+独立 GPT 复核使用固定脱敏审核包，按预定义模板返回机器可读
+`gpt_material_support_review_v1`：两个 Case Verdict 均为 `PASS`，整体 Verdict
+为 `PASS`，`legal_opinion_provided=false`。归档原文 SHA-256 为
+`17875f3685e113e47730265be2e5b276e67c5d755518174d65bdf067a1e52749`。
+该结果属于模型第二视角证据，不计入人工材料支撑通过数。
 
 ## 新增业务 Case 的关键失败证据
 

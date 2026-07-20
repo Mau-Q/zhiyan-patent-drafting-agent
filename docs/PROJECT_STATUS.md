@@ -3,7 +3,7 @@
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
 - **当前阶段**：`PATENT_DRAFTING_AGENT_STRICT_STABILITY_VALIDATION_PARTIAL`
-- **当前状态**：`PUBLIC_V1_0_2_RELEASED_ONE_PASS_TWO_REVALIDATED_AWAITING_HUMAN_CONFIRMATION`
+- **当前状态**：`PUBLIC_V1_0_2_RELEASED_TWO_REVALIDATED_INDEPENDENT_MODEL_PASS_AWAITING_HUMAN_CONFIRMATION`
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
 - **公开仓库**：[`Mau-Q/zhiyan-patent-drafting-agent`](https://github.com/Mau-Q/zhiyan-patent-drafting-agent)
@@ -33,6 +33,8 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 - 两个父 Run 的交底书、Claim Plan 和 Claims 已按原始材料做最小修订，并生成 `20260720122906-9c6dd159-rework`、`20260720122906-98cb63a9-rework`。二者 Quality Gate 和 Claim Validation 通过、0 Issue、13 项 Manifest Hash 一致、DOCX CRC/打开通过，外部调用仍为 `0/0`。
 - 两个修订 Run 的阶段总耗时分别约 `1.002s`、`0.996s`；相较重新调用 Qwen/CNIPA，修订复验路径已证明具有直接时间收益。
 - Agent 逐项材料对照预审覆盖 `4/4`、`5/5` feature，未再发现原 REWORK 中的材料外顺序、效果、路径判断或原子性限定。自动审核包仍按合同保持 `human_claim_evidence_review_required`，因此正式人工材料支撑结论仍为 `1/3`，不得提前宣称稳定性门禁通过。
+- 独立 GPT 按固定审核包和响应模板完成第二视角复核：两个 Case Verdict 均为 `PASS`，9/9 feature PASS、阻断数 `0`、整体 Verdict `PASS`，并显式声明未提供法律意见。机器可读 JSON 已重新解析校验，原文 SHA-256 为 `17875f3685e113e47730265be2e5b276e67c5d755518174d65bdf067a1e52749`。
+- 独立 GPT 复核提高了修订可信度，但仍属于模型复核，不等于人类或专利专业人员确认；`human_claim_evidence_review_required` 和正式 `1/3` 结论保持不变。
 - 本阶段未调用新的真实 Qwen/CNIPA；3 Case 真实执行覆盖保持 `3/3`。
 
 ### 2026-07-20 strict 稳定性确认（部分完成）
@@ -84,7 +86,7 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 ## 后续改进冻结决议
 
 - V1.0.2 保持当前公开交付基线，不继续修改运行语义或自动启动新 Pilot。
-- 3 个结构不同的真实 `strict` 业务 Case 已完成执行覆盖；1 个已通过人工材料支撑复核，另外 2 个已从 `REWORK` 推进到“修订复验通过、等待人工确认”。
+- 3 个结构不同的真实 `strict` 业务 Case 已完成执行覆盖；1 个已通过人工材料支撑复核，另外 2 个已从 `REWORK` 推进到“修订复验与独立模型复核通过、等待人工确认”。
 - 自动 Claim Validation 0 Issue 不等于材料支撑通过；两个新增业务 Case 已再次证明该边界。
 - 当前流程必须保留人工交底书/Claims—材料逐项复核。未经该复核，不得把自动完成状态作为可提交结论。
 - 轻量 Claim–Evidence 人工审核包和无外部调用的修订复验路径已实施；自动语义支撑裁决仍未实施。人工逐项复核继续作为发布硬边界。

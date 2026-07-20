@@ -31,7 +31,7 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 3. **F2：最小阻断修复**。已完成质量门禁校准和对应离线回归，没有放宽真实性、支撑、依赖和安全硬边界。
 4. **F3：同 Case 复验**。已恢复同输入同 Run 完成全部阶段；`input_snapshot.sha256` 与历史 Run 一致，未通过换输入或 Fixture 制造成功。
 5. **F4：小规模稳定性确认**。真实执行覆盖已完成 `3/3`，人工材料支撑通过仍为 `1/3`；Fictional 外部 smoke 不计入。证据和人工复核见 [`STRICT_STABILITY_MATRIX.md`](STRICT_STABILITY_MATRIX.md)。
-6. **F5：质量与时间效率专项**。已实施轻量 Claim–Evidence 人工审核包、阶段计时和不调用外部服务的 `revalidate` 修订路径；两个 REWORK Case 的最小修订复验均在约 1 秒完成，Quality Gate、Claim Validation、Manifest Hash 和 DOCX 检查通过，新外部调用为 `0/0`。Agent 逐项材料对照预审通过，但正式人工确认仍未完成；在此之前不进入自动语义裁决、检索召回或 DOCX 自动视觉 QA。
+6. **F5：质量与时间效率专项**。已实施轻量 Claim–Evidence 人工审核包、阶段计时和不调用外部服务的 `revalidate` 修订路径；两个 REWORK Case 的最小修订复验均在约 1 秒完成，Quality Gate、Claim Validation、Manifest Hash 和 DOCX 检查通过，新外部调用为 `0/0`。Agent 逐项材料对照预审与独立 GPT 第二视角复核均通过，但正式人工确认仍未完成；在此之前不进入自动语义裁决、检索召回或 DOCX 自动视觉 QA。
 
 当前阶段只记录以下最小指标：Run 是否完整、停止阶段、是否使用修复/降级、外部调用状态、Claim Validation Issue 数、Artifact/Hash 是否完整、DOCX 是否可打开以及人工修改量。样本较少时只报告事实，不建立综合质量分数，也不转换为新颖性、创造性、授权概率或其它法律评分。
 

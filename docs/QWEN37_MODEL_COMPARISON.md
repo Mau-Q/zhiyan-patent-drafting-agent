@@ -14,6 +14,11 @@
 因此项目继续默认使用 `qwen3.7-plus`，但不把本次结果外推为普遍质量结论，也不取消
 Claim–Evidence 人工复核和专利专业人员审核。
 
+项目所有者已决定后续直接使用 `qwen3.7-plus`，不再增加跨 Case 模型泛化验证。
+本 Run 的 5 个 Claim–Evidence feature 后续经 owner-accepted GPT 逐项复核均为
+`SUPPORTED`，整体 `PASS`；DOCX 自动规则与 GPT 逐页 `3/3` 检查也通过。两项结论
+分别限定为项目材料支撑 Gate 和文档版式 Gate，不构成法律意见或专利专业审核。
+
 ## 对比合同
 
 | 项目 | `qwen-plus` 基线 | `qwen3.7-plus` |
@@ -80,4 +85,5 @@ Claim–Evidence 人工复核和专利专业人员审核。
 - 两边真实 CNIPA 均无命中，不能评价检索召回、新颖性、创造性或授权概率。
 - 自动 Gate 和候选材料定位不等于人工材料支撑结论。
 - DOCX 使用同一确定性导出链，模型对比不代表排版质量提升。
-- 两份草案都保持 `human_claim_evidence_review_required`。
+- 不可变 Run 内仍保持 `human_claim_evidence_review_required`；外部审核包独立记录
+  owner-accepted GPT 的项目 Gate 结论，不追溯改写父 Run。

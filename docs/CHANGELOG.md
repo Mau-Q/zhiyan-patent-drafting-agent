@@ -9,6 +9,10 @@
   feature 为 `12/5`，基线为 `7/3`，Warning/从属项为 `6/10` 对 `5/5`；3.7
   结构化交底书约长 21%、模型阶段约慢 22%。两边 CNIPA 均全量零结果，不能比较
   召回、新颖性或创造性，结论限定为单 Case 有代价质量提升。
+- 项目所有者决定后续直接使用 `qwen3.7-plus`，不增加跨 Case 模型泛化测试。3.7
+  Run 的 5 个 Claim–Evidence feature 经 owner-accepted GPT 逐项复核均为
+  `SUPPORTED`；DOCX 自动规则与 GPT 逐页 `3/3` 检查通过。两类复核均不构成专利
+  专业审核或法律意见。
 - 权利要求质量、CNIPA 召回基准和 DOCX 视觉 QA 三个连续阶段已快进合并到本地
   `main`；合并后全量 134 项测试与 Repository verifier 通过，尚未推送，不创建
   Tag、GitHub Release 或 ZIP。

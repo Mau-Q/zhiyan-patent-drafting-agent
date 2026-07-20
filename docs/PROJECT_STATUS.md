@@ -3,7 +3,7 @@
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
 - **当前阶段**：`PATENT_DRAFTING_AGENT_QWEN37_VALIDATION`
-- **当前状态**：`LOCAL_MAIN_VALIDATED_NOT_PUSHED`
+- **当前状态**：`QWEN37_VALIDATED`
 - **当前源码分支**：`main`
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
@@ -40,6 +40,14 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 - 候选事实清洗问题 3.7 为 3 个、基线为 1 个，说明升级并非所有阶段都更稳定。
   两边 CNIPA 均全量零结果，不能评价召回、新颖性或创造性。完整证据见
   [`QWEN37_MODEL_COMPARISON.md`](QWEN37_MODEL_COMPARISON.md)。
+- 项目所有者决定后续直接使用 `qwen3.7-plus`，不再增加跨 Case 模型泛化验证；
+  单 Case 结论仍不外推为普遍质量结论。
+- 3.7 Run 的 5 个 Claim–Evidence feature 经 owner-accepted GPT 逐项复核均为
+  `SUPPORTED`，整体 `PASS`；独立审核记录 SHA-256 为
+  `60b0301ffe1a7b992ba3763321d2fc61220a03cc7d05537103a3dd234c022e2e`，
+  `legal_opinion_provided=false`，父 Run 未被改写。
+- 同一 Run 的 DOCX 自动检查和 GPT 逐页复核均通过：3 页、空白页 0、页边溢出 0、
+  中文字符保留 `1512/1512`，视觉复核 `3/3 PASS`。该结论只覆盖文档渲染和版式。
 
 ### 2026-07-20 DOCX 独立逐页视觉 QA（已合并本地 main）
 

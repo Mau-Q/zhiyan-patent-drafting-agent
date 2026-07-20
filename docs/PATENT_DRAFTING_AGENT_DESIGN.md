@@ -656,7 +656,9 @@ parse_error
 - 可选的配置字体；
 - Python DOCX 后处理。
 
-`docx_generated=true` 只表示文件生成成功，不等于跨平台版式一致、渲染检查通过或人工逐页视觉 QA 通过。
+`docx_generated=true` 只表示文件生成成功，不等于跨平台版式一致、渲染检查通过或
+人工逐页视觉 QA 通过。当前 `qa-docx` 保持在 Runner 外，分开生成 PDF/逐页 PNG、
+自动规则报告和可选的 Hash 绑定 GPT/人工复核记录。
 
 ---
 
@@ -927,9 +929,13 @@ DOCX 状态必须分开理解：
 - `docx_requested`：本次是否请求导出；
 - `docx_required`：失败是否阻断；
 - `docx_generated`：文件是否生成；
+- `configured_font` / `effective_font` / `font_fallback_used`：配置字体、实际写入字体和是否使用本机 CJK 回退；
 - `configured_font_available`：配置字体是否可用；
 - `render_check_status`：渲染检查是否执行；
 - `visual_qa_status`：人工视觉 QA 是否执行。
+
+Run Manifest 仍记录 Run 内状态；独立 `qa-docx` 不回写不可变 Run，而是在被忽略的
+`outputs/docx_qa/` 生成单独报告。
 
 ---
 
@@ -1110,7 +1116,7 @@ Fixture 路径的唯一目的，是在无网络或无真实凭据时验证本地
 
 | 验证项 | 结果 |
 |---|---:|
-| 当前 Python 3.14 环境自动化测试 | `121/121 PASS` |
+| 当前开发源码自动化测试 | `134/134 PASS` |
 | Windows 11 + CPython 3.13.3 自动化测试 | `106/106 PASS` |
 | compileall | PASS |
 | Repository verifier | PASS |
@@ -1123,6 +1129,7 @@ Fixture 路径的唯一目的，是在无网络或无真实凭据时验证本地
 | 结构化交底书 | 完整 |
 | Claim Validation | 通过，0 Issue |
 | Fake `strict` + 无外部调用修订复验 | PASS；父 Run 不变，复用 Hash 完整 |
+| DOCX 独立逐页 QA | 2/2 页自动检查与 GPT 视觉复核 PASS；当前渲染组合 |
 | 真实 `flow_first` 端到端 Run | `completed_with_warnings`，真实 Qwen/CNIPA，无 Fixture |
 | 真实 CNIPA 聚合 | `partial_with_records`，7 条可比较记录并保留部分失败限制 |
 | 真实 Run Claims | 5 项，最终 Claim Validation 0 Issue |

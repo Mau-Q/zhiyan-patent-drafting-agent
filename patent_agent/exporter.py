@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 from docx import Document
@@ -14,6 +15,39 @@ from docx.shared import Inches, Pt, RGBColor
 
 from patent_agent.errors import ParseError
 from patent_agent.platform_support import font_available
+
+
+@dataclass(frozen=True)
+class DocxFontResolution:
+    configured_font: str
+    effective_font: str
+    configured_font_available: bool
+    fallback_used: bool
+
+
+def resolve_docx_font(configured_font: str) -> DocxFontResolution:
+    """Resolve one installed CJK font without installing or bundling font files."""
+    configured = configured_font.strip() or "Noto Sans CJK SC"
+    configured_available, _detector = font_available(configured)
+    if configured_available:
+        return DocxFontResolution(configured, configured, True, False)
+
+    if sys.platform == "darwin":
+        fallbacks = ("PingFang SC", "Songti SC", "Arial Unicode MS")
+    elif os.name == "nt":
+        fallbacks = ("Microsoft YaHei", "SimSun", "Arial Unicode MS")
+    else:
+        fallbacks = (
+            "Noto Sans CJK SC",
+            "Source Han Sans SC",
+            "WenQuanYi Zen Hei",
+            "Arial Unicode MS",
+        )
+    for candidate in fallbacks:
+        available, _detector = font_available(candidate)
+        if available:
+            return DocxFontResolution(configured, candidate, False, True)
+    return DocxFontResolution(configured, configured, False, False)
 
 
 def _expand_single_line_display_math(markdown: str) -> str:
@@ -53,11 +87,13 @@ def _quote_mermaid_node_labels(markdown: str) -> str:
     return re.sub(r"```mermaid\s*\n(.*?)```", normalize_block, markdown, flags=re.DOTALL | re.IGNORECASE)
 
 
-def _default_cjk_font() -> str:
-    configured = os.environ.get("PATENT_AGENT_DOCX_FONT", "").strip()
-    if configured:
-        return configured
-    return "Noto Sans CJK SC"
+def _default_cjk_font(configured_font: str | None = None) -> str:
+    configured = (
+        configured_font
+        if configured_font is not None
+        else os.environ.get("PATENT_AGENT_DOCX_FONT", "")
+    ).strip()
+    return resolve_docx_font(configured or "Noto Sans CJK SC").effective_font
 
 
 def is_font_available(font_name: str) -> bool:
@@ -121,11 +157,14 @@ def _set_table_geometry(table, width_dxa: int = 9360, indent_dxa: int = 120) -> 
         col.set(qn("w:w"), str(width))
         grid.append(col)
     for row_idx, row in enumerate(table.rows):
+        tr_pr = row._tr.get_or_add_trPr()
+        if tr_pr.find(qn("w:cantSplit")) is None:
+            tr_pr.append(OxmlElement("w:cantSplit"))
         if row_idx == 0:
-            tr_pr = row._tr.get_or_add_trPr()
-            repeat = OxmlElement("w:tblHeader")
-            repeat.set(qn("w:val"), "true")
-            tr_pr.append(repeat)
+            if tr_pr.find(qn("w:tblHeader")) is None:
+                repeat = OxmlElement("w:tblHeader")
+                repeat.set(qn("w:val"), "true")
+                tr_pr.append(repeat)
         for idx, cell in enumerate(row.cells):
             tc_pr = cell._tc.get_or_add_tcPr()
             tc_w = tc_pr.first_child_found_in("w:tcW")
@@ -137,9 +176,12 @@ def _set_table_geometry(table, width_dxa: int = 9360, indent_dxa: int = 120) -> 
             _set_cell_margins(cell)
 
 
-def apply_standard_business_brief(docx_path: Path) -> None:
+def apply_standard_business_brief(
+    docx_path: Path,
+    configured_font: str | None = None,
+) -> None:
     """Apply explicit standard_business_brief tokens and CJK-safe fonts."""
-    font_name = _default_cjk_font()
+    font_name = _default_cjk_font(configured_font)
     doc = Document(str(docx_path))
     for section in doc.sections:
         section.page_width = Inches(8.5)
@@ -171,6 +213,9 @@ def apply_standard_business_brief(docx_path: Path) -> None:
             style.font.color.rgb = RGBColor.from_string(color)
 
     for paragraph in doc.paragraphs:
+        if paragraph.style and paragraph.style.name.startswith("Heading"):
+            paragraph.paragraph_format.keep_with_next = True
+            paragraph.paragraph_format.keep_together = True
         for run in paragraph.runs:
             _set_font(run, font_name, run.font.size.pt if run.font.size else None)
     for table in doc.tables:
@@ -245,5 +290,8 @@ def export_markdown_and_docx(
     logs += "\n" + (docx_proc.stdout or "") + ("\n" if docx_proc.stdout and docx_proc.stderr else "") + (docx_proc.stderr or "")
     if docx_proc.returncode != 0 or not final_docx.is_file():
         return logs, "failed"
-    apply_standard_business_brief(final_docx)
+    apply_standard_business_brief(
+        final_docx,
+        export_environment.get("PATENT_AGENT_DOCX_FONT"),
+    )
     return logs, "passed"

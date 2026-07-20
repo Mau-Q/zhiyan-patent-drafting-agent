@@ -2,9 +2,9 @@
 
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
-- **当前阶段**：`PATENT_DRAFTING_AGENT_CNIPA_RECALL_SEED_BENCHMARK`
+- **当前阶段**：`PATENT_DRAFTING_AGENT_DOCX_VISUAL_QA`
 - **当前状态**：`DEVELOPMENT_BRANCH_VALIDATED_NOT_PUSHED`
-- **当前源码分支**：`codex/cnipa-recall-benchmark`
+- **当前源码分支**：`codex/docx-visual-qa`
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
 - **公开仓库**：[`Mau-Q/zhiyan-patent-drafting-agent`](https://github.com/Mau-Q/zhiyan-patent-drafting-agent)
@@ -22,6 +22,27 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 当前 Python 合同为 `>=3.12,<3.15`，已在 Apple Silicon macOS 26.4 上实际验证 Python 3.12、3.13、3.14，并在 Windows 11 上验证原生 CPython 3.13.3。Windows Python 3.12/3.14 和 Linux 尚未完成当前源码树矩阵。Python 运行依赖通过 `requirements.lock` 固定精确版本与发行包 Hash；Node 通过现有 `package-lock.json` 和 `npm ci` 固定。Puppeteer 浏览器缓存固定到仓库内被忽略的本地缓存；Bootstrap 显式安装 Puppeteer Chrome，并使用 `python -m playwright install chromium` 安装 Playwright Chromium。
 
 ## 验证证据
+
+### 2026-07-20 DOCX 独立逐页视觉 QA（开发分支）
+
+- 新增 `qa-docx` CLI，在 Runner 外读取现有 DOCX，经 LibreOffice 生成 PDF、Poppler
+  生成逐页 PNG；不调用 Qwen/CNIPA，不修改原 Run。
+- 自动检查覆盖 DOCX CRC/打开、PDF/PNG 页数一致、空白页、页边溢出、中文文本
+  保留率和最终 PDF 中文字体证据。未提供逐页复核时明确保持
+  `visual_qa_status=manual_review_required`。
+- 新增 `docx_visual_review_v1`：绑定 DOCX SHA-256，要求按顺序覆盖每一页并校验
+  PASS/REWORK 一致性；审核主体区分 `gpt_visual` 与 `human_visual`，只确认版式，
+  不冒充专利专业审核或法律意见。
+- DOCX 导出在配置字体缺失时只选择本机已安装的 CJK 回退；新 Run Manifest 分开记录
+  `configured_font`、`effective_font` 和 `font_fallback_used`。标题与后续正文保持
+  同页，表格标题行重复且每个表格行禁止跨页拆分。
+- 已真实复现旧渲染链中文变为方框；修复后 Fake `strict` Run
+  `20260720162509-841ec752` 的脱敏 Fictional DOCX 生成 2 页清晰中文，字符保留
+  `657/657`、空白页 `0`、页边溢出 `0`。GPT 实际检查 2/2 页并记录
+  `visual_qa_status=passed`，Fixture 分类不变。
+- 该结论只覆盖当前 macOS + LibreOffice/Poppler，不外推到 Word、WPS 或 Windows
+  平台矩阵。完整合同见 [`DOCX_VISUAL_QA.md`](DOCX_VISUAL_QA.md)。
+- 全量 `134/134` 测试、compileall、Repository verifier 和差异格式检查通过。
 
 ### 2026-07-20 CNIPA Recall@3 公开种子基准（开发分支）
 
@@ -169,7 +190,9 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 
 - CNIPA 可能零结果、部分超时、WAF/验证或全部故障；无可比较记录时不形成正式查新结论。
 - 交底书与权利要求是 AI 辅助草案，必须由专利专业人员审核。
-- DOCX 不保证跨平台视觉一致性，默认字体在部分系统不可用，自动逐页视觉 QA 未实现。
-- 原生 Windows 当前仅完成 CPython 3.13 实机验收；3.12/3.14、默认字体缺失时的 Office/WPS 显示和自动逐页视觉 QA 尚未完成。
+- DOCX 独立逐页 QA 已实现，但只证明被检查的 LibreOffice/Poppler 组合，不保证
+  Microsoft Word、WPS 或跨平台视觉一致性。
+- 原生 Windows 当前仅完成 CPython 3.13 实机验收；3.12/3.14、字体回退及
+  Office/WPS 显示矩阵尚未完成。
 - `npm ci` 当前报告 8 个不阻断运行的上游依赖告警（6 moderate、2 high）；冻结阶段未执行不安全的自动升级或 `npm audit fix`。
 - OCR、复杂版面、第二检索源、支撑矩阵、NLI、充分公开判断、授权概率、法律意见、审查意见答复、FTO、多法域、前端/Web API、部署、数据库、多用户、RAG 和多 Agent 均不在 V1.0。

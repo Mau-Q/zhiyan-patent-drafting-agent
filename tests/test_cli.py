@@ -79,6 +79,17 @@ class CliTests(unittest.TestCase):
         self.assertEqual(benchmark.command, "benchmark-cnipa")
         self.assertTrue(benchmark.fixture)
         self.assertEqual(benchmark.strategy, ["baseline"])
+        qa_docx = parser.parse_args(
+            [
+                "qa-docx",
+                "--docx",
+                "draft.docx",
+                "--review",
+                "review.json",
+            ]
+        )
+        self.assertEqual(qa_docx.command, "qa-docx")
+        self.assertEqual(qa_docx.review, Path("review.json"))
 
     def test_fixture_fallback_help_includes_zero_results_and_failures(self):
         parser = build_parser()
@@ -211,6 +222,48 @@ class CliTests(unittest.TestCase):
                 "r1",
                 Path("review.json"),
                 output_dir=None,
+            )
+
+    def test_qa_docx_does_not_require_model_configuration(self):
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            os.environ,
+            {
+                "PATENT_AGENT_OUTPUTS_DIR": str(Path(td) / "outputs"),
+                "QWEN_BASE_URL": "",
+                "QWEN_MODEL_NAME": "",
+                "QWEN_API_KEY": "",
+            },
+            clear=False,
+        ):
+            config = load_config(require_model=False)
+            output = Path(td) / "qa"
+            with patch(
+                "patent_agent.cli.load_config",
+                return_value=config,
+            ) as loader, patch(
+                "patent_agent.cli.run_docx_qa",
+                return_value={
+                    "status": "manual_review_required",
+                    "report_path": str(output / "report.json"),
+                },
+            ) as qa:
+                code = main(
+                    [
+                        "qa-docx",
+                        "--docx",
+                        "draft.docx",
+                        "--output-dir",
+                        str(output),
+                    ]
+                )
+            self.assertEqual(code, 0)
+            self.assertFalse(loader.call_args.kwargs["require_model"])
+            qa.assert_called_once_with(
+                Path("draft.docx"),
+                output_dir=output,
+                allowed_output_root=config.outputs_dir,
+                review_path=None,
+                timeout=120,
             )
 
     def test_doctor_skip_qwen_marks_both_qwen_checks_skipped(self):

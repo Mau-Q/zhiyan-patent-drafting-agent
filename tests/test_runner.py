@@ -283,6 +283,8 @@ flowchart TD
                 ["demo", "fixture_based", "quality_warning"],
             )
             self.assertEqual(manifest["docx"]["visual_qa_status"], "not_run")
+            self.assertIn("effective_font", manifest["docx"])
+            self.assertIn("font_fallback_used", manifest["docx"])
             for name in (
                 "difference_analysis",
                 "claim_plan",

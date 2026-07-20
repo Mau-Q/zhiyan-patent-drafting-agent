@@ -58,7 +58,10 @@ from patent_agent.errors import (
     SearchError,
     WAITING_FOR_INPUT,
 )
-from patent_agent.exporter import export_markdown_and_docx, is_font_available
+from patent_agent.exporter import (
+    export_markdown_and_docx,
+    resolve_docx_font,
+)
 from patent_agent.quality import check_quantitative_facts, sanitize_unsupported_quantitative_facts
 from patent_agent.utils import (
     hash_case,
@@ -3263,6 +3266,7 @@ DRAFT:
         docx_requested = os.environ.get("PATENT_AGENT_SKIP_DOCX") != "1"
         docx_generated = False
         render_check_status = "not_run"
+        docx_font = resolve_docx_font(self.config.docx_font)
         warnings: list[str] = []
         export_log = ""
         if os.environ.get("PATENT_AGENT_SKIP_DOCX") == "1":
@@ -3405,7 +3409,9 @@ DRAFT:
                 "docx_required": self.config.docx_required,
                 "docx_generated": docx_generated,
                 "configured_font": self.config.docx_font,
-                "configured_font_available": is_font_available(self.config.docx_font),
+                "configured_font_available": docx_font.configured_font_available,
+                "effective_font": docx_font.effective_font,
+                "font_fallback_used": docx_font.fallback_used,
                 "render_check_status": render_check_status,
                 "visual_qa_status": "not_run",
                 "path": final_docx.relative_to(store.path).as_posix() if docx_generated else None,

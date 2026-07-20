@@ -12,10 +12,11 @@
 |---|---|
 | 产品形态 | 本地 Python CLI；无 Web 服务、数据库或多 Agent 平台 |
 | 运行模式 | 默认 `flow_first`；验收使用 `strict`；离线流程使用 `--fake` |
-| 自动化 | `127/127 PASS`；compileall、Repository verifier 通过 |
+| 自动化 | `134/134 PASS`；compileall、Repository verifier 通过 |
 | strict 稳定性 | 3 个结构不同脱敏业务 Case，项目级 Gate `3/3 PASS` |
 | 修订复验 | 两次 `revalidate` 观测约 `1.002s`、`0.996s`；新 Qwen/CNIPA 调用均为 `0/0` |
 | CNIPA 种子基准 | 3 个公开主题、5 件已知相关专利；真实 baseline Micro Recall@3 `0.40` |
+| DOCX 质量 | 独立逐页渲染检查已实现；中文字体回退、自动规则与 GPT/人工复核分别留痕 |
 | 已验证环境 | Apple Silicon macOS：Python 3.12/3.13/3.14；Windows 11：原生 CPython 3.13 |
 
 其中两个修订 Case 的独立 GPT 逐项复核由项目所有者接受为项目 Gate 的等效确认。该口径不表示人类专利专业人员已审核，也不构成新颖性、创造性、授权、侵权或其它法律意见。证据见[项目状态](docs/PROJECT_STATUS.md)和[strict 稳定性矩阵](docs/STRICT_STABILITY_MATRIX.md)。
@@ -181,6 +182,26 @@ Agent 自动解释为法律意见。完整合同见[修订与外部审核记录]
 
 候选摘录和词面匹配分数只用于缩短定位时间，不构成自动语义支撑结论。`docx_generated=true` 也不等于跨平台逐页视觉 QA 已通过。
 
+## DOCX 逐页视觉 QA
+
+DOCX 生成后可在 Runner 外独立检查，不会重新调用 Qwen 或 CNIPA，也不会改写原 Run：
+
+```bash
+python -m patent_agent qa-docx \
+  --docx runs/<run_id>/artifacts/disclosure.docx
+```
+
+报告和逐页 PNG 默认写入被 Git 忽略的 `outputs/docx_qa/`。自动检查覆盖 DOCX
+CRC/打开、PDF 与 PNG 页数、空白页、页边溢出、中文文本保留和中文渲染字体证据。
+未传 `--review` 时，`visual_qa_status` 必须保持
+`manual_review_required`，不能把规则通过冒充逐页视觉通过。
+
+逐页看完 PNG 后，可传入绑定 DOCX SHA-256、覆盖每一页的
+`docx_visual_review_v1` JSON；审核主体只允许 `gpt_visual` 或
+`human_visual`。这只确认当前渲染链的版式与可读性，不是专利专业审核，也不形成
+新颖性、创造性或法律结论。完整合同和示例见
+[DOCX 视觉 QA](docs/DOCX_VISUAL_QA.md)。
+
 ## 真实检索与 Fixture 边界
 
 - 真实 Adapter 包装仓库内固定版本的 CNIPA Patent Gazette 工具；
@@ -215,7 +236,7 @@ python -m patent_agent benchmark-cnipa \
 
 ## 质量与验证
 
-当前轻量 Harness 由 127 项测试、Fake/Fixture 路径、不可变 Run 状态、Claim Validation v2、章节/Claim–Evidence 审核包、CNIPA Recall@K 种子基准、Manifest Hash 和 Repository verifier 组成，没有另建复杂评测平台。
+当前轻量 Harness 由 134 项测试、Fake/Fixture 路径、不可变 Run 状态、Claim Validation v2、章节/Claim–Evidence 审核包、CNIPA Recall@K 种子基准、独立 DOCX 逐页 QA、Manifest Hash 和 Repository verifier 组成，没有另建复杂评测平台。
 
 ```bash
 python -m unittest discover -s tests -q
@@ -246,6 +267,7 @@ python scripts/verify_repository.py
 | [项目状态](docs/PROJECT_STATUS.md) | 当前阶段、验证证据和冻结决议 |
 | [strict 稳定性矩阵](docs/STRICT_STABILITY_MATRIX.md) | 3 Case 执行、修订和材料支撑结论 |
 | [CNIPA 召回率种子基准](docs/CNIPA_RECALL_BENCHMARK.md) | 公开已知相关集、Recall@3、真实策略对照和限制 |
+| [DOCX 视觉 QA](docs/DOCX_VISUAL_QA.md) | 字体回退、自动逐页检查和 GPT/人工复核合同 |
 | [完整设计说明书](docs/PATENT_DRAFTING_AGENT_DESIGN.md) | 架构、状态、合同和 Artifact 设计 |
 | [独立交付指南](docs/DELIVERY_GUIDE.md) | 安装、运行、清理和交付验证 |
 | [Windows 兼容方案](docs/WINDOWS_COMPATIBILITY_REFACTOR_PLAN.md) | Windows 原生 Python 与工具链边界 |

@@ -14,6 +14,7 @@ from patent_agent.cnipa_benchmark import (
     run_benchmark,
 )
 from patent_agent.config import load_config
+from patent_agent.docx_qa import default_docx_qa_output, run_docx_qa
 from patent_agent.doctor import run_doctor
 from patent_agent.errors import ConfigurationError, PatentAgentError, SearchError
 from patent_agent.review_workflow import prepare_revision_workspace, record_review
@@ -235,6 +236,40 @@ def build_parser() -> argparse.ArgumentParser:
         help="报告 JSON 路径；默认写入被 Git 忽略的 outputs/cnipa_benchmarks/",
     )
 
+    qa_docx = sub.add_parser(
+        "qa-docx",
+        help="独立渲染 DOCX 并执行逐页版式质量检查",
+        description=(
+            "在 Runner 外把 DOCX 渲染为 PDF/逐页 PNG，检查中文字体证据、"
+            "文本保留、空白页和页边溢出。未传 --review 时不会冒充人工视觉通过。"
+        ),
+    )
+    _common(qa_docx, allow_fake=False)
+    qa_docx.add_argument(
+        "--docx",
+        type=Path,
+        required=True,
+        help="待检查的 DOCX 文件",
+    )
+    qa_docx.add_argument(
+        "--review",
+        type=Path,
+        default=None,
+        help="可选：绑定 DOCX Hash 并覆盖全部页的 docx_visual_review_v1 JSON",
+    )
+    qa_docx.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="可选：被忽略的全新输出目录；默认 outputs/docx_qa/<timestamp>-<hash>/",
+    )
+    qa_docx.add_argument(
+        "--timeout",
+        type=float,
+        default=120,
+        help="LibreOffice 和 Poppler 各自的超时秒数，默认 120",
+    )
+
     return parser
 
 
@@ -325,6 +360,30 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 0
 
+        if args.command == "qa-docx":
+            config = load_config(
+                config_path=args.config,
+                env_file=args.env_file,
+                require_model=False,
+            )
+            output_dir = (
+                args.output_dir
+                if args.output_dir is not None
+                else default_docx_qa_output(
+                    config.outputs_dir,
+                    args.docx.expanduser().resolve(),
+                )
+            )
+            report = run_docx_qa(
+                args.docx,
+                output_dir=output_dir,
+                allowed_output_root=config.outputs_dir,
+                review_path=args.review,
+                timeout=args.timeout,
+            )
+            _print(report)
+            return 24 if report["status"] in {"failed", "rework"} else 0
+
         if args.command == "doctor":
             config = load_config(
                 config_path=args.config,
@@ -335,7 +394,10 @@ def main(argv: list[str] | None = None) -> int:
             payload = run_doctor(config, skip_qwen=args.skip_qwen, live_cnipa=args.live_cnipa, cnipa_query=args.cnipa_query)
             _print(payload)
             return 0 if payload["status"] == "passed" else 20
-        require_model = args.command not in {"smoke-cnipa", "benchmark-cnipa"}
+        require_model = args.command not in {
+            "smoke-cnipa",
+            "benchmark-cnipa",
+        }
         config = load_config(
             config_path=args.config,
             env_file=args.env_file,

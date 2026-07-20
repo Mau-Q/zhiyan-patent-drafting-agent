@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- 新增 `qa-docx`：在 Runner 外通过 LibreOffice/Poppler 输出 PDF 与逐页 PNG，自动检查
+  DOCX 打开、页数、空白页、页边溢出、中文文本保留和中文渲染字体证据；不调用
+  Qwen/CNIPA，不修改原 Run。
+- 新增 `docx_visual_review_v1`，以 DOCX SHA-256 绑定 GPT/人工逐页复核并要求全页
+  覆盖；自动规则通过但未逐页看图时保持 `manual_review_required`，不得冒充视觉通过。
+- DOCX 导出新增已安装 CJK 字体回退并在新 Run Manifest 记录实际字体；标题保持与
+  后续段落同页，表格行禁止跨页拆分。脱敏 Fictional DOCX 的 2 页、657/657 中文
+  字符和 GPT 逐页复核通过。
+- 新增 7 项 DOCX/CLI 回归，全量自动化由 127 项增至 134 项；Pillow 由既有间接依赖
+  显式提升为项目直接依赖，锁文件版本与 Hash 未发生升级。
 - 新增 `benchmark-cnipa`、3 个公开主题/5 件已知相关专利的种子集和 Fixture/真实双模式 Recall@K 报告；结果包含输入 Hash、查询预算、耗时、外部完整性、Macro/Micro Recall 和明确法律边界。
 - 真实 baseline Macro/Micro Recall@3 为 `0.50/0.40`；同义词扩展召回下降，特征组合召回持平但更慢，上下位概念发生超时且召回更低，因此不把任何扩展策略接入正式 Runner。分类号辅助因当前 Adapter 无 IPC/CPC 字段合同保持不可测。
 - 新增 6 项基准与 CLI 回归，全量自动化由 121 项增至 127 项；报告绑定基准/Fixture Hash 且拒绝覆盖既有证据，真实报告只保存在被 Git 忽略的 `outputs/`，文档记录聚合指标和 SHA-256。

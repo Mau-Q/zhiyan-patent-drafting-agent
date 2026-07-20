@@ -6,7 +6,7 @@
 
 ## 当前后续优先级
 
-V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真实 Run `20260719115206-841ec752` 最终为 `completed_with_warnings`，期间发生一次无依据定量值的确定性纠正和一次 Claims 确定性重建。2026-07-20 完成质量门禁校准后，同输入真实 `strict` Run `20260720100907-c62283c1` 已完整通过。随后 3 个结构不同业务 Case 完成执行覆盖，两个 REWORK Case 经最小修订、零外部调用复验、Agent 预审和独立 GPT 复核通过，并由项目所有者接受为项目 Gate 等效确认；当前项目级稳定性结论为 `3/3 PASS`。DOCX 自动视觉 QA 和实际申请前的专利专业审核继续作为独立边界。
+V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真实 Run `20260719115206-841ec752` 最终为 `completed_with_warnings`，期间发生一次无依据定量值的确定性纠正和一次 Claims 确定性重建。2026-07-20 完成质量门禁校准后，同输入真实 `strict` Run `20260720100907-c62283c1` 已完整通过。随后 3 个结构不同业务 Case 完成执行覆盖，两个 REWORK Case 经最小修订、零外部调用复验、Agent 预审和独立 GPT 复核通过，并由项目所有者接受为项目 Gate 等效确认；当前项目级稳定性结论为 `3/3 PASS`。独立 DOCX 自动逐页检查和 GPT/人工复核合同已实现；实际申请前的专利专业审核继续作为独立边界。
 
 公开发布的 V1.0.2 继续作为交付基线，质量改进源码已经合并到 GitHub `main`。项目级 V1.1.0 质量 Gate 已满足；本次不创建新 Tag、GitHub Release 或 ZIP。后续优化不得放宽 `strict` 的失败关闭语义，也不得把自动 Gate 或 GPT 复核表述为专利专业审核或法律结论。
 
@@ -16,12 +16,11 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 
 | 排名 | 级别 | 改进项 | 完成标准 |
 |---:|---|---|---|
-| 1 | P0 | 保持完整流程可回归 | 127 项测试、compileall、Repository verifier、Fake `flow_first` 和 Fake `strict` 继续通过；任何后续变更不得破坏真实/Fixture、快照、Hash 和法律边界 |
+| 1 | P0 | 保持完整流程可回归 | 134 项测试、compileall、Repository verifier、Fake `flow_first` 和 Fake `strict` 继续通过；任何后续变更不得破坏真实/Fixture、快照、Hash 和法律边界 |
 | 2 | P1 | 扩展 CNIPA 召回基准与字段检索能力 | 当前 3 主题/5 专利种子基准只能淘汰无效扩展策略；增加独立专业标注和更多领域，在 Adapter 具备可验证 IPC/CPC 字段入口后再评估分类号辅助，不因小样本直接改正式 Runner |
 | 3 | P2 | 新颖性/创造性结构化辅助分析 | 在召回基准通过后输出最接近现有技术、区别特征、技术效果、客观技术问题、组合启示和反向证据；只辅助人工，不自动给出法律结论 |
 | 4 | P2 | 增加简洁 Run 与耗时摘要 | 汇总总耗时、最慢阶段、best-effort、阻断项、审核状态和关键 Artifact，避免人工读取完整 `status` JSON |
-| 5 | P2 | DOCX 自动逐页视觉 QA | 独立检查空白页、溢出、标题层级、表格断裂和渲染失败；`docx_generated=true` 仍不得等同视觉通过 |
-| 6 | P2 | 补齐平台矩阵 | Windows Python 3.12/3.14、字体与 Office/WPS 组合完成实机验证后，才能扩大 Windows 支持声明 |
+| 5 | P2 | 补齐平台矩阵 | Windows Python 3.12/3.14、字体与 Office/WPS 组合完成实机验证后，才能扩大 Windows 支持声明 |
 
 ### 已完成实施顺序
 
@@ -38,6 +37,10 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
    同义词、上下位概念和特征组合均未同时改善召回与耗时，因此未改正式 Runner。
    分类号辅助因当前 Adapter 无字段合同而明确保持不可测。证据见
    [`CNIPA_RECALL_BENCHMARK.md`](CNIPA_RECALL_BENCHMARK.md)。
+10. **F9：DOCX 独立逐页 QA**。新增 `qa-docx`，不进入 Runner、不调用外部模型或
+    检索服务；分开记录渲染、自动版式和 GPT/人工逐页复核状态。新导出记录配置字体、
+    实际字体与回退，标题与后续段落保持同页，表格行禁止跨页拆分。脱敏 Fictional
+    DOCX 的 2 页真实渲染、657/657 中文字符和 GPT 逐页复核通过。
 
 当前阶段只记录以下最小指标：Run 是否完整、停止阶段、是否使用修复/降级、外部调用状态、Claim Validation Issue 数、Artifact/Hash 是否完整、DOCX 是否可打开以及人工修改量。样本较少时只报告事实，不建立综合质量分数，也不转换为新颖性、创造性、授权概率或其它法律评分。
 
@@ -62,7 +65,8 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 - V1.0 独立交付阶段的历史冻结状态为 `INDEPENDENT_DELIVERY_CANDIDATE_FROZEN`；当前公开基线已是 V1.0.2，仍不自动继续质量优化或新 Pilot。
 - CNIPA 召回、超时、WAF/验证和第二检索源继续后置；零结果和部分失败不得升级为现有技术不存在或正式查新结论。
 - 交底书、Claim Plan 和 Claims 继续要求专利专业人员审核，不提供最终文书质量保证。
-- DOCX 跨平台视觉一致性、自动逐页 QA、字体自动安装和 Claims DOCX 继续后置。
+- DOCX 跨平台视觉一致性、字体自动安装和 Claims DOCX 继续后置；当前独立逐页 QA
+  只证明被检查的 LibreOffice/Poppler 渲染组合。
 - `npm ci` 当前 8 个上游依赖告警（6 moderate、2 high）记录为非阻断已知问题；不得在冻结阶段运行 `npm audit fix` 或擅自升级 vendor。
 
 在 `PATENT_DRAFTING_AGENT_STRUCTURED_DISCLOSURE_OUTPUT_V0_3_5` 之后，以下事项明确后置：

@@ -1,3 +1,61 @@
+# PATENT_DRAFTING_AGENT_DOCX_VISUAL_QA_2026_07_20
+
+## 结论
+
+DOCX 质量检查已从“文件生成并可打开”提升为独立、可审计的逐页验收。新增
+`qa-docx` 在 Runner 外完成 DOCX → PDF → PNG，不调用 Qwen/CNIPA、不修改原 Run；
+渲染、自动版式规则和 GPT/人工逐页复核保持三个独立状态。
+
+本阶段先真实复现默认配置字体缺失时中文全部变为方框，再修复导出字体回退与渲染
+字体可见性。脱敏 Fictional DOCX 的最终 2 页中文清晰，自动检查和 GPT 逐页复核均
+通过。阶段状态为 `DOCX_VISUAL_QA_PASS_CURRENT_RENDERER`，不扩大为 Word/WPS 或
+Windows 跨平台保证。
+
+## 实现
+
+- 新 Run 在配置字体未安装时选择一个本机已安装 CJK 字体，并在 Manifest 记录配置
+  字体、实际字体及是否回退；不自动下载或安装字体。
+- 标题设置 `keep_with_next`/`keep_together`；表格首行重复，全部表格行设置
+  `cantSplit`，减少孤立标题和行内跨页断裂。
+- 自动检查：DOCX CRC/打开、PDF/PNG 页数、空白页、页边溢出、中文字符保留和 PDF
+  中文字体证据。
+- 未提供逐页复核时保持 `manual_review_required`；复核 JSON 必须绑定 DOCX
+  SHA-256 并逐页全覆盖，GPT 与普通人工身份分开记录。
+- 报告明确限定为渲染与版式，不提供材料支撑、新颖性、创造性或法律结论。
+
+## 真实渲染证据
+
+- 脱敏 DOCX SHA-256：
+  `03687789f4b9441b5c4d35956ced10a48dc71ee4126fa1bd3fdd5b2b481147c8`；
+- 来源：Fake `strict` Run `20260720162509-841ec752`，Fixture 分类保持明确；
+- 页数：PDF `2`、PNG `2`；
+- 中文字符：源 DOCX `657`、渲染 PDF `657`，保留率 `1.0`；
+- 空白页 `0`，页边溢出 `0`；
+- PDF 中文字体证据包含 Hiragino、STSongti 和 Arial Unicode；
+- GPT 实际检查 2/2 页，逐页 PASS，最终 `visual_qa_status=passed`；
+- 第二页只包含完整“具体实施方式”章节，版面较疏但不是空白页、裁切或异常断裂。
+
+## 回归
+
+- focused DOCX/CLI 测试：`14/14 PASS`；
+- 全量测试：`134/134 PASS`；
+- compileall：PASS；
+- Repository verifier：PASS；
+- `git diff --check`：PASS；
+- 真实 Qwen/CNIPA 新调用：`0/0`。
+
+## 边界
+
+- `qa-docx` 保持在 Runner 外，正常 Run 不因本机缺少 LibreOffice/Poppler 而增加核心
+  运行复杂度；
+- 当前视觉结论只对实际检查的 DOCX Hash 和渲染组合有效；
+- Windows、Microsoft Word 和 WPS 的字体与版式仍需平台矩阵；
+- GPT/人工视觉 PASS 只确认可读性和版式，不替代专利专业人员审核。
+
+完整使用与复核合同见 [`DOCX_VISUAL_QA.md`](DOCX_VISUAL_QA.md)。
+
+---
+
 # PATENT_DRAFTING_AGENT_STRICT_STABILITY_VALIDATION_COMPLETE_2026_07_20
 
 ## 结论

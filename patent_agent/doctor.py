@@ -13,6 +13,7 @@ from patent_agent.adapters.cnipa import CnipaAdapter
 from patent_agent.adapters.fake import FakeModelAdapter
 from patent_agent.adapters.qwen import QwenAdapter
 from patent_agent.config import AppConfig
+from patent_agent.exporter import resolve_docx_font
 from patent_agent.platform_support import (
     find_mermaid_cli,
     find_npm_executable,
@@ -77,16 +78,27 @@ def run_doctor(config: AppConfig, *, skip_qwen: bool = False, live_cnipa: bool =
     add("dependency:docx-export", "passed" if md_to_docx.is_file() else "failed", os.path.relpath(md_to_docx, config.root))
 
     configured_font_available, font_detector = font_available(config.docx_font)
+    font_resolution = resolve_docx_font(config.docx_font)
     font_detail: dict[str, Any] = {
         "configured_font": config.docx_font,
+        "effective_font": font_resolution.effective_font,
+        "fallback_used": font_resolution.fallback_used,
         "detector": font_detector,
     }
     font_detail["repair"] = (
         "Install the configured CJK font or set PATENT_AGENT_DOCX_FONT to an installed family."
-        if not configured_font_available
+        if not configured_font_available and not font_resolution.fallback_used
+        else "An installed CJK fallback will be used and recorded."
+        if font_resolution.fallback_used
         else "not needed"
     )
-    add("configured_docx_font", "passed" if configured_font_available else "not_available", font_detail)
+    add(
+        "configured_docx_font",
+        "passed"
+        if configured_font_available or font_resolution.fallback_used
+        else "not_available",
+        font_detail,
+    )
     office = shutil.which("libreoffice") or shutil.which("soffice")
     add("optional:libreoffice", "passed" if office else "not_available", "installed" if office else "optional renderer not found")
 

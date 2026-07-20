@@ -24,6 +24,10 @@ class CliTests(unittest.TestCase):
         self.assertEqual(parser.parse_args(["doctor", "--fake"]).command, "doctor")
         self.assertEqual(parser.parse_args(["run", "--fake", "--case", "demo"]).command, "run")
         self.assertEqual(parser.parse_args(["status", "--run-id", "r1"]).command, "status")
+        summary = parser.parse_args(["status", "--run-id", "r1", "--summary"])
+        self.assertTrue(summary.summary)
+        resume_without_response = parser.parse_args(["resume", "--run-id", "r1"])
+        self.assertIsNone(resume_without_response.response)
         self.assertEqual(parser.parse_args(["resume", "--run-id", "r1", "--response", "selection.json"]).command, "resume")
         self.assertEqual(
             parser.parse_args(
@@ -102,6 +106,34 @@ class CliTests(unittest.TestCase):
                 if action.dest == "allow_cnipa_fixture_fallback"
             )
             self.assertIn("零结果或失败", fallback.help)
+
+    def test_status_summary_does_not_require_model_configuration(self):
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            os.environ,
+            {
+                "PATENT_AGENT_RUNS_DIR": str(Path(td) / "runs"),
+                "PATENT_AGENT_OUTPUTS_DIR": str(Path(td) / "outputs"),
+                "QWEN_BASE_URL": "",
+                "QWEN_MODEL_NAME": "",
+                "QWEN_API_KEY": "",
+            },
+            clear=False,
+        ):
+            config = load_config(require_model=False)
+            expected = {"run_id": "r1", "status": "completed"}
+            with patch(
+                "patent_agent.cli.load_config",
+                return_value=config,
+            ) as loader, patch(
+                "patent_agent.cli.status_summary_payload",
+                return_value=expected,
+            ) as summary:
+                self.assertEqual(
+                    main(["status", "--run-id", "r1", "--summary"]),
+                    0,
+                )
+            self.assertFalse(loader.call_args.kwargs["require_model"])
+            summary.assert_called_once_with(config, "r1")
 
     def test_smoke_cnipa_does_not_require_qwen_configuration(self):
         with tempfile.TemporaryDirectory() as td, patch.dict(

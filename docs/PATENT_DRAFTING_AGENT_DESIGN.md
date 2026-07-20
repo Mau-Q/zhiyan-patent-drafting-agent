@@ -1120,7 +1120,7 @@ Fixture 路径的唯一目的，是在无网络或无真实凭据时验证本地
 
 | 验证项 | 结果 |
 |---|---:|
-| 当前开发源码自动化测试 | `134/134 PASS` |
+| 当前开发源码自动化测试 | `135/135 PASS` |
 | Windows 11 + CPython 3.13.3 自动化测试 | `106/106 PASS` |
 | compileall | PASS |
 | Repository verifier | PASS |

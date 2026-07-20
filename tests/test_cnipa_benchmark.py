@@ -60,6 +60,16 @@ class CnipaBenchmarkTests(unittest.TestCase):
         self.assertEqual(aggregates["baseline"]["macro_recall_at_k"], 0.5)
         self.assertEqual(aggregates["baseline"]["micro_recall_at_k"], 0.4)
         self.assertEqual(
+            aggregates["focused_core_terms"]["micro_recall_at_k"],
+            1.0,
+        )
+        self.assertEqual(
+            aggregates["focused_core_terms"][
+                "micro_recall_delta_vs_baseline"
+            ],
+            0.6,
+        )
+        self.assertEqual(
             aggregates["synonym_expansion"]["micro_recall_at_k"],
             1.0,
         )

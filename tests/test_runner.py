@@ -32,6 +32,7 @@ from patent_agent.runner import (
     normalize_disclosure_markdown,
     normalize_patent_points,
     status_payload,
+    status_summary_payload,
 )
 from patent_agent.utils import read_json
 
@@ -272,6 +273,11 @@ flowchart TD
             waiting = status_payload(config, run_id)
             self.assertEqual(waiting["pending_action"], "PATENT_POINT_SELECTION")
             response = ROOT / "demo_cases/fictional_adaptive_cache/patent_point_selection_response.example.json"
+            with self.assertRaisesRegex(
+                ParseError,
+                "selection response is required",
+            ):
+                runner.resume(run_id)
             self.assertEqual(runner.resume(run_id, response), 0)
             completed = status_payload(config, run_id)
             self.assertEqual(completed["status"], "demo_completed_with_fixture")
@@ -360,6 +366,17 @@ flowchart TD
                     {row["stage"] for row in timings}
                 )
             )
+            summary = status_summary_payload(config, run_id)
+            self.assertEqual(summary["status"], "demo_completed_with_fixture")
+            self.assertEqual(summary["claims"]["count"], 6)
+            self.assertTrue(summary["claims"]["validation_passed"])
+            self.assertEqual(
+                summary["next_action"],
+                "complete_human_evidence_review",
+            )
+            self.assertGreaterEqual(summary["total_elapsed_seconds"], 0)
+            self.assertIsNotNone(summary["slowest_stage"])
+            self.assertIn("claims_json", summary["key_artifacts"])
 
     def test_revalidate_creates_revision_without_external_calls_or_parent_mutation(self):
         with tempfile.TemporaryDirectory() as td, patch.dict(
@@ -596,7 +613,7 @@ flowchart TD
 
             resumed_model = RecordingModel()
             with patch.object(runner, "_model", return_value=resumed_model):
-                self.assertEqual(runner.resume(run_id, response), 0)
+                self.assertEqual(runner.resume(run_id), 0)
             self.assertNotIn("TASK:DIFFERENCE_ANALYSIS", resumed_model.markers)
             self.assertNotIn("TASK:CLAIM_PLAN", resumed_model.markers)
             self.assertIn("TASK:CLAIM_DRAFTING", resumed_model.markers)
@@ -620,6 +637,19 @@ flowchart TD
             self.assertIn(
                 'do not strengthen "threshold" into "dynamic threshold"',
                 claim_prompt,
+            )
+            query_prompt = next(
+                prompt
+                for prompt in first_model.user_prompts
+                if "TASK:PRIOR_ART_QUERIES" in prompt
+            )
+            self.assertIn(
+                "Preserve the literal technical nouns and operations",
+                query_prompt,
+            )
+            self.assertIn(
+                "Do not spend the query budget on near-duplicate synonyms",
+                query_prompt,
             )
 
     def test_status_reads_legacy_v1_run_without_migration(self):
@@ -897,7 +927,7 @@ flowchart TD
                 "patent_agent.runner.CnipaAdapter.search",
                 side_effect=resumed_search,
             ):
-                self.assertEqual(runner.resume(run_id, response), 0)
+                self.assertEqual(runner.resume(run_id), 0)
 
             self.assertEqual(len(resumed_calls), 1)
             state = status_payload(config, run_id)

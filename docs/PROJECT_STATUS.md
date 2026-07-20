@@ -2,8 +2,8 @@
 
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
-- **当前阶段**：`PATENT_DRAFTING_AGENT_QWEN37_VALIDATION`
-- **当前状态**：`QWEN37_VALIDATED`
+- **当前阶段**：`PATENT_DRAFTING_AGENT_FOCUSED_QUALITY_IMPROVEMENTS`
+- **当前状态**：`FOCUSED_IMPROVEMENTS_MERGED`
 - **当前源码分支**：`main`
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
@@ -23,7 +23,24 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 
 ## 验证证据
 
-### 2026-07-20 Qwen 3.7 Plus API 配置升级（本地 main）
+### 2026-07-20 定向质量、效率与可用性收口
+
+- 对 baseline 漏检的 3 件公开专利逐项复现。目标记录可由其标题/摘要核心字面词
+  找回，确认根因是查询规划没有保留关键技术名词与动作，不是 Adapter 丢记录。
+- 新增 `focused_core_terms` 种子策略，真实 CNIPA 5/5 查询完成，5 件已知相关专利
+  全部进入 Top-3，Macro/Micro Recall@3 均为 `1.00`；真实报告 SHA-256 为
+  `1298ddb1ac8a8e73f16f2d7bf9cbd8ec6de209bb61e780347469a2a78afab123`。
+- 本轮真实外部耗时 `162.946s`。由于执行 5 条查询而 baseline 为 3 条，且外部响应
+  条件发生波动，只确认召回改善，不宣称时间效率提升。
+- 正式 Runner 仅收紧查询规划 Prompt：保留核心技术名词与操作、覆盖不同对象 +
+  操作、避免近义重复；没有增加检索源、依赖、并发、数据库或平台。
+- CLI 新增 `status --summary`；人工选择完成后的失败 Run 可不带 `--response`
+  直接恢复。完整状态 JSON、首次选择合同、快照和 Hash 边界保持不变。
+- Fixture 定向基准 5/5 查询完成、Macro/Micro Recall@3 均为 `1.00`；全量
+  `135/135` 测试、compileall、Repository verifier 和 Fake 完整流程通过。本阶段
+  没有调用 Qwen；真实报告和 Run 保持在 Git 忽略目录。
+
+### 2026-07-20 Qwen 3.7 Plus API 配置升级（已进入 GitHub main）
 
 - 被 Git 忽略的本地 `.env` 和公开配置示例已从旧版 `qwen-plus` 切换为
   `qwen3.7-plus`；API Key 未进入源码或验证输出。
@@ -49,7 +66,7 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 - 同一 Run 的 DOCX 自动检查和 GPT 逐页复核均通过：3 页、空白页 0、页边溢出 0、
   中文字符保留 `1512/1512`，视觉复核 `3/3 PASS`。该结论只覆盖文档渲染和版式。
 
-### 2026-07-20 DOCX 独立逐页视觉 QA（已合并本地 main）
+### 2026-07-20 DOCX 独立逐页视觉 QA（已进入 GitHub main）
 
 - 新增 `qa-docx` CLI，在 Runner 外读取现有 DOCX，经 LibreOffice 生成 PDF、Poppler
   生成逐页 PNG；不调用 Qwen/CNIPA，不修改原 Run。

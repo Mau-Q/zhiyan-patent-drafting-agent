@@ -38,7 +38,7 @@
 
 W1–W3 已完成：跨平台 Python 安装/Demo 编排、PowerShell 薄入口、Doctor/字体/Node/浏览器探测、UTF-8 子进程边界和中文 Windows 文档均已实施。W4 已在 Windows 11 + 原生 CPython 3.13.3 上完成单版本验收：初始 100 项测试和 V1.0.2 最终 106/106 回归、PowerShell Bootstrap、Repository verifier、干净源码包 Delivery verifier、Doctor、Mermaid PNG smoke、Fake 状态码 `10` 中断、跨进程 Resume、Claims/Validation、Markdown/DOCX 和 Hash 全部通过。
 
-后续 Gate 只剩 Windows Python 3.12/3.14、不同字体与 Office/WPS 组合、自动逐页视觉 QA，以及完成完整矩阵后的新版本交付归档。V1.0.2 已有 commit、tag 和公开 Release，但只承载 Windows Python 3.13 的实机证据；未完成剩余 Gate 前，不扩大为整个 Windows Python 合同的正式支持。
+后续 Gate 只剩 Windows Python 3.12/3.14、不同字体与 Office/WPS 组合的跨平台视觉一致性，以及完成完整矩阵后的新版本交付归档。Runner 外的自动逐页视觉 QA 已在当前 macOS 渲染链实现。V1.0.2 已有 commit、tag 和公开 Release，但只承载 Windows Python 3.13 的实机证据；未完成剩余 Gate 前，不扩大为整个 Windows Python 合同的正式支持。
 
 ## 阶段 8：V1.1.0 strict 质量提升与真实验收（已完成）
 
@@ -46,7 +46,7 @@ V1.0.2 继续作为公开冻结基线。阶段 8 的质量改进已于 2026-07-2
 
 本阶段已重放现有 Fake `flow_first` 和 Fake `strict` 完整路径，并完成 3 个结构不同脱敏 Case 的真实 `strict` 覆盖。两个 REWORK Case 通过零外部调用修订复验、Agent 预审和独立 GPT 复核；项目所有者接受独立 GPT 结果作为项目 Gate 等效确认，最终项目级结论为 `3/3 PASS`。
 
-V1.1.0 的完整流程 Gate 已满足：`flow_first` 回归无退化、正式验收 Run 均未使用 best-effort 或 Fixture、Claims 无确定性重建、Claim Validation 为 0 Issue、Artifact/Manifest Hash 有效且 DOCX 可打开。轻量 Claim–Evidence 审核包、无外部调用修订复验和项目级 `3/3` 稳定性确认均已完成；自动语义裁决、深层专业质量优化、自动逐页视觉 QA 和完整跨平台矩阵继续后置。
+V1.1.0 的完整流程 Gate 已满足：`flow_first` 回归无退化、正式验收 Run 均未使用 best-effort 或 Fixture、Claims 无确定性重建、Claim Validation 为 0 Issue、Artifact/Manifest Hash 有效且 DOCX 可打开。轻量 Claim–Evidence 审核包、无外部调用修订复验、项目级 `3/3` 稳定性确认和 Runner 外逐页视觉 QA 均已完成；自动语义裁决、深层专业质量优化和完整跨平台矩阵继续后置。
 
 ## 阶段 9：审核闭环与修订效率（已合并 `main`）
 

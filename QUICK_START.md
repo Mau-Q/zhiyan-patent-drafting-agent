@@ -73,6 +73,7 @@ python -m patent_agent resume \
 
 ```bash
 python -m patent_agent status --run-id <run_id>
+python -m patent_agent status --run-id <run_id> --summary
 ```
 
 预期状态是 `demo_completed_with_fixture`。这只证明离线流程可运行；Fixture 记录不是真实 CNIPA 结果，不能支持新颖性或法律结论。
@@ -185,12 +186,20 @@ python -m patent_agent resume \
   --response local_cases/my_case/selection.json
 ```
 
+首次人工选择必须传 `--response`。如果选择阶段已经完成、Run 在后续阶段失败，
+恢复时只需：
+
+```bash
+python -m patent_agent resume --run-id <run_id>
+```
+
 正式模式不会自动使用 Fixture。除非明确运行演示，不要添加 `--allow-cnipa-fixture-fallback`；显式添加后，真实 CNIPA 零结果或失败且没有记录时会使用带标记的 Fixture，并把最终状态归类为 Demo。
 
 ## 7. 查看 Artifact
 
 ```bash
 python -m patent_agent status --run-id <run_id>
+python -m patent_agent status --run-id <run_id> --summary
 ```
 
 在 `runs/<run_id>/artifacts/manifest.json` 查看 SHA-256。主要输出为

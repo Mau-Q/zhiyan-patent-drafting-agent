@@ -46,6 +46,14 @@
           ]
         },
         {
+          "strategy_id": "focused_core_terms",
+          "strategy_family": "literal_object_operation",
+          "queries": [
+            "缓存迁移",
+            "缓存动态管理"
+          ]
+        },
+        {
           "strategy_id": "synonym_expansion",
           "strategy_family": "synonym",
           "queries": [
@@ -86,6 +94,13 @@
         {
           "strategy_id": "baseline",
           "strategy_family": "single_core_phrase",
+          "queries": [
+            "图像路径校验"
+          ]
+        },
+        {
+          "strategy_id": "focused_core_terms",
+          "strategy_family": "literal_object_operation",
           "queries": [
             "图像路径校验"
           ]
@@ -139,6 +154,14 @@
           "strategy_family": "single_core_phrase",
           "queries": [
             "生成内容可靠性"
+          ]
+        },
+        {
+          "strategy_id": "focused_core_terms",
+          "strategy_family": "literal_object_operation",
+          "queries": [
+            "PDF内容净化",
+            "多模态内容审核"
           ]
         },
         {

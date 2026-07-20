@@ -22,6 +22,16 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 
 ## 验证证据
 
+### 2026-07-20 质量与时间效率改进
+
+- 新增 `revalidate` 修订复验命令：从已完成父 Run 创建独立修订 Run，父 Run 保持不变；只重新执行确定性内容检查、Claim Validation、Claim–Evidence 审核包和导出。
+- 修订 Run 不调用 Qwen/CNIPA；只有输入快照 Hash 一致、父 Run CNIPA 三份证据内部一致、差异分析与交底书预览符合父 Manifest 时才允许复用，并在新 Manifest 记录父 Run、复用 Hash 和外部调用计数 `0/0`。
+- 新 Run 生成 `claim_evidence_review.json/.md`，逐 feature 汇总 Claims、Claim Plan、差异特征、候选材料位置、解析文本行号和源文件 Hash。候选词面匹配不自动判定支撑，发布状态保持 `human_claim_evidence_review_required`。
+- 新 Run 的 `stage_timings` 记录每个阶段的尝试、毫秒级开始/完成时间、耗时和结果；历史 Run 不迁移。
+- compileall、全量 `112/112` 测试、Repository verifier 通过；Fake `strict` 完整 Run 和基于该 Run 的无外部调用修订复验均通过。
+- 两个现有 `REWORK` 父 Run 已分别生成本地审核 Run `20260720121609-9c6dd159-rework` 和 `20260720121616-98cb63a9-rework`；二者外部调用均为 `0/0`，审核包各自定位到全部 4/5 个 feature，但未修改原草案、未完成人工支撑放行。
+- 本阶段未调用新的真实 Qwen/CNIPA，既有 3 Case 真实结论仍为执行覆盖 `3/3`、人工材料支撑通过 `1/3`。
+
 ### 2026-07-20 strict 稳定性确认（部分完成）
 
 - 同输入真实业务 Run `20260720102714-c62283c1`：真实 Qwen/CNIPA、`complete_with_records`、2 条可比较记录、无 Fixture/best-effort、4 Claims、0 Issue、11/11 Hash、DOCX 可打开。
@@ -74,7 +84,7 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 - 3 个结构不同的真实 `strict` 业务 Case 已完成执行覆盖；只有 1 个同时通过自动 Gate、Artifact 校验和人工材料支撑复核，另外 2 个为 `REWORK`。
 - 自动 Claim Validation 0 Issue 不等于材料支撑通过；两个新增业务 Case 已再次证明该边界。
 - 当前流程必须保留人工交底书/Claims—材料逐项复核。未经该复核，不得把自动完成状态作为可提交结论。
-- Claim–Evidence 自动化仍未实施。本阶段停止无限叠加 Prompt；若继续，应单独授权轻量支撑合同或先由专业人员修订草案后再复验。
+- 轻量 Claim–Evidence 人工审核包和无外部调用的修订复验路径已实施；自动语义支撑裁决仍未实施。人工逐项复核继续作为发布硬边界。
 - 完整优先级、验收矩阵和安全边界见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)。
 
 ### V1.0.1 历史交付证据

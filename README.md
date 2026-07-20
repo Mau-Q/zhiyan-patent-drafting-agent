@@ -91,6 +91,7 @@ python -m patent_agent run --fake --case demo_cases/fictional_adaptive_cache
 python -m patent_agent run --workflow-mode strict --case local_cases/my_case
 python -m patent_agent status --run-id <run_id>
 python -m patent_agent resume --run-id <run_id> --response <response_file>
+python -m patent_agent revalidate --run-id <run_id> --claims <revised_claims.json>
 python -m patent_agent smoke-qwen --env-file <env_file>
 python -m patent_agent smoke-cnipa --query "专利文书生成"
 ```
@@ -134,6 +135,21 @@ python -m patent_agent resume \
 
 Fake Run 会持久化 provider 模式，因此 Resume 不需要额外传入 `--fake`，并且不会访问真实外部服务。
 
+## 修订后的离线重验证
+
+完成后的文书若只需修订结构化交底书、Claim Plan 或 Claims，可创建独立修订 Run：
+
+```bash
+python -m patent_agent revalidate \
+  --run-id <completed_parent_run_id> \
+  --claims <revised_claims.json>
+```
+
+`revalidate` 不修改父 Run，也不调用 Qwen 或 CNIPA。它只复用父 Run 的不可变输入快照、
+真实/Fixture 分类和经过一致性及 Hash 校验的检索证据，然后重新执行确定性内容检查、
+Claim Validation、Claim–Evidence 审核表和导出。若输入材料、专利点或检索词改变，
+必须启动新 Run。
+
 ## CNIPA 检索语义
 
 真实 Adapter 包装 vendored CNIPA Patent Gazette 工具。每条查询使用稳定的 `Q-001` 类 ID 独立持久化，状态为 `success`、`zero_results`、`transport_error`、`timeout`、`waf_or_verification_error`、`tool_error` 或 `parse_error`。Resume 会跳过已完成查询。
@@ -169,10 +185,14 @@ claim_plan.json
 claims.json
 claims.md
 claim_validation.json
+claim_evidence_review.json
+claim_evidence_review.md
 manifest.json
 ```
 
-`manifest.json` 记录 Artifact SHA-256 以及真实/Fixture 分类。
+`manifest.json` 记录 Artifact SHA-256、真实/Fixture 分类以及修订 Run 的外部证据复用血缘。
+新 Run 的 `run.json.stage_timings` 记录阶段尝试、开始/完成时间和耗时。
+Claim–Evidence 的候选摘录和词面匹配分数只用于缩短人工定位时间，不构成自动语义支撑结论。
 
 ## 安全边界
 
@@ -183,7 +203,7 @@ manifest.json
 
 ## 当前限制
 
-V1.0 不提供 OCR、复杂 PDF 版面解析、第二专利检索源、Claim–Evidence 支撑矩阵、NLI、充分公开判断、授权概率、法律意见、审查意见答复、FTO、多法域撰写、专业最终权利要求、跨平台 DOCX 视觉一致性、前端、Web API、服务部署、数据库、多用户、RAG/向量检索或多 Agent 编排。Windows 当前只具备 Python 3.13 的实机证据，Python 3.12/3.14 和完整字体/Office 组合仍待矩阵验收。
+V1.0 不提供自动 Claim–Evidence 语义裁决、OCR、复杂 PDF 版面解析、第二专利检索源、NLI、充分公开判断、授权概率、法律意见、审查意见答复、FTO、多法域撰写、专业最终权利要求、跨平台 DOCX 视觉一致性、前端、Web API、服务部署、数据库、多用户、RAG/向量检索或多 Agent 编排。当前 Claim–Evidence 仅生成带来源定位和 Hash 的人工审核包。Windows 当前只具备 Python 3.13 的实机证据，Python 3.12/3.14 和完整字体/Office 组合仍待矩阵验收。
 
 CNIPA 可能返回零结果、超时或部分失败。没有可比较记录时不能形成正式查新结论。所有交底书和权利要求都需要专业审核。
 

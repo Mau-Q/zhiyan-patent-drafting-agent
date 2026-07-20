@@ -2,7 +2,7 @@
 
 > 文档基线：专利撰写 Agent `1.0.2`
 >
-> 状态基线：`PUBLIC_V1_0_2_RELEASED_SINGLE_BUSINESS_CASE_PASS_ADDITIONAL_INPUTS_REQUIRED`
+> 状态基线：`PUBLIC_V1_0_2_RELEASED_THREE_BUSINESS_CASES_AUDITED_ONE_PASS_TWO_REWORK`
 >
 > 核对日期：2026-07-20
 >
@@ -518,10 +518,11 @@ flowchart LR
 3. 生成权利要求 Markdown；
 4. 尝试生成交底书 DOCX；
 5. 分别记录 DOCX 请求、生成、字体、渲染检查和人工视觉 QA 状态；
-6. 计算核心 Artifact SHA-256；
-7. 写入 `manifest.json`；
-8. 根据质量、Fixture 和 Warning 决定最终状态；
-9. 写入阶段结果摘要。
+6. 生成 Claim–Evidence 人工审核包，候选定位不作自动语义支撑判断；
+7. 计算核心 Artifact SHA-256；
+8. 写入 `manifest.json`；
+9. 根据质量、Fixture 和 Warning 决定最终状态；
+10. 写入阶段结果摘要。
 
 ---
 
@@ -533,6 +534,7 @@ flowchart LR
 - 当前不使用 LangGraph 或多 Agent 编排；
 - 每个阶段开始前写入 `current_stage`；
 - 阶段完成后追加到 `completed_stages`；
+- `stage_timings` 记录每次阶段尝试的开始、完成、耗时与结果；
 - Resume 只执行尚未完成的阶段；
 - 人工选择之外不产生无限等待；
 - 外部错误、合同错误和导出错误使用结构化异常与返回码；
@@ -556,6 +558,7 @@ flowchart LR
 | Build Claim Plan | 差异分析、交底书 | Claim Plan | 特征遗漏或非法类型终止 |
 | Draft Claims | Claim Plan、交底书 | Claims JSON/Markdown | Schema 错误终止 |
 | Validate Claims | Claims、Plan、材料 | Validation 报告 | 未通过则终止 |
+| Build Claim–Evidence Review | Claims、Plan、差异特征、解析材料 | JSON/Markdown 人工审核包 | 只生成候选定位，不自动判定支撑 |
 | Export Results | 已验证资产 | Markdown、DOCX、Manifest | 必需 DOCX 失败返回 `25` |
 
 ## 6.3 跨进程恢复
@@ -701,7 +704,19 @@ python -m patent_agent resume \
 
 正式运行不要默认添加 `--allow-cnipa-fixture-fallback`。
 
-## 8.5 状态查询
+## 8.5 修订复验
+
+```bash
+python -m patent_agent revalidate \
+  --run-id <completed_parent_run_id> \
+  --claims <revised_claims.json>
+```
+
+该路径创建独立修订 Run，不修改父 Run，也不调用 Qwen/CNIPA。输入快照、
+CNIPA 证据一致性和父 Manifest Hash 必须全部通过；修订 Artifact 的父/新 Hash
+与外部证据复用血缘写入新 Manifest。
+
+## 8.6 状态查询
 
 ```bash
 python -m patent_agent status --run-id <run_id>
@@ -709,7 +724,7 @@ python -m patent_agent status --run-id <run_id>
 
 状态输出包含当前阶段、完成阶段、待办动作、检索模式、检索状态、警告和核心 Artifact 路径。
 
-## 8.6 外部能力 Smoke
+## 8.7 外部能力 Smoke
 
 ```bash
 python -m patent_agent smoke-qwen --env-file .env
@@ -718,7 +733,7 @@ python -m patent_agent smoke-cnipa --query "专利文书生成"
 
 Smoke 只验证最小真实调用。CNIPA `zero_results` 属于诚实的查询完成状态，但不表示现有技术不存在。
 
-## 8.7 CLI 返回码
+## 8.8 CLI 返回码
 
 | 返回码 | 含义 |
 |---:|---|
@@ -738,6 +753,7 @@ Smoke 只验证最小真实调用。CNIPA `zero_results` 属于诚实的查询�
 python -m patent_agent --help
 python -m patent_agent run --help
 python -m patent_agent resume --help
+python -m patent_agent revalidate --help
 ```
 
 ---
@@ -771,6 +787,8 @@ runs/<run_id>/
 │   ├── claims.json
 │   ├── claims.md
 │   ├── claim_validation.json
+│   ├── claim_evidence_review.json
+│   ├── claim_evidence_review.md
 │   └── manifest.json
 └── logs/
     └── document_export.log
@@ -1043,7 +1061,7 @@ Fixture 路径的唯一目的，是在无网络或无真实凭据时验证本地
 
 | 验证项 | 结果 |
 |---|---:|
-| 当前 Python 3.14 环境自动化测试 | `106/106 PASS` |
+| 当前 Python 3.14 环境自动化测试 | `112/112 PASS` |
 | Windows 11 + CPython 3.13.3 自动化测试 | `106/106 PASS` |
 | compileall | PASS |
 | Repository verifier | PASS |
@@ -1055,18 +1073,19 @@ Fixture 路径的唯一目的，是在无网络或无真实凭据时验证本地
 | Fake 最终状态 | `demo_completed_with_fixture` |
 | 结构化交底书 | 完整 |
 | Claim Validation | 通过，0 Issue |
+| Fake `strict` + 无外部调用修订复验 | PASS；父 Run 不变，复用 Hash 完整 |
 | 真实 `flow_first` 端到端 Run | `completed_with_warnings`，真实 Qwen/CNIPA，无 Fixture |
 | 真实 CNIPA 聚合 | `partial_with_records`，7 条可比较记录并保留部分失败限制 |
 | 真实 Run Claims | 5 项，最终 Claim Validation 0 Issue |
 | 真实 `strict` 端到端验收 | 单个脱敏业务 Case 通过自动 Gate、Artifact 与人工材料支撑复核 |
 | `strict` 小规模稳定性确认 | 业务 Case `1/3`；Fictional 外部 smoke 人工复核 `REWORK`，不计入 |
 
-冻结版已验证 Apple Silicon macOS，Python `3.12`、`3.13`、`3.14`。当前源码树另在 Windows 11 + 原生 CPython 3.13.3 完成 PowerShell Bootstrap、Doctor、Mermaid PNG smoke、完整 Fake 中断/Resume 和一次真实 `flow_first` 端到端验收；质量门禁校准后的 110 项测试和单 Case 真实 `strict` 验收在 Apple Silicon macOS 上通过。Linux 与 Windows Python 3.12/3.14 尚未完成当前源码树矩阵。
+冻结版已验证 Apple Silicon macOS，Python `3.12`、`3.13`、`3.14`。当前源码树另在 Windows 11 + 原生 CPython 3.13.3 完成 PowerShell Bootstrap、Doctor、Mermaid PNG smoke、完整 Fake 中断/Resume 和一次真实 `flow_first` 端到端验收；当前质量与时间效率改进后的 112 项测试、Fake `strict` 与无外部调用修订复验在 Apple Silicon macOS 上通过。Linux 与 Windows Python 3.12/3.14 尚未完成当前源码树矩阵。
 
 当前发布状态：
 
 ```text
-PUBLIC_V1_0_2_RELEASED_SINGLE_BUSINESS_CASE_PASS_ADDITIONAL_INPUTS_REQUIRED
+PUBLIC_V1_0_2_RELEASED_THREE_BUSINESS_CASES_AUDITED_ONE_PASS_TWO_REWORK
 ```
 
 冻结后如发现问题，采用：

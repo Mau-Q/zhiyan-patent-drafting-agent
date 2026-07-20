@@ -22,7 +22,7 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 | 4 | P0 | 保证完成结果可恢复、可核验 | 人工中断/Resume 正常；状态、Warning、外部失败、Artifact Hash 和最终分类一致；DOCX 可生成并打开 |
 | 5 | P1 | 降低已出现阶段的首次失败 | 只针对真实 Run 中出现的无依据断言、结构缺字段或 Claims 校验问题改进首次输出；修复前后均保留离线回归 |
 | 6 | P1 | 用少量不同 Case 确认不是偶然跑通 | 单 Case 完整通过后，再扩展到至少 3 个脱敏 Case，记录每个 Case 的完成/阻断阶段和人工修改量 |
-| 7 | P2 | 流程稳定后再做高级质量能力 | Claim–Evidence 矩阵、深层术语/先行基础检查、专业评分体系、自动逐页视觉 QA、平台矩阵和依赖升级全部后置并单独授权 |
+| 7 | P2 | 流程稳定后再做高级质量能力 | Claim–Evidence 自动语义裁决、深层术语/先行基础检查、专业评分体系、自动逐页视觉 QA、平台矩阵和依赖升级全部后置并单独授权 |
 
 ### 最小实施顺序
 
@@ -30,12 +30,12 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 2. **F1：单个真实 strict Run**。已完成；失败证据与最终成功证据见 `PROJECT_STATUS.md` 和 `PHASE_RESULT.md`。
 3. **F2：最小阻断修复**。已完成质量门禁校准和对应离线回归，没有放宽真实性、支撑、依赖和安全硬边界。
 4. **F3：同 Case 复验**。已恢复同输入同 Run 完成全部阶段；`input_snapshot.sha256` 与历史 Run 一致，未通过换输入或 Fixture 制造成功。
-5. **F4：小规模稳定性确认**。进行中，当前业务 Case 为 `1/3`；Fictional 外部 smoke 不计入。证据和人工复核见 [`STRICT_STABILITY_MATRIX.md`](STRICT_STABILITY_MATRIX.md)；继续执行需要两个结构不同的脱敏业务 Case。
-6. **F5：再决定质量专项**。根据真实阻断频率和专业人员反馈，决定是否进入 Claim–Evidence、检索召回、语义检查或 DOCX 视觉 QA；没有证据的问题不提前开发。
+5. **F4：小规模稳定性确认**。真实执行覆盖已完成 `3/3`，人工材料支撑通过仍为 `1/3`；Fictional 外部 smoke 不计入。证据和人工复核见 [`STRICT_STABILITY_MATRIX.md`](STRICT_STABILITY_MATRIX.md)。
+6. **F5：质量与时间效率专项**。已实施轻量 Claim–Evidence 人工审核包、阶段计时和不调用外部服务的 `revalidate` 修订路径；根据后续人工结论再决定是否进入自动语义裁决、检索召回或 DOCX 视觉 QA。
 
 当前阶段只记录以下最小指标：Run 是否完整、停止阶段、是否使用修复/降级、外部调用状态、Claim Validation Issue 数、Artifact/Hash 是否完整、DOCX 是否可打开以及人工修改量。样本较少时只报告事实，不建立综合质量分数，也不转换为新颖性、创造性、授权概率或其它法律评分。
 
-当前 Fictional smoke 已复现“自动 Gate 通过但人工材料支撑复核不通过”。因此，自动 0 Issue 不能单独计为稳定性 PASS；新增业务 Case 必须同时记录逐项材料支撑人工结论。若同类问题在多个业务 Case 重复出现，再单独评估轻量 Claim–Evidence 合同，不继续只靠 Prompt 叠加规则。
+当前 Fictional smoke 已复现“自动 Gate 通过但人工材料支撑复核不通过”。因此，自动 0 Issue 不能单独计为稳定性 PASS；新增业务 Case 必须同时记录逐项材料支撑人工结论。当前轻量 Claim–Evidence 合同只提供候选定位、解析文本行号和 Hash，不自动作出支撑结论，也不继续只靠 Prompt 叠加规则。
 
 单个 `strict` 真实验收 Run 必须同时满足：
 
@@ -67,7 +67,7 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 - 在后续明确授权的阶段评估是否需要独立图示结构；不得恢复模型内嵌 Mermaid 或建设围栏修复器；
 - 更宽泛的检索词质量评估和检索召回优化；不得通过反复真实查询改写本次冻结 Pilot；
 - CNIPA 外部超时与稳定性改进；该历史阶段没有加入自动重试，当前 V1.0.2 只对页面导航导致的 Execution Context 瞬态错误重试一次，仍不加入第二检索源或 Fixture 兜底；
-- Claim Element–Evidence 权利要求—材料/说明书支撑矩阵；
+- Claim Element–Evidence 的自动语义支撑裁决；当前只具备人工审核包；
 - 先行基础、术语一致性、充分公开和保护范围的深层语义判断；
 - 多套宽窄保护方案、多轮权利要求优化和专利代理人最终交付质量；
 - 权利要求 DOCX 单独导出和视觉 QA；

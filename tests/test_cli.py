@@ -28,6 +28,18 @@ class CliTests(unittest.TestCase):
         self.assertEqual(
             parser.parse_args(
                 [
+                    "revalidate",
+                    "--run-id",
+                    "r1",
+                    "--claims",
+                    "claims.json",
+                ]
+            ).command,
+            "revalidate",
+        )
+        self.assertEqual(
+            parser.parse_args(
+                [
                     "run",
                     "--fake",
                     "--workflow-mode",

@@ -202,6 +202,25 @@ python -m patent_agent status --run-id <run_id>
 
 `artifacts/manifest.json` 保存必要结构化和派生输出的 SHA-256。`disclosure_sections.json` 是交底书主业务合同，Markdown/DOCX 为派生文件。Claims JSON/Markdown 和 Claim Validation 是草案与确定性检查，不是专业法律批准。
 
+新 Run 同时生成 `artifacts/claim_evidence_review.json` 和
+`artifacts/claim_evidence_review.md`。候选材料摘录、解析文本行号、源文件 Hash 和词面匹配分数
+用于缩短人工定位时间，不表示系统已经作出语义支撑判断。正式放行仍要求人工逐项复核。
+
+完成后的文书修订可使用：
+
+```bash
+python -m patent_agent revalidate \
+  --run-id <completed_parent_run_id> \
+  --disclosure-sections <revised_disclosure_sections.json> \
+  --claim-plan <revised_claim_plan.json> \
+  --claims <revised_claims.json>
+```
+
+三个修订文件均为可选；未提供的 Artifact 从父 Run 复制。该命令创建新 Run，
+不修改父 Run、不调用 Qwen/CNIPA，并在 `manifest.json.external_evidence_reuse`
+记录父 Run、输入 Hash、检索 Artifact Hash 和新外部调用计数。输入、专利点或检索词
+发生变化时不得使用此路径。
+
 ## 常见故障
 
 - `.env` 缺失：离线验收使用 `--fake`，只检查本地依赖使用 `--skip-qwen`，真实 Qwen 才创建被忽略的 `.env`。
@@ -216,6 +235,8 @@ python -m patent_agent status --run-id <run_id>
 - Fixture 未授权：离线 Demo 使用 `run --fake`；只有明确演示才授权回退。
 - 交底书缺字段：查看结构化错误；只允许一次定向补全。
 - Claims 依赖错误：查看 `claim_validation.json`；`strict` 失败关闭，`flow_first` 会保存首次报告、重建一次并重新校验。
+- 仅修改生成文书：使用 `revalidate`，避免重新调用 Qwen/CNIPA；若父 Run 输入或检索证据与 Hash/Manifest 不一致则拒绝复用。
+- Claim–Evidence 待审核：查看 `claim_evidence_review.md`，候选位置不能直接标记为材料支撑通过。
 - 可选 DOCX 失败：JSON/Markdown 可带 Warning 完成；配置为必需时以 `25` 停止。
 - Mermaid/Chromium 不可用：在 vendored tools 目录执行 `PUPPETEER_CACHE_DIR="$PWD/.puppeteer-cache" npm ci`，再执行 `python -m playwright install chromium`。
 

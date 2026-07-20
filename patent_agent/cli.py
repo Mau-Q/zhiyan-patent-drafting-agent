@@ -82,6 +82,36 @@ def build_parser() -> argparse.ArgumentParser:
         help="仅用于明确演示：真实 CNIPA 零结果或失败且无记录时，使用带标记的测试 Fixture",
     )
 
+    revalidate = sub.add_parser(
+        "revalidate",
+        help="基于已完成 Run 创建不调用外部服务的修订复验 Run",
+        description=(
+            "复制父 Run 的不可变输入和带 Hash 的检索证据，按需载入修订后的"
+            "结构化交底书、Claim Plan 或 Claims，只重新执行确定性检查、"
+            "Claim–Evidence 审核表和导出。父 Run 不会被修改。"
+        ),
+    )
+    _common(revalidate, allow_fake=False)
+    revalidate.add_argument("--run-id", required=True, help="已完成的父 Run ID")
+    revalidate.add_argument(
+        "--disclosure-sections",
+        type=Path,
+        default=None,
+        help="可选：修订后的 disclosure_sections JSON",
+    )
+    revalidate.add_argument(
+        "--claim-plan",
+        type=Path,
+        default=None,
+        help="可选：修订后的 claim_plan JSON",
+    )
+    revalidate.add_argument(
+        "--claims",
+        type=Path,
+        default=None,
+        help="可选：修订后的 claims JSON",
+    )
+
     smoke_qwen = sub.add_parser(
         "smoke-qwen",
         help="执行确定性的真实 Qwen JSON smoke",
@@ -124,6 +154,36 @@ def main(argv: list[str] | None = None) -> int:
             )
             code = PatentRunner(config).resume(args.run_id, args.response, allow_fixture_fallback=args.allow_cnipa_fixture_fallback)
             _print(status_payload(config, args.run_id))
+            return code
+
+        if args.command == "revalidate":
+            provisional = load_config(
+                config_path=args.config,
+                env_file=args.env_file,
+                require_model=False,
+            )
+            parent = RunStore(provisional, args.run_id).load()
+            config = load_config(
+                config_path=args.config,
+                env_file=args.env_file,
+                fake_mode=parent.get("provider_mode") == "fake",
+                require_model=False,
+                workflow_mode=parent.get("workflow_mode"),
+            )
+            new_run_id, code = PatentRunner(config).revalidate(
+                args.run_id,
+                disclosure_sections_file=args.disclosure_sections,
+                claim_plan_file=args.claim_plan,
+                claims_file=args.claims,
+            )
+            _print(
+                {
+                    "run_id": new_run_id,
+                    "parent_run_id": args.run_id,
+                    "exit_code": code,
+                    **status_payload(config, new_run_id),
+                }
+            )
             return code
 
         if args.command == "doctor":

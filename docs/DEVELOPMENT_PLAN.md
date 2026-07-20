@@ -46,4 +46,4 @@ V1.0.2 继续作为公开冻结基线，新开发使用 `codex/strict-real-valid
 
 本阶段先重放现有 Fake `flow_first` 和 Fake `strict` 完整路径；真实 Qwen/CNIPA 运行必须另行明确授权，并使用 Git 忽略目录中的脱敏 Case。随后执行 1 个真实 `strict` Run，按实际停止阶段做最小修复和对应离线回归，再复验同一 Case。单 Case 完整通过后才扩展到至少 3 个结构不同的 Case。
 
-V1.1.0 冻结首先要求完整流程 Gate：`flow_first` 回归无退化、正式验收 Run 均未使用 best-effort 或 Fixture、Claims 无确定性重建、Claim Validation 为 0 Issue、Artifact/Manifest Hash 有效且 DOCX 可打开。Claim–Evidence 支撑矩阵、深层专业质量优化、自动逐页视觉 QA 和完整跨平台矩阵全部后置，不能在流程尚未完整前扩大实现。
+V1.1.0 冻结首先要求完整流程 Gate：`flow_first` 回归无退化、正式验收 Run 均未使用 best-effort 或 Fixture、Claims 无确定性重建、Claim Validation 为 0 Issue、Artifact/Manifest Hash 有效且 DOCX 可打开。当前已实施轻量 Claim–Evidence 人工审核包和无外部调用修订复验；自动语义裁决、深层专业质量优化、自动逐页视觉 QA 和完整跨平台矩阵继续后置。

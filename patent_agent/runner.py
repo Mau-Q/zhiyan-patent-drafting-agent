@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,7 @@ from patent_agent.claim_workflow import (
     render_claims_markdown,
     validate_claims,
 )
+from patent_agent.claim_evidence import write_claim_evidence_review
 from patent_agent.config import AppConfig
 from patent_agent.disclosure import (
     DisclosureSections,
@@ -72,6 +74,7 @@ STAGES = [
     "parse_materials",
     "analyze_patent_points",
     "wait_for_patent_point_selection",
+    "patent_point_selection",
     "plan_prior_art_queries",
     "search_prior_art",
     "analyze_prior_art_differences",
@@ -84,6 +87,7 @@ STAGES = [
     "build_claim_plan",
     "draft_claims",
     "validate_claims",
+    "build_claim_evidence_review",
     "export_results",
 ]
 QUALITY_GATE_FAILED = 24
@@ -990,15 +994,33 @@ class RunStore:
         state["status"] = "running"
         state["current_stage"] = stage
         state["error"] = None
+        timings = state.setdefault("stage_timings", [])
+        timings.append(
+            {
+                "stage": stage,
+                "attempt": 1
+                + sum(
+                    1
+                    for row in timings
+                    if isinstance(row, dict) and row.get("stage") == stage
+                ),
+                "started_at": self._timing_now(),
+                "completed_at": None,
+                "elapsed_seconds": None,
+                "outcome": "running",
+            }
+        )
         self.save(state)
 
     def complete_stage(self, state: dict[str, Any], stage: str) -> None:
         if stage not in state["completed_stages"]:
             state["completed_stages"].append(stage)
+        self._finish_timing(state, stage, "completed")
         self.save(state)
 
     def fail(self, state: dict[str, Any], exc: Exception) -> None:
         state["status"] = "failed"
+        self._finish_timing(state, str(state.get("current_stage") or ""), "failed")
         error = {"type": type(exc).__name__, "message": str(exc), "at": utc_now()}
         if isinstance(exc, DisclosureSemanticContractError):
             error.update(
@@ -1066,6 +1088,46 @@ class RunStore:
             )
         state["error"] = error
         self.save(state)
+
+    @staticmethod
+    def _timing_now() -> str:
+        return (
+            datetime.now(timezone.utc)
+            .isoformat(timespec="milliseconds")
+            .replace("+00:00", "Z")
+        )
+
+    @staticmethod
+    def _finish_timing(
+        state: dict[str, Any],
+        stage: str,
+        outcome: str,
+    ) -> None:
+        if not stage:
+            return
+        for row in reversed(state.get("stage_timings") or []):
+            if (
+                isinstance(row, dict)
+                and row.get("stage") == stage
+                and row.get("outcome") == "running"
+            ):
+                completed_at = RunStore._timing_now()
+                row["completed_at"] = completed_at
+                try:
+                    started = datetime.fromisoformat(
+                        str(row["started_at"]).replace("Z", "+00:00")
+                    )
+                    completed = datetime.fromisoformat(
+                        completed_at.replace("Z", "+00:00")
+                    )
+                    row["elapsed_seconds"] = max(
+                        0.0,
+                        round((completed - started).total_seconds(), 3),
+                    )
+                except (TypeError, ValueError):
+                    row["elapsed_seconds"] = None
+                row["outcome"] = outcome
+                return
 
 
 class PatentRunner:
@@ -1211,6 +1273,7 @@ class PatentRunner:
             "status": "running",
             "current_stage": "load_case",
             "completed_stages": [],
+            "stage_timings": [],
             "pending_action": None,
             "source_case": source_ref,
             "input_sha256": input_hash,
@@ -1236,6 +1299,11 @@ class PatentRunner:
             "claim_plan": None,
             "claims": None,
             "claim_validation": None,
+            "claim_evidence_review": None,
+            "release_readiness": {
+                "status": "not_evaluated",
+                "human_claim_evidence_review_required": True,
+            },
             "warnings": [],
             "quality_gate": {
                 "status": "not_run",
@@ -1254,6 +1322,396 @@ class PatentRunner:
             return run_id, WAITING_FOR_INPUT
         except Exception as exc:
             store.fail(state, exc)
+            raise
+
+    def revalidate(
+        self,
+        parent_run_id: str,
+        *,
+        disclosure_sections_file: Path | None = None,
+        claim_plan_file: Path | None = None,
+        claims_file: Path | None = None,
+    ) -> tuple[str, int]:
+        parent_store = RunStore(self.config, parent_run_id)
+        parent = parent_store.load()
+        if parent.get("status") not in {
+            "completed",
+            "completed_with_warnings",
+            "demo_completed_with_fixture",
+        }:
+            raise ParseError(
+                "revalidate requires a completed parent Run; "
+                "use resume for an interrupted or failed Run"
+            )
+        if parent.get("disclosure_generation_mode") != "structured_sections":
+            raise ParseError("legacy Markdown Runs cannot create a revalidation revision")
+        snapshot_dir = parent_store.path / str(
+            parent.get("input_snapshot", {}).get("path") or "inputs"
+        )
+        expected_snapshot_hash = parent.get("input_snapshot", {}).get("sha256")
+        if (
+            not snapshot_dir.is_dir()
+            or not expected_snapshot_hash
+            or hash_case(snapshot_dir) != expected_snapshot_hash
+        ):
+            raise InputChangedError(
+                "parent Run input snapshot is missing or changed; "
+                "revalidation evidence cannot be reused"
+            )
+
+        required_parent_files = (
+            "case.json",
+            "patent_points.json",
+            "prior_art/queries.json",
+            "prior_art/query_results.json",
+            "prior_art/prior_art.json",
+            "artifacts/difference_analysis.json",
+            "artifacts/disclosure_preview.json",
+            "artifacts/disclosure_sections.json",
+            "artifacts/disclosure_sections_initial_response.json",
+            "artifacts/claim_plan.json",
+            "artifacts/claims.json",
+        )
+        missing = [
+            relative
+            for relative in required_parent_files
+            if not (parent_store.path / relative).is_file()
+        ]
+        if missing:
+            raise ParseError(
+                "parent Run is missing revalidation evidence: "
+                + ", ".join(missing)
+            )
+        parent_prior = read_json(
+            parent_store.path / "prior_art" / "prior_art.json"
+        )
+        parent_queries = read_json(
+            parent_store.path / "prior_art" / "queries.json"
+        )
+        parent_query_results = read_json(
+            parent_store.path / "prior_art" / "query_results.json"
+        )
+        if (
+            parent_prior.get("queries") != parent_queries.get("queries")
+            or parent_prior.get("query_results")
+            != parent_query_results.get("query_results")
+            or parent_prior.get("search_mode") != parent.get("search_mode")
+            or parent_prior.get("search_status")
+            != parent.get("search_status")
+        ):
+            raise InputChangedError(
+                "parent CNIPA evidence files are inconsistent; "
+                "revalidation evidence cannot be reused"
+            )
+        parent_manifest_path = (
+            parent_store.path / "artifacts" / "manifest.json"
+        )
+        if not parent_manifest_path.is_file():
+            raise ParseError(
+                "parent Run has no artifact manifest; "
+                "revalidation evidence cannot be reused"
+            )
+        parent_manifest = read_json(parent_manifest_path)
+        for manifest_key, relative in (
+            ("difference_analysis", "artifacts/difference_analysis.json"),
+            ("disclosure_preview", "artifacts/disclosure_preview.json"),
+        ):
+            expected = (parent_manifest.get(manifest_key) or {}).get(
+                "sha256"
+            )
+            if (
+                not expected
+                or sha256_file(parent_store.path / relative) != expected
+            ):
+                raise InputChangedError(
+                    f"parent artifact does not match manifest: {relative}"
+                )
+
+        def selected_json(
+            supplied: Path | None,
+            parent_relative: str,
+        ) -> Any:
+            if supplied is None:
+                return read_json(parent_store.path / parent_relative)
+            selected = supplied.expanduser().resolve()
+            if not selected.is_file():
+                raise ParseError(f"rework artifact not found: {selected}")
+            try:
+                return read_json(selected)
+            except (OSError, json.JSONDecodeError) as exc:
+                raise ParseError(
+                    f"rework artifact is not readable JSON: {selected.name}"
+                ) from exc
+
+        difference = read_json(
+            parent_store.path / "artifacts" / "difference_analysis.json"
+        )
+        try:
+            disclosure_sections = DisclosureSections.model_validate(
+                selected_json(
+                    disclosure_sections_file,
+                    "artifacts/disclosure_sections.json",
+                )
+            )
+        except Exception as exc:
+            if isinstance(exc, ParseError):
+                raise
+            raise ParseError(
+                "rework disclosure sections do not satisfy the structured contract"
+            ) from exc
+        claim_plan = normalize_claim_plan(
+            selected_json(claim_plan_file, "artifacts/claim_plan.json"),
+            search_mode=str(parent.get("search_mode") or ""),
+            difference_analysis=difference,
+        )
+        search_status = str(
+            difference.get("analysis_scope", {}).get("search_status")
+            or parent.get("search_status")
+            or ""
+        )
+        claims = normalize_claims(
+            selected_json(claims_file, "artifacts/claims.json"),
+            search_mode=str(parent.get("search_mode") or ""),
+            search_status=search_status or None,
+            search_limitation=(
+                PARTIAL_SEARCH_LIMITATION
+                if search_status in {"partial_with_records", "partial_no_records"}
+                else None
+            ),
+        )
+
+        new_run_id = f"{local_timestamp()}-{str(expected_snapshot_hash)[:8]}-rework"
+        suffix = 1
+        while (self.config.runs_dir / new_run_id).exists():
+            suffix += 1
+            new_run_id = (
+                f"{local_timestamp()}-{str(expected_snapshot_hash)[:8]}"
+                f"-rework-{suffix}"
+            )
+        store = RunStore(self.config, new_run_id)
+        for relative in (
+            "inputs",
+            "parsed",
+            "interrupts",
+            "prior_art",
+            "artifacts",
+            "logs",
+        ):
+            (store.path / relative).mkdir(parents=True, exist_ok=True)
+        for relative in ("inputs", "parsed", "interrupts", "prior_art"):
+            shutil.copytree(
+                parent_store.path / relative,
+                store.path / relative,
+                dirs_exist_ok=True,
+            )
+        for relative in (
+            "case.json",
+            "patent_points.json",
+            "patent_points_initial_response.json",
+        ):
+            source = parent_store.path / relative
+            if source.is_file():
+                shutil.copy2(source, store.path / relative)
+        for relative in (
+            "artifacts/difference_analysis.json",
+            "artifacts/disclosure_preview.json",
+            "artifacts/disclosure_sections_initial_response.json",
+        ):
+            shutil.copy2(parent_store.path / relative, store.path / relative)
+
+        write_json(
+            store.path / "artifacts" / "disclosure_sections.json",
+            disclosure_sections.model_dump(),
+        )
+        write_json(store.path / "artifacts" / "claim_plan.json", claim_plan)
+        write_json(store.path / "artifacts" / "claims.json", claims)
+        (store.path / "artifacts" / "claims.md").write_text(
+            render_claims_markdown(claims, claim_plan["title"]),
+            encoding="utf-8",
+        )
+        rework_artifacts = {}
+        for name, supplied in (
+            ("disclosure_sections", disclosure_sections_file),
+            ("claim_plan", claim_plan_file),
+            ("claims", claims_file),
+        ):
+            relative = f"artifacts/{name}.json"
+            parent_sha256 = sha256_file(parent_store.path / relative)
+            revision_sha256 = sha256_file(store.path / relative)
+            rework_artifacts[name] = {
+                "source": "supplied_revision" if supplied else "parent_run",
+                "parent_sha256": parent_sha256,
+                "revision_sha256": revision_sha256,
+                "changed": parent_sha256 != revision_sha256,
+            }
+
+        reused_paths = (
+            "prior_art/queries.json",
+            "prior_art/query_results.json",
+            "prior_art/prior_art.json",
+            "artifacts/difference_analysis.json",
+            "artifacts/disclosure_preview.json",
+        )
+        reuse_hashes = {
+            relative: sha256_file(parent_store.path / relative)
+            for relative in reused_paths
+        }
+        for relative, expected in reuse_hashes.items():
+            if sha256_file(store.path / relative) != expected:
+                raise InputChangedError(
+                    f"reused evidence hash mismatch after copy: {relative}"
+                )
+
+        state: dict[str, Any] = {
+            "schema_version": "run_state_v1",
+            "run_id": new_run_id,
+            "created_at": utc_now(),
+            "updated_at": utc_now(),
+            "status": "running",
+            "current_stage": "reuse_parent_run_evidence",
+            "completed_stages": [],
+            "stage_timings": [],
+            "pending_action": None,
+            "source_case": parent.get("source_case"),
+            "parent_run_id": parent_run_id,
+            "input_sha256": expected_snapshot_hash,
+            "input_snapshot": {
+                "path": "inputs",
+                "sha256": expected_snapshot_hash,
+            },
+            "provider_mode": "rework_no_model_call",
+            "source_provider_mode": parent.get("provider_mode"),
+            "workflow_mode": parent.get("workflow_mode", "strict"),
+            "best_effort": parent.get(
+                "best_effort",
+                {"used": False, "events": []},
+            ),
+            "search_mode": parent.get("search_mode"),
+            "search_status": parent.get("search_status"),
+            "allow_fixture_fallback": False,
+            "external_checks": {
+                "qwen": "not_called_rework",
+                "cnipa": "reused_from_parent",
+            },
+            "external_evidence_reuse": {
+                "schema_version": "external_evidence_reuse_v1",
+                "parent_run_id": parent_run_id,
+                "input_sha256": expected_snapshot_hash,
+                "search_mode": parent.get("search_mode"),
+                "search_status": parent.get("search_status"),
+                "source_external_checks": parent.get("external_checks"),
+                "reused_artifact_sha256": reuse_hashes,
+                "reused_at": utc_now(),
+                "new_external_calls": {
+                    "qwen": 0,
+                    "cnipa": 0,
+                },
+            },
+            "rework_artifacts": rework_artifacts,
+            "error": None,
+            "artifacts": {},
+            "difference_analysis": parent.get("difference_analysis"),
+            "disclosure_generation_mode": "structured_sections",
+            "section_recovery": {
+                "attempted": False,
+                "requested_fields": [],
+                "recovered_fields": [],
+                "status": "not_needed_rework",
+            },
+            "disclosure_sections": {
+                "path": "artifacts/disclosure_sections.json",
+                "schema_version": "disclosure_sections_v1",
+                "required_fields_complete": True,
+                "sha256": sha256_file(
+                    store.path / "artifacts" / "disclosure_sections.json"
+                ),
+            },
+            "claim_plan": {
+                "path": "artifacts/claim_plan.json",
+                "schema_version": "claim_plan_v1",
+                "recommended_claim_types": claim_plan[
+                    "recommended_claim_types"
+                ],
+                "independent_claim_count": len(
+                    claim_plan["independent_claims"]
+                ),
+            },
+            "claims": {
+                "json_path": "artifacts/claims.json",
+                "markdown_path": "artifacts/claims.md",
+                "schema_version": "claims_v1",
+                "claim_count": len(claims["claims"]),
+                "claim_types": list(
+                    dict.fromkeys(
+                        row["claim_type"] for row in claims["claims"]
+                    )
+                ),
+            },
+            "claim_validation": None,
+            "claim_evidence_review": None,
+            "release_readiness": {
+                "status": "not_evaluated",
+                "human_claim_evidence_review_required": True,
+            },
+            "warnings": list(
+                dict.fromkeys(
+                    [
+                        *(parent.get("warnings") or []),
+                        (
+                            "本修订 Run 未调用 Qwen 或 CNIPA；外部证据严格复用自"
+                            f"父 Run {parent_run_id}。"
+                        ),
+                    ]
+                )
+            ),
+            "quality_gate": {
+                "status": "not_run",
+                "self_check_round_count": 0,
+                "rounds": [],
+                "final_quality_status": "not_run",
+                "unresolved_issues": [],
+            },
+            "case_title": parent.get("case_title"),
+            "parse_summary": parent.get("parse_summary"),
+            "patent_point_grounding": parent.get("patent_point_grounding"),
+            "selected_patent_point_id": parent.get(
+                "selected_patent_point_id"
+            ),
+        }
+        store.save(state)
+        try:
+            store.begin_stage(state, "reuse_parent_run_evidence")
+            store.complete_stage(state, "reuse_parent_run_evidence")
+            store.begin_stage(state, "load_rework_artifacts")
+            store.complete_stage(state, "load_rework_artifacts")
+            self._stage_render_disclosure(store, state)
+            self._stage_basic_disclosure_check(store, state)
+            self._stage_validate_claims(store, state)
+            self._stage_claim_evidence_review(store, state)
+            self._stage_export(store, state)
+            quality_passed = (
+                state.get("quality_gate", {}).get("final_quality_status")
+                == "passed"
+                and state.get("claim_validation", {}).get("passed") is True
+            )
+            if not quality_passed:
+                state["status"] = "failed"
+                state["current_stage"] = "failed"
+            elif state.get("search_mode", "").startswith(
+                ("fixture_", "fake")
+            ):
+                state["status"] = "demo_completed_with_fixture"
+                state["current_stage"] = "demo_completed_with_fixture"
+            else:
+                state["status"] = "completed_with_warnings"
+                state["current_stage"] = "completed_with_warnings"
+            state["pending_action"] = None
+            store.save(state)
+            self._write_phase_result(store, state)
+            return new_run_id, 0 if quality_passed else QUALITY_GATE_FAILED
+        except Exception as exc:
+            store.fail(state, exc)
+            self._write_phase_result(store, state)
             raise
 
     def resume(self, run_id: str, response_file: Path, *, allow_fixture_fallback: bool = False) -> int:
@@ -1305,6 +1763,8 @@ class PatentRunner:
                 self._stage_claims(store, state, fake)
             if "validate_claims" not in state["completed_stages"]:
                 self._stage_validate_claims(store, state)
+            if "build_claim_evidence_review" not in state["completed_stages"]:
+                self._stage_claim_evidence_review(store, state)
             if "export_results" not in state["completed_stages"]:
                 self._stage_export(store, state)
             quality_passed = (
@@ -1512,6 +1972,7 @@ CASE MATERIALS:
             if "patent_point_selection" in state.get("completed_stages", []):
                 return
             raise ParseError("run is not waiting for PATENT_POINT_SELECTION")
+        store.begin_stage(state, "patent_point_selection")
         if not isinstance(response, dict) or not isinstance(response.get("selected_ids"), list) or len(response["selected_ids"]) != 1:
             raise ParseError("selection response must contain exactly one selected_ids entry")
         points = read_json(store.path / "patent_points.json")["patent_points"]
@@ -1523,9 +1984,7 @@ CASE MATERIALS:
         state["selected_patent_point_id"] = selected
         state["pending_action"] = None
         state["status"] = "running"
-        if "patent_point_selection" not in state["completed_stages"]:
-            state["completed_stages"].append("patent_point_selection")
-        store.save(state)
+        store.complete_stage(state, "patent_point_selection")
 
     def _selected_point(self, store: RunStore, state: dict[str, Any]) -> dict[str, Any]:
         points = read_json(store.path / "patent_points.json")["patent_points"]
@@ -2028,14 +2487,22 @@ CASE MATERIALS: {materials[:120000]}
                 fallback="保留可接受字段并从专利点和预览补齐最小结构化交底书",
             )
             store.complete_stage(state, "generate_disclosure_sections")
+            store.begin_stage(state, "validate_disclosure_sections")
             store.complete_stage(state, "validate_disclosure_sections")
             return
         store.complete_stage(state, "generate_disclosure_sections")
-
-        state["current_stage"] = "validate_disclosure_sections"
+        if stage != "validate_disclosure_sections":
+            store.begin_stage(state, "validate_disclosure_sections")
         recovered_response: dict[str, Any] | None = None
         used_best_effort_recovery = False
         if missing_fields:
+            store._finish_timing(
+                state,
+                "validate_disclosure_sections",
+                "needs_recovery",
+            )
+            store.save(state)
+            store.begin_stage(state, "recover_missing_disclosure_fields")
             recovery_path = (
                 store.path
                 / "artifacts"
@@ -2055,7 +2522,6 @@ CASE MATERIALS: {materials[:120000]}
                 "status": "failed",
                 "input_normalizations": input_normalizations,
             }
-            state["current_stage"] = "recover_missing_disclosure_fields"
             store.save(state)
             recovery_user = f"""TASK:DISCLOSURE_SECTION_RECOVERY
 Return only one JSON object containing exactly these missing fields and no others.
@@ -2130,6 +2596,7 @@ CASE MATERIALS: {materials[:120000]}
                 }
             )
             store.complete_stage(state, "recover_missing_disclosure_fields")
+            store.begin_stage(state, "validate_disclosure_sections")
         else:
             state["section_recovery"] = {
                 "attempted": False,
@@ -2531,6 +2998,52 @@ CASE MATERIALS:
             raise ParseError("claim validation failed; inspect artifacts/claim_validation.json")
         store.complete_stage(state, stage)
 
+    def _stage_claim_evidence_review(
+        self,
+        store: RunStore,
+        state: dict[str, Any],
+    ) -> None:
+        stage = "build_claim_evidence_review"
+        store.begin_stage(state, stage)
+        review = write_claim_evidence_review(
+            run_path=store.path,
+            input_sha256=str(state["input_snapshot"]["sha256"]),
+            claims=read_json(store.path / "artifacts" / "claims.json"),
+            claim_plan=read_json(store.path / "artifacts" / "claim_plan.json"),
+            difference_analysis=read_json(
+                store.path / "artifacts" / "difference_analysis.json"
+            ),
+        )
+        json_path = store.path / "artifacts" / "claim_evidence_review.json"
+        markdown_path = store.path / "artifacts" / "claim_evidence_review.md"
+        state["claim_evidence_review"] = {
+            "json_path": json_path.relative_to(store.path).as_posix(),
+            "markdown_path": markdown_path.relative_to(store.path).as_posix(),
+            "schema_version": review["schema_version"],
+            "feature_count": review["feature_count"],
+            "missing_candidate_locator_count": review[
+                "missing_candidate_locator_count"
+            ],
+            "release_status": review["release_status"],
+        }
+        state["release_readiness"] = {
+            "status": "human_claim_evidence_review_required",
+            "human_claim_evidence_review_required": True,
+            "automatic_quality_gate_passed": (
+                state.get("quality_gate", {}).get("final_quality_status")
+                == "passed"
+                and state.get("claim_validation", {}).get("passed") is True
+            ),
+        }
+        warning = (
+            "Claim–Evidence 人工材料支撑复核尚未完成；"
+            "自动 Gate 通过不得单独作为可提交结论。"
+        )
+        state["warnings"] = list(
+            dict.fromkeys([*(state.get("warnings") or []), warning])
+        )
+        store.complete_stage(state, stage)
+
     def _legacy_stage_self_check(self, store: RunStore, state: dict[str, Any], fake: bool) -> None:
         """Legacy Markdown-only compatibility code; new Runs never call this method."""
         stage = "self_check"
@@ -2791,6 +3304,22 @@ DRAFT:
                 "path": "artifacts/claim_validation.json",
                 "sha256": sha256_file(store.path / "artifacts" / "claim_validation.json"),
             },
+            "claim_evidence_review_json": {
+                "path": "artifacts/claim_evidence_review.json",
+                "sha256": sha256_file(
+                    store.path / "artifacts" / "claim_evidence_review.json"
+                ),
+                "release_status": state.get(
+                    "claim_evidence_review",
+                    {},
+                ).get("release_status"),
+            },
+            "claim_evidence_review_markdown": {
+                "path": "artifacts/claim_evidence_review.md",
+                "sha256": sha256_file(
+                    store.path / "artifacts" / "claim_evidence_review.md"
+                ),
+            },
             "markdown": {
                 "path": final_md.relative_to(store.path).as_posix(),
                 "sha256": sha256_file(final_md),
@@ -2810,6 +3339,12 @@ DRAFT:
             },
             "warnings": warnings,
         }
+        if state.get("external_evidence_reuse"):
+            artifacts["external_evidence_reuse"] = state[
+                "external_evidence_reuse"
+            ]
+        if state.get("rework_artifacts"):
+            artifacts["rework_artifacts"] = state["rework_artifacts"]
         recovery_response = (
             store.path
             / "artifacts"
@@ -2856,6 +3391,8 @@ DRAFT:
             f"- Claims draft count: `{state.get('claims', {}).get('claim_count') if state.get('claims') else 0}`",
             f"- Claim types: `{', '.join(state.get('claims', {}).get('claim_types', [])) if state.get('claims') else ''}`",
             f"- Claim validation passed: `{state.get('claim_validation', {}).get('passed') if state.get('claim_validation') else False}`",
+            f"- Claim–Evidence review: `{(state.get('claim_evidence_review') or {}).get('release_status', 'not_run')}`",
+            f"- Release readiness: `{(state.get('release_readiness') or {}).get('status', 'not_evaluated')}`",
             "- Claims notice: `AI-assisted draft; professional patent review required`",
             "- Parser scope: Markdown/TXT direct, DOCX/PPTX via vendored tools, text PDF via pypdf.",
             "",
@@ -2879,6 +3416,7 @@ def status_payload(config: AppConfig, run_id: str) -> dict[str, Any]:
         "status": state["status"],
         "current_stage": state["current_stage"],
         "completed_stages": state["completed_stages"],
+        "stage_timings": state.get("stage_timings", []),
         "pending_action": state.get("pending_action"),
         "provider_mode": state.get("provider_mode"),
         "workflow_mode": state.get("workflow_mode", "strict"),
@@ -2913,6 +3451,11 @@ def status_payload(config: AppConfig, run_id: str) -> dict[str, Any]:
         "claim_plan": state.get("claim_plan"),
         "claims": state.get("claims"),
         "claim_validation": state.get("claim_validation"),
+        "claim_evidence_review": state.get("claim_evidence_review"),
+        "release_readiness": state.get("release_readiness"),
+        "external_evidence_reuse": state.get("external_evidence_reuse"),
+        "rework_artifacts": state.get("rework_artifacts"),
+        "parent_run_id": state.get("parent_run_id"),
         "parse_summary": state.get("parse_summary"),
         "warnings": state.get("warnings"),
     }

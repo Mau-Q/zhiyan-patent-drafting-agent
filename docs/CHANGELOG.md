@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- 新增 `revalidate` CLI：基于已完成父 Run 创建独立修订 Run，在输入快照、CNIPA 证据一致性和父 Manifest Hash 校验通过后复用外部证据；父 Run 不变，Qwen/CNIPA 新调用计数均为 0。
+- 新 Run 生成 `claim_evidence_review.json/.md`，按 feature 汇总 Claims、Claim Plan、差异特征和带解析文本行号/源文件 Hash 的候选材料位置；词面匹配不自动冒充语义支撑结论，发布状态保持人工复核必需。
+- `run.json.stage_timings` 新增阶段级尝试、毫秒级时间、耗时和完成/失败结果；修订 Run 的父 Run 与复用 Artifact Hash 同步写入 Status 和 Manifest。
+- 全量自动化增至 `112/112`；compileall、Repository verifier、Fake `strict` 完整路径和无外部调用修订复验通过，未执行新的真实 Qwen/CNIPA 调用。
+- 为两个现有 `REWORK` 真实父 Run 生成本地 Claim–Evidence 审核 Run；全部 feature 均获得候选定位，外部调用均为 `0/0`，但草案未修改且人工发布结论仍为待审核。
 - 完成 3 个结构不同脱敏业务 Case 的真实 `strict` 覆盖：执行覆盖 `3/3`，人工材料支撑通过 `1/3`；新增 Evidence/可靠性回放 Case 与多模态路径安全 Case 均因实现级语义误写判 `REWORK`，不以自动通过冒充稳定性完成。
 - Claim Validation 新增 `no_internal_feature_id_in_text`，阻断 Claim Plan 的 `TF-*` 内部标识进入最终权利要求正文。
 - 定量事实检查扩展到材料外裸数字；结构化交底书新增示例字面量门禁，阻断材料未提供的命名数据集、字段值等引号示例。

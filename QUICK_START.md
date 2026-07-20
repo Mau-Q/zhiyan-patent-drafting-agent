@@ -77,6 +77,18 @@ python -m patent_agent status --run-id <run_id>
 
 预期状态是 `demo_completed_with_fixture`。这只证明离线流程可运行；Fixture 记录不是真实 CNIPA 结果，不能支持新颖性或法律结论。
 
+完成后的文书若只修改结构化交底书、Claim Plan 或 Claims，可创建不调用外部服务的修订 Run：
+
+```bash
+python -m patent_agent revalidate \
+  --run-id <completed_parent_run_id> \
+  --claims <revised_claims.json>
+```
+
+父 Run 不会被修改。修订 Run 会复用同一输入快照和经过一致性、Hash 校验的检索证据，
+重新执行确定性检查、Claim Validation、Claim–Evidence 人工审核包和导出。材料、
+专利点或查询词改变时必须启动新 Run。
+
 默认使用 `flow_first`。需要验证原有严格失败关闭行为时：
 
 ```bash
@@ -87,6 +99,9 @@ python -m patent_agent run \
 ```
 
 两种模式的阶段差异、硬边界和 best-effort 待优化项见 `docs/WORKFLOW_MODES.md`。
+
+每个新 Run 的 `run.json.stage_timings` 记录阶段耗时；审核时查看
+`artifacts/claim_evidence_review.md`。其中候选摘录只用于定位，不能代替人工支撑结论。
 
 也可以一键执行相同流程：
 

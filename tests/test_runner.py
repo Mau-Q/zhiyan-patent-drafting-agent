@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-import os
+import hashlib
 import json
+import os
 import shutil
 import tempfile
 import unittest
@@ -288,10 +289,198 @@ flowchart TD
                 "claims_json",
                 "claims_markdown",
                 "claim_validation",
+                "claim_evidence_review_json",
+                "claim_evidence_review_markdown",
             ):
                 self.assertEqual(len(manifest[name]["sha256"]), 64)
             self.assertEqual(completed["claims"]["claim_count"], 6)
             self.assertTrue(completed["claim_validation"]["passed"])
+            self.assertEqual(
+                completed["release_readiness"]["status"],
+                "human_claim_evidence_review_required",
+            )
+            review = read_json(
+                config.runs_dir
+                / run_id
+                / "artifacts"
+                / "claim_evidence_review.json"
+            )
+            self.assertFalse(review["automatic_support_decision"])
+            self.assertTrue(review["entries"])
+            self.assertTrue(
+                all(
+                    entry["review_verdict"] == "REVIEW_REQUIRED"
+                    for entry in review["entries"]
+                )
+            )
+            timings = completed["stage_timings"]
+            self.assertTrue(timings)
+            self.assertTrue(
+                all(row["outcome"] == "completed" for row in timings)
+            )
+            self.assertTrue(
+                all(row["elapsed_seconds"] is not None for row in timings)
+            )
+            self.assertTrue(
+                set(completed["completed_stages"]).issubset(
+                    {row["stage"] for row in timings}
+                )
+            )
+
+    def test_revalidate_creates_revision_without_external_calls_or_parent_mutation(self):
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            os.environ,
+            self._env(td),
+            clear=False,
+        ):
+            config = load_config(fake_mode=True)
+            runner = PatentRunner(config)
+            response = (
+                ROOT
+                / "demo_cases"
+                / "fictional_adaptive_cache"
+                / "patent_point_selection_response.example.json"
+            )
+            parent_run_id, code = runner.start(
+                ROOT / "demo_cases/fictional_adaptive_cache",
+                fake=True,
+            )
+            self.assertEqual(code, WAITING_FOR_INPUT)
+            self.assertEqual(runner.resume(parent_run_id, response), 0)
+            parent_run_path = config.runs_dir / parent_run_id
+            parent_state_sha256 = hashlib.sha256(
+                (parent_run_path / "run.json").read_bytes()
+            ).hexdigest()
+            parent_prior_sha256 = hashlib.sha256(
+                (
+                    parent_run_path
+                    / "prior_art"
+                    / "query_results.json"
+                ).read_bytes()
+            ).hexdigest()
+            invalid_claims_path = Path(td) / "invalid-claims.json"
+            invalid_claims_path.write_text("{", encoding="utf-8")
+            run_names_before_invalid = {
+                path.name for path in config.runs_dir.iterdir()
+            }
+            with self.assertRaises(ParseError):
+                runner.revalidate(
+                    parent_run_id,
+                    claims_file=invalid_claims_path,
+                )
+            self.assertEqual(
+                {path.name for path in config.runs_dir.iterdir()},
+                run_names_before_invalid,
+            )
+            revised_claims = read_json(
+                parent_run_path / "artifacts" / "claims.json"
+            )
+            revised_claims["claims"][0]["text"] = (
+                revised_claims["claims"][0]["text"].rstrip("。；") + "；"
+            )
+            revised_claims_path = Path(td) / "revised-claims.json"
+            revised_claims_path.write_text(
+                json.dumps(revised_claims, ensure_ascii=False),
+                encoding="utf-8",
+            )
+
+            with patch.object(
+                runner,
+                "_model",
+                side_effect=AssertionError("revalidate must not call a model"),
+            ), patch(
+                "patent_agent.runner.CnipaAdapter.search",
+                side_effect=AssertionError(
+                    "revalidate must not call CNIPA"
+                ),
+            ):
+                revision_run_id, revision_code = runner.revalidate(
+                    parent_run_id,
+                    claims_file=revised_claims_path,
+                )
+
+            self.assertEqual(revision_code, 0)
+            self.assertNotEqual(revision_run_id, parent_run_id)
+            self.assertEqual(
+                hashlib.sha256(
+                    (parent_run_path / "run.json").read_bytes()
+                ).hexdigest(),
+                parent_state_sha256,
+            )
+            self.assertEqual(
+                hashlib.sha256(
+                    (
+                        parent_run_path
+                        / "prior_art"
+                        / "query_results.json"
+                    ).read_bytes()
+                ).hexdigest(),
+                parent_prior_sha256,
+            )
+            revision = status_payload(config, revision_run_id)
+            self.assertEqual(revision["parent_run_id"], parent_run_id)
+            self.assertEqual(
+                revision["external_checks"],
+                {
+                    "qwen": "not_called_rework",
+                    "cnipa": "reused_from_parent",
+                },
+            )
+            reuse = revision["external_evidence_reuse"]
+            self.assertEqual(
+                reuse["new_external_calls"],
+                {"qwen": 0, "cnipa": 0},
+            )
+            self.assertEqual(
+                reuse["parent_run_id"],
+                parent_run_id,
+            )
+            revision_path = config.runs_dir / revision_run_id
+            for relative, expected in reuse[
+                "reused_artifact_sha256"
+            ].items():
+                self.assertEqual(
+                    hashlib.sha256(
+                        (revision_path / relative).read_bytes()
+                    ).hexdigest(),
+                    expected,
+                )
+            manifest = read_json(
+                revision_path / "artifacts" / "manifest.json"
+            )
+            self.assertEqual(
+                manifest["external_evidence_reuse"]["parent_run_id"],
+                parent_run_id,
+            )
+            self.assertEqual(
+                manifest["rework_artifacts"]["claims"]["source"],
+                "supplied_revision",
+            )
+            self.assertTrue(
+                manifest["rework_artifacts"]["claims"]["changed"]
+            )
+            self.assertTrue(
+                all(
+                    manifest["rework_artifacts"][name]["source"]
+                    == "parent_run"
+                    and manifest["rework_artifacts"][name]["changed"]
+                    is False
+                    for name in ("disclosure_sections", "claim_plan")
+                )
+            )
+            self.assertEqual(
+                manifest["claim_evidence_review_json"][
+                    "release_status"
+                ],
+                "human_review_required",
+            )
+            (
+                parent_run_path
+                / "artifacts"
+                / "difference_analysis.json"
+            ).write_text("{}\n", encoding="utf-8")
+            with self.assertRaises(InputChangedError):
+                runner.revalidate(parent_run_id)
 
     def test_invalid_patent_point_selection_is_rejected(self):
         with tempfile.TemporaryDirectory() as td, patch.dict(

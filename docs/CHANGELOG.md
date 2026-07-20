@@ -6,6 +6,8 @@
 - 新 Run 生成 `claim_evidence_review.json/.md`，按 feature 汇总 Claims、Claim Plan、差异特征和带解析文本行号/源文件 Hash 的候选材料位置；词面匹配不自动冒充语义支撑结论，发布状态保持人工复核必需。
 - `run.json.stage_timings` 新增阶段级尝试、毫秒级时间、耗时和完成/失败结果；修订 Run 的父 Run 与复用 Artifact Hash 同步写入 Status 和 Manifest。
 - 全量自动化增至 `112/112`；compileall、Repository verifier、Fake `strict` 完整路径和无外部调用修订复验通过，未执行新的真实 Qwen/CNIPA 调用。
+- 对两个现有 `REWORK` 父 Run 完成最小文书修订并生成复验 Run `20260720122906-9c6dd159-rework`、`20260720122906-98cb63a9-rework`：Quality Gate、Claim Validation、13 项 Manifest Hash、DOCX CRC/打开检查全部通过，新外部调用均为 `0/0`，阶段总耗时分别约 `1.002s`、`0.996s`。
+- 修订后 Claim–Evidence 审核包覆盖全部 `4/4`、`5/5` feature，Agent 逐项材料对照未再发现原 REWORK 中的顺序、效果、路径判断或原子性扩写；该结论只作为人工确认前的预审证据，Run 的发布状态仍保持 `human_claim_evidence_review_required`。
 - 为两个现有 `REWORK` 真实父 Run 生成本地 Claim–Evidence 审核 Run；全部 feature 均获得候选定位，外部调用均为 `0/0`，但草案未修改且人工发布结论仍为待审核。
 - 完成 3 个结构不同脱敏业务 Case 的真实 `strict` 覆盖：执行覆盖 `3/3`，人工材料支撑通过 `1/3`；新增 Evidence/可靠性回放 Case 与多模态路径安全 Case 均因实现级语义误写判 `REWORK`，不以自动通过冒充稳定性完成。
 - Claim Validation 新增 `no_internal_feature_id_in_text`，阻断 Claim Plan 的 `TF-*` 内部标识进入最终权利要求正文。

@@ -12,13 +12,13 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 
 ### 只保留未完成事项
 
-完整流程、真实 strict 验收、最小阻断修复、同 Case 复验、3 Case 项目级稳定性确认、轻量 Claim–Evidence 审核包和零外部调用 `revalidate` 均已完成。后续表格不重复列出这些已完成项。
+完整流程、真实 strict 验收、最小阻断修复、同 Case 复验、3 Case 项目级稳定性确认、轻量 Claim–Evidence 审核包、零外部调用 `revalidate`、修订工作区和独立审核记录均已完成。已复现的执行顺序与路径语义 REWORK 也已进入离线审核合同回归；后续表格不重复列出这些已完成项。
 
 | 排名 | 级别 | 改进项 | 完成标准 |
 |---:|---|---|---|
-| 1 | P0 | 保持 `main` 完整流程可回归 | 112 项测试、compileall、Repository verifier、Fake `flow_first` 和 Fake `strict` 继续通过；任何后续变更不得破坏真实/Fixture、快照、Hash 和法律边界 |
-| 2 | P1 | 固化已复现错误的离线回归 | 用不含敏感材料的最小 Fixture 覆盖材料外效果、执行顺序强化、路径语义误写和内部标识泄漏；不得将 Fixture 结果计为真实业务质量 PASS |
-| 3 | P1 | 降低首次草案的人工定位时间 | 在现有 Claim–Evidence 审核包基础上集中展示阻断项、材料位置和修订入口；保持审核主体和证据 Hash 可追溯，不自动作出法律结论 |
+| 1 | P0 | 保持 `main` 完整流程可回归 | 118 项测试、compileall、Repository verifier、Fake `flow_first` 和 Fake `strict` 继续通过；任何后续变更不得破坏真实/Fixture、快照、Hash 和法律边界 |
+| 2 | P1 | 增加交底书章节级材料定位 | 为技术问题、技术方案、有益效果和实施方式记录候选材料位置与源文件 Hash；只辅助审核，不自动作出语义支撑结论 |
+| 3 | P2 | 增加简洁 Run 与耗时摘要 | 汇总总耗时、最慢阶段、best-effort、阻断项、审核状态和关键 Artifact，避免人工读取完整 `status` JSON |
 | 4 | P2 | DOCX 自动逐页视觉 QA | 独立检查空白页、溢出、标题层级、表格断裂和渲染失败；`docx_generated=true` 仍不得等同视觉通过 |
 | 5 | P2 | 补齐平台矩阵 | Windows Python 3.12/3.14、字体与 Office/WPS 组合完成实机验证后，才能扩大 Windows 支持声明 |
 | 6 | P3 | 评估高级语义与检索能力 | 仅在新的真实失败证据证明必要时，单独评估自动 Claim–Evidence 语义裁决、检索召回、第二检索源或依赖升级 |
@@ -31,6 +31,7 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 4. **F3：同 Case 复验**。已恢复同输入同 Run 完成全部阶段；`input_snapshot.sha256` 与历史 Run 一致，未通过换输入或 Fixture 制造成功。
 5. **F4：小规模稳定性确认**。真实执行覆盖和项目级材料支撑 Gate 均完成 `3/3`；两个修订 Case 的独立 GPT 结果由项目所有者接受为等效确认。Fictional 外部 smoke 不计入。证据见 [`STRICT_STABILITY_MATRIX.md`](STRICT_STABILITY_MATRIX.md)。
 6. **F5：质量与时间效率专项**。已实施轻量 Claim–Evidence 审核包、阶段计时和不调用外部服务的 `revalidate` 修订路径；两个 REWORK Case 的最小修订复验均在约 1 秒完成，Quality Gate、Claim Validation、Manifest Hash 和 DOCX 检查通过，新外部调用为 `0/0`。本阶段已完成；自动语义裁决、检索召回和 DOCX 自动视觉 QA 继续后置。
+7. **F6：审核闭环与修订工作区**。已新增 `prepare-revision` 和 `record-review`，集中输出问题与修订入口，并将外部审核主体、逐 feature 结论及 Run/Claims/审核文件 Hash 保存为不改写父 Run 的独立记录。已复现的顺序、路径语义和材料外技术效果错误被固定为 `REWORK` Fixture，含非支撑 feature 的伪整体 `PASS` 会失败关闭。
 
 当前阶段只记录以下最小指标：Run 是否完整、停止阶段、是否使用修复/降级、外部调用状态、Claim Validation Issue 数、Artifact/Hash 是否完整、DOCX 是否可打开以及人工修改量。样本较少时只报告事实，不建立综合质量分数，也不转换为新颖性、创造性、授权概率或其它法律评分。
 

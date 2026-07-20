@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- 新增 `prepare-revision`：校验父 Run Manifest 后，在被忽略的 `outputs/revisions/` 创建可编辑 Artifact、集中问题摘要、Claim–Evidence 定位表、工作区 Hash 和完整离线复验命令；拒绝覆盖已有目录或写出配置的 `outputs_dir`。
+- 新增 `record-review`：将外部逐 feature 审核保存为独立、带 Hash 的记录；严格绑定 Run 输入与 Claims，校验 feature 全覆盖和 PASS/REWORK 一致性，不修改原 Run，不验证审核者资质，也不接受法律意见标记。
+- 新增执行顺序、路径判断和材料外技术效果 REWORK Fixture，确认含 `UNSUPPORTED/PARTIAL` feature 的伪整体 PASS 失败关闭；全量自动化由 112 项增至 118 项。
 - V1.1.0 strict 质量与时间效率改进已合并到 GitHub `main`，并完成本地 `main` 同步与状态文档收口；公开版本仍为 `v1.0.2`，本次不创建新 Tag、GitHub Release 或 ZIP。
 - 后续优先级表已移除完成的真实 strict 跑通、最小阻断修复、同 Case 复验和 3 Case 稳定性确认，只保留回归守护、已复现错误 Fixture、人工定位效率、DOCX 视觉 QA、平台矩阵和高级能力评估。
 - 新增 `revalidate` CLI：基于已完成父 Run 创建独立修订 Run，在输入快照、CNIPA 证据一致性和父 Manifest Hash 校验通过后复用外部证据；父 Run 不变，Qwen/CNIPA 新调用计数均为 0。

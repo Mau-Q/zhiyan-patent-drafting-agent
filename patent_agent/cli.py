@@ -10,6 +10,7 @@ from patent_agent.adapters.qwen import QwenAdapter
 from patent_agent.config import load_config
 from patent_agent.doctor import run_doctor
 from patent_agent.errors import ConfigurationError, PatentAgentError, SearchError
+from patent_agent.review_workflow import prepare_revision_workspace, record_review
 from patent_agent.runner import PatentRunner, RunStore, status_payload
 
 
@@ -112,6 +113,56 @@ def build_parser() -> argparse.ArgumentParser:
         help="可选：修订后的 claims JSON",
     )
 
+    prepare_revision = sub.add_parser(
+        "prepare-revision",
+        help="从已完成 Run 生成不调用外部服务的可编辑修订工作区",
+        description=(
+            "校验父 Run Manifest 后，把结构化交底书、Claim Plan、Claims "
+            "和 Claim–Evidence 审核表复制到被忽略的 outputs 目录，并生成"
+            "离线 revalidate 命令。父 Run 不会被修改。"
+        ),
+    )
+    _common(prepare_revision, allow_fake=False)
+    prepare_revision.add_argument(
+        "--run-id",
+        required=True,
+        help="已完成的父 Run ID",
+    )
+    prepare_revision.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="可选：配置 outputs_dir 内尚不存在的目标目录",
+    )
+
+    record_review_parser = sub.add_parser(
+        "record-review",
+        help="为已完成 Run 创建独立、带 Hash 的外部审核记录",
+        description=(
+            "校验审核文件与 Run 的输入/Claims Hash 和全部 feature 结论，"
+            "在被忽略的 outputs 目录创建独立审核包。不会改写原 Run，"
+            "也不会把 GPT 或普通人工审核冒充专利专业审核或法律意见。"
+        ),
+    )
+    _common(record_review_parser, allow_fake=False)
+    record_review_parser.add_argument(
+        "--run-id",
+        required=True,
+        help="已完成的 Run ID",
+    )
+    record_review_parser.add_argument(
+        "--review",
+        type=Path,
+        required=True,
+        help="claim_evidence_decision_v1 JSON 文件",
+    )
+    record_review_parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="可选：配置 outputs_dir 内尚不存在的目标目录",
+    )
+
     smoke_qwen = sub.add_parser(
         "smoke-qwen",
         help="执行确定性的真实 Qwen JSON smoke",
@@ -185,6 +236,37 @@ def main(argv: list[str] | None = None) -> int:
                 }
             )
             return code
+
+        if args.command == "prepare-revision":
+            config = load_config(
+                config_path=args.config,
+                env_file=args.env_file,
+                require_model=False,
+            )
+            _print(
+                prepare_revision_workspace(
+                    config,
+                    args.run_id,
+                    output_dir=args.output_dir,
+                )
+            )
+            return 0
+
+        if args.command == "record-review":
+            config = load_config(
+                config_path=args.config,
+                env_file=args.env_file,
+                require_model=False,
+            )
+            _print(
+                record_review(
+                    config,
+                    args.run_id,
+                    args.review,
+                    output_dir=args.output_dir,
+                )
+            )
+            return 0
 
         if args.command == "doctor":
             config = load_config(

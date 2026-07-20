@@ -39,6 +39,24 @@ class CliTests(unittest.TestCase):
         )
         self.assertEqual(
             parser.parse_args(
+                ["prepare-revision", "--run-id", "r1"]
+            ).command,
+            "prepare-revision",
+        )
+        self.assertEqual(
+            parser.parse_args(
+                [
+                    "record-review",
+                    "--run-id",
+                    "r1",
+                    "--review",
+                    "review.json",
+                ]
+            ).command,
+            "record-review",
+        )
+        self.assertEqual(
+            parser.parse_args(
                 [
                     "run",
                     "--fake",
@@ -82,6 +100,64 @@ class CliTests(unittest.TestCase):
             ):
                 self.assertEqual(main(["smoke-cnipa", "--query", "缓存调度"]), 0)
             self.assertFalse(loader.call_args.kwargs["require_model"])
+
+    def test_review_workflow_commands_do_not_require_model_configuration(self):
+        with tempfile.TemporaryDirectory() as td, patch.dict(
+            os.environ,
+            {
+                "PATENT_AGENT_RUNS_DIR": str(Path(td) / "runs"),
+                "PATENT_AGENT_OUTPUTS_DIR": str(Path(td) / "outputs"),
+                "QWEN_BASE_URL": "",
+                "QWEN_MODEL_NAME": "",
+                "QWEN_API_KEY": "",
+            },
+            clear=False,
+        ):
+            config = load_config(require_model=False)
+            with patch(
+                "patent_agent.cli.load_config",
+                return_value=config,
+            ) as loader, patch(
+                "patent_agent.cli.prepare_revision_workspace",
+                return_value={"status": "revision_workspace_prepared"},
+            ) as prepare:
+                self.assertEqual(
+                    main(["prepare-revision", "--run-id", "r1"]),
+                    0,
+                )
+            self.assertFalse(loader.call_args.kwargs["require_model"])
+            prepare.assert_called_once_with(
+                config,
+                "r1",
+                output_dir=None,
+            )
+
+            with patch(
+                "patent_agent.cli.load_config",
+                return_value=config,
+            ) as loader, patch(
+                "patent_agent.cli.record_review",
+                return_value={"status": "review_recorded"},
+            ) as record:
+                self.assertEqual(
+                    main(
+                        [
+                            "record-review",
+                            "--run-id",
+                            "r1",
+                            "--review",
+                            "review.json",
+                        ]
+                    ),
+                    0,
+                )
+            self.assertFalse(loader.call_args.kwargs["require_model"])
+            record.assert_called_once_with(
+                config,
+                "r1",
+                Path("review.json"),
+                output_dir=None,
+            )
 
     def test_doctor_skip_qwen_marks_both_qwen_checks_skipped(self):
         with tempfile.TemporaryDirectory() as td, patch.dict(

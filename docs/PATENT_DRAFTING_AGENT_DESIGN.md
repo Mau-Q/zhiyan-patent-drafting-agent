@@ -707,6 +707,14 @@ python -m patent_agent resume \
 ## 8.5 修订复验
 
 ```bash
+python -m patent_agent prepare-revision \
+  --run-id <completed_parent_run_id>
+```
+
+该命令在被忽略的 `outputs/revisions/` 中生成可编辑 Artifact、集中问题摘要、
+Claim–Evidence 定位表、工作区 Hash 和完整复验命令。
+
+```bash
 python -m patent_agent revalidate \
   --run-id <completed_parent_run_id> \
   --claims <revised_claims.json>
@@ -716,7 +724,19 @@ python -m patent_agent revalidate \
 CNIPA 证据一致性和父 Manifest Hash 必须全部通过；修订 Artifact 的父/新 Hash
 与外部证据复用血缘写入新 Manifest。
 
-## 8.6 状态查询
+## 8.6 外部审核记录
+
+```bash
+python -m patent_agent record-review \
+  --run-id <final_run_id> \
+  --review <claim_evidence_decision.json>
+```
+
+命令校验输入与 Claims Hash、全部 feature 覆盖和 PASS/REWORK 一致性，在
+`outputs/reviews/` 生成不修改 Run 的独立审核记录。审核主体类型是提交者声明，
+不表示 Agent 已验证专业资质，也不构成法律意见。
+
+## 8.7 状态查询
 
 ```bash
 python -m patent_agent status --run-id <run_id>
@@ -724,7 +744,7 @@ python -m patent_agent status --run-id <run_id>
 
 状态输出包含当前阶段、完成阶段、待办动作、检索模式、检索状态、警告和核心 Artifact 路径。
 
-## 8.7 外部能力 Smoke
+## 8.8 外部能力 Smoke
 
 ```bash
 python -m patent_agent smoke-qwen --env-file .env
@@ -754,6 +774,8 @@ python -m patent_agent --help
 python -m patent_agent run --help
 python -m patent_agent resume --help
 python -m patent_agent revalidate --help
+python -m patent_agent prepare-revision --help
+python -m patent_agent record-review --help
 ```
 
 ---
@@ -1061,7 +1083,7 @@ Fixture 路径的唯一目的，是在无网络或无真实凭据时验证本地
 
 | 验证项 | 结果 |
 |---|---:|
-| 当前 Python 3.14 环境自动化测试 | `112/112 PASS` |
+| 当前 Python 3.14 环境自动化测试 | `118/118 PASS` |
 | Windows 11 + CPython 3.13.3 自动化测试 | `106/106 PASS` |
 | compileall | PASS |
 | Repository verifier | PASS |
@@ -1080,7 +1102,7 @@ Fixture 路径的唯一目的，是在无网络或无真实凭据时验证本地
 | 真实 `strict` 端到端验收 | 单个脱敏业务 Case 通过自动 Gate、Artifact 与人工材料支撑复核 |
 | `strict` 小规模稳定性确认 | 项目级 `3/3 PASS`；其中两个修订 Case 的独立 GPT 复核由项目所有者接受为等效确认 |
 
-冻结版已验证 Apple Silicon macOS，Python `3.12`、`3.13`、`3.14`。当前源码树另在 Windows 11 + 原生 CPython 3.13.3 完成 PowerShell Bootstrap、Doctor、Mermaid PNG smoke、完整 Fake 中断/Resume 和一次真实 `flow_first` 端到端验收；当前质量与时间效率改进后的 112 项测试、Fake `strict` 与无外部调用修订复验在 Apple Silicon macOS 上通过。Linux 与 Windows Python 3.12/3.14 尚未完成当前源码树矩阵。
+冻结版已验证 Apple Silicon macOS，Python `3.12`、`3.13`、`3.14`。当前源码树另在 Windows 11 + 原生 CPython 3.13.3 完成 PowerShell Bootstrap、Doctor、Mermaid PNG smoke、完整 Fake 中断/Resume 和一次真实 `flow_first` 端到端验收；当前审核与修订效率改进后的 118 项测试、Fake `flow_first`/`strict`、无外部调用修订复验和独立审核记录回归在 Apple Silicon macOS 上通过。Linux 与 Windows Python 3.12/3.14 尚未完成当前源码树矩阵。
 
 当前发布状态：
 

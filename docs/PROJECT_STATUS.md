@@ -23,6 +23,15 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 
 ## 验证证据
 
+### 2026-07-20 审核闭环与修订效率（开发分支完成）
+
+- 新增 `prepare-revision`，从已完成 Run 生成被 Git 忽略的修订工作区，集中展示 Quality Gate、Claim Validation、Run Warning、Claim–Evidence 定位数量和可直接执行的 `revalidate` 命令。
+- 工作区先校验父 Manifest，并记录父 Run state、输入、Claims 与所有复制文件 Hash；拒绝写到配置 `outputs_dir` 之外或覆盖已有目录。
+- 新增 `record-review`，要求外部审核 JSON 与最终 Run 的输入/Claims Hash 一致、全部 feature 恰好覆盖、逐项结论与整体 PASS/REWORK 一致、`legal_opinion_provided=false`。
+- 审核记录保存提交原文、规范化 JSON、Markdown 和文件 Manifest；审核主体区分 `owner_accepted_gpt`、`human_reviewer`、`patent_professional`，但身份均为提交者声明，Agent 不验证专业资质。
+- 两个命令都不调用 Qwen/CNIPA、不修改父 Run；执行顺序、路径语义、材料外技术效果 REWORK、伪整体 PASS、法律意见标记和隐藏扩展字段均有离线回归。
+- compileall、全量 `118/118` 测试和 Repository verifier 通过；Fake `flow_first` Run `20260720150700-841ec752` 与 Fake `strict` Run `20260720150701-841ec752` 均完成全部阶段，保持 `demo_completed_with_fixture` 分类且未发生真实外部调用。
+
 ### 2026-07-20 合并后收口
 
 - V1.1.0 strict 质量与时间效率改进已合并到 GitHub `main`，本地 `main` 已同步到同一提交历史。

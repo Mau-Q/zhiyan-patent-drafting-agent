@@ -209,6 +209,14 @@ python -m patent_agent status --run-id <run_id>
 完成后的文书修订可使用：
 
 ```bash
+python -m patent_agent prepare-revision \
+  --run-id <completed_parent_run_id>
+```
+
+该命令在被忽略的 `outputs/revisions/` 下生成可编辑 JSON、集中问题摘要、
+Claim–Evidence 定位表和完整复验命令，并拒绝覆盖已有工作区。
+
+```bash
 python -m patent_agent revalidate \
   --run-id <completed_parent_run_id> \
   --disclosure-sections <revised_disclosure_sections.json> \
@@ -220,6 +228,18 @@ python -m patent_agent revalidate \
 不修改父 Run、不调用 Qwen/CNIPA，并在 `manifest.json.external_evidence_reuse`
 记录父 Run、输入 Hash、检索 Artifact Hash 和新外部调用计数。输入、专利点或检索词
 发生变化时不得使用此路径。
+
+外部逐项审核完成后，可执行：
+
+```bash
+python -m patent_agent record-review \
+  --run-id <final_run_id> \
+  --review <claim_evidence_decision.json>
+```
+
+审核记录位于被忽略的 `outputs/reviews/`，绑定 Run、输入、Claims、
+Claim–Evidence 与原始审核文件 Hash，但不修改原 Run。审核主体和结论合同见
+[`REVIEW_WORKFLOW.md`](REVIEW_WORKFLOW.md)。
 
 ## 常见故障
 

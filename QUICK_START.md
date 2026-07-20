@@ -175,6 +175,26 @@ python -m patent_agent status --run-id <run_id>
 
 交底书和权利要求都是需要专业审核的草案。`docx_generated=true` 不等于跨平台视觉 QA 通过；还需分别查看 `render_check_status` 和 `visual_qa_status`。
 
+## 7. 修订与记录审核
+
+先生成被忽略的可编辑工作区：
+
+```bash
+python -m patent_agent prepare-revision --run-id <completed_run_id>
+```
+
+编辑工作区后执行其中 `REVISION_GUIDE.md` 生成的 `revalidate` 命令。取得最终
+Run 后，可以把逐 feature 外部复核保存成独立、带 Hash 且不修改 Run 的记录：
+
+```bash
+python -m patent_agent record-review \
+  --run-id <final_run_id> \
+  --review <claim_evidence_decision.json>
+```
+
+审核 JSON 合同、主体类型和 PASS/REWORK 一致性规则见
+[`docs/REVIEW_WORKFLOW.md`](docs/REVIEW_WORKFLOW.md)。
+
 ## 常见故障
 
 - Windows 上 `python -m venv` 生成 `.venv/bin`：当前 `python` 很可能来自 MSYS/MinGW；请安装原生 CPython 并使用 `py -3` 或运行 `bootstrap.ps1`。

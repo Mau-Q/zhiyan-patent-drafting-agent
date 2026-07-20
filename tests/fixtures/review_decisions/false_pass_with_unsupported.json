@@ -1,0 +1,28 @@
+{
+  "schema_version": "claim_evidence_decision_v1",
+  "reviewer_type": "owner_accepted_gpt",
+  "reviewer_label": "独立 GPT 复核，由项目所有者接受",
+  "reviewed_at": "2026-07-20T00:00:00Z",
+  "input_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+  "claims_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+  "overall_verdict": "PASS",
+  "legal_opinion_provided": false,
+  "entries": [
+    {
+      "feature_id": "TF-001",
+      "verdict": "UNSUPPORTED",
+      "note": "材料写明先校验再写出，草案误写为写入后校验。"
+    },
+    {
+      "feature_id": "TF-002",
+      "verdict": "PARTIAL",
+      "note": "材料使用路径语义判断，草案缩窄成以斜杠开头和任意点点子串。"
+    },
+    {
+      "feature_id": "TF-003",
+      "verdict": "UNSUPPORTED",
+      "note": "草案新增低成本、防篡改和完全脱离运行时依赖等材料外技术效果。"
+    }
+  ],
+  "notes": "该输入故意伪造整体 PASS，必须被合同拒绝。"
+}

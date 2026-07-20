@@ -81,7 +81,7 @@ workflow:
 
 ## best-effort 待优化
 
-本节记录模式内部的待优化能力；跨模式的正式优先级和 V1.1.0 Gate 以[未来改进：strict 真实验收](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)为准。当前已生成轻量 Claim–Evidence 人工审核包，但自动语义支撑判断、细粒度降级、视觉 QA 和策略配置仍未实施。
+本节记录模式内部的待优化能力；跨模式的正式优先级和已完成 Gate 以[当前后续优先级](FUTURE_IMPROVEMENTS.md#当前后续优先级)为准。当前已生成轻量 Claim–Evidence 人工审核包，并支持独立、带 Hash 的外部审核记录；自动语义支撑判断、细粒度降级、视觉 QA 和策略配置仍未实施。
 
 1. **字段级材料支撑**：当前最小交底书主要从选定专利点和预览补齐，后续应记录每个章节对应的材料片段与来源文件。
 2. **更细的降级等级**：目前统一标记 `best_effort`；后续可区分 `minor_repair`、`partial_draft` 和 `minimum_skeleton`。

@@ -1949,6 +1949,12 @@ Do not draft formal claims. Do not invent patent numbers, links, experiment resu
 Do not infer that prior art or related solutions do not exist from zero results or a partial search.
 Do not make novelty, inventiveness, grant, infringement, or other legal conclusions.
 Keep the technical solution and embodiments faithful to CASE MATERIALS.
+Treat SELECTED POINT, PREVIEW, and DIFFERENCE ANALYSIS as derived summaries, not authority for new
+technical detail. A scope-changing modifier, relationship, algorithm, behavior, data structure, or
+numeric value may appear only when CASE MATERIALS directly supports it; do not strengthen
+"threshold" into "dynamic threshold" or "combine" into "weighted combine" unless the source says so.
+When CASE MATERIALS labels numeric values as examples, either omit them or preserve the same values
+with an explicit example/non-mandatory label. Never derive new weights, durations, or thresholds.
 SEARCH STATUS: {prior.get('search_status')}
 SEARCH LIMITATION: {prior_search_limitation(prior)}
 SELECTED POINT: {json.dumps(selected, ensure_ascii=False)}
@@ -1966,7 +1972,8 @@ CASE MATERIALS: {materials[:120000]}
                 result = self._model(fake).complete_json(
                     system_prompt=(
                         "You generate structured Chinese patent disclosure sections. "
-                        "Return JSON only and follow the exact field contract."
+                        "Return JSON only, follow the exact field contract, and treat "
+                        "CASE MATERIALS as the only authority for technical facts."
                     ),
                     user_prompt=user,
                 )
@@ -2283,6 +2290,7 @@ CASE MATERIALS: {materials[:120000]}
         store.begin_stage(state, stage)
         difference = read_json(store.path / "artifacts" / "difference_analysis.json")
         disclosure = (store.path / "artifacts" / "disclosure.md").read_text(encoding="utf-8")
+        materials = (store.path / "parsed" / "materials.md").read_text(encoding="utf-8")
         selected = self._selected_point(store, state)
         user = f"""TASK:CLAIM_PLAN
 Return a JSON object with title, recommended_claim_types, independent_claims,
@@ -2296,6 +2304,14 @@ recommended_claim_types must list exactly the claim types implemented by indepen
 do not recommend a type without an independent plan and do not omit an independently planned type.
 Dependent groups may add a new high-level feature_id or further limit an independent feature by
 parameter, sequence, component relation, or implementation detail under the same feature_id.
+Every dependent limitation must be explicitly stated in CASE MATERIALS. Do not add illustrative
+items, normalization modes, execution order, short-circuit behavior, parameters, state mappings,
+or thresholds unless CASE MATERIALS states them. Omit an ungrounded dependent group instead of
+inventing a plausible refinement.
+Treat DIFFERENCE ANALYSIS and DISCLOSURE as derived summaries, not authority for new technical
+detail. A scope-changing modifier, relationship, algorithm, or behavior may appear only when
+CASE MATERIALS directly supports it; do not strengthen "threshold" into "dynamic threshold" or
+"combine" into "weighted combine" unless the source says so.
 Do not mechanically generate every claim type. Include every candidate distinguishing feature
 in an independent or dependent plan. Do not create new technical facts or legal conclusions.
 If analysis_status is no_comparable_prior_art or search_incomplete_no_comparable_prior_art,
@@ -2308,6 +2324,8 @@ DIFFERENCE ANALYSIS:
 {json.dumps(difference, ensure_ascii=False)[:100000]}
 DISCLOSURE:
 {disclosure[:180000]}
+CASE MATERIALS:
+{materials[:120000]}
 """
         try:
             result = self._model(fake).complete_json(
@@ -2364,6 +2382,14 @@ must reference an earlier claim; depends_on must be a JSON array of integers. Pr
 planned feature_id not inherited from its ancestor chain. When the dependent claim instead narrows
 an inherited high-level feature by parameter, sequence, component relation, or implementation
 detail, it may reuse that feature_id, but its text must state the added limitation clearly.
+Every added limitation must be explicitly stated in CASE MATERIALS. Do not add illustrative items,
+normalization modes, execution order, short-circuit behavior, parameters, state mappings, or
+thresholds merely because they appear plausible. Omit a dependent claim rather than inventing an
+ungrounded refinement.
+Treat CLAIM PLAN, DIFFERENCE ANALYSIS, and DISCLOSURE as derived summaries, not authority for new
+technical detail. A scope-changing modifier, relationship, algorithm, or behavior may appear only
+when CASE MATERIALS directly supports it; do not strengthen "threshold" into "dynamic threshold"
+or "combine" into "weighted combine" unless the source says so.
 Do not include publication numbers, URLs, Fixture identifiers, measured performance results,
 professional-review notices, or legal conclusions in claim text.
 CLAIM PLAN:

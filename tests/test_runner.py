@@ -330,6 +330,40 @@ flowchart TD
             self.assertIn("analyze_prior_art_differences", failed_state["completed_stages"])
             self.assertIn("build_claim_plan", failed_state["completed_stages"])
             self.assertNotIn("draft_claims", failed_state["completed_stages"])
+            disclosure_prompt = next(
+                prompt
+                for prompt in first_model.user_prompts
+                if "TASK:DISCLOSURE_SECTIONS" in prompt
+            )
+            self.assertIn(
+                "derived summaries, not authority for new",
+                disclosure_prompt,
+            )
+            self.assertIn(
+                "Never derive new weights, durations, or thresholds",
+                disclosure_prompt,
+            )
+            plan_prompt = next(
+                prompt
+                for prompt in first_model.user_prompts
+                if "TASK:CLAIM_PLAN" in prompt
+            )
+            self.assertIn(
+                "must be explicitly stated in CASE MATERIALS",
+                plan_prompt,
+            )
+            self.assertIn(
+                "CASE MATERIALS:",
+                plan_prompt,
+            )
+            self.assertIn(
+                "derived summaries, not authority for new technical",
+                plan_prompt,
+            )
+            self.assertIn(
+                'do not strengthen "threshold" into "dynamic threshold"',
+                plan_prompt,
+            )
 
             resumed_model = RecordingModel()
             with patch.object(runner, "_model", return_value=resumed_model):
@@ -348,6 +382,14 @@ flowchart TD
             )
             self.assertIn(
                 "it may reuse that feature_id",
+                claim_prompt,
+            )
+            self.assertIn(
+                "Omit a dependent claim rather than inventing",
+                claim_prompt,
+            )
+            self.assertIn(
+                'do not strengthen "threshold" into "dynamic threshold"',
                 claim_prompt,
             )
 

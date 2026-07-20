@@ -30,10 +30,12 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 2. **F1：单个真实 strict Run**。已完成；失败证据与最终成功证据见 `PROJECT_STATUS.md` 和 `PHASE_RESULT.md`。
 3. **F2：最小阻断修复**。已完成质量门禁校准和对应离线回归，没有放宽真实性、支撑、依赖和安全硬边界。
 4. **F3：同 Case 复验**。已恢复同输入同 Run 完成全部阶段；`input_snapshot.sha256` 与历史 Run 一致，未通过换输入或 Fixture 制造成功。
-5. **F4：小规模稳定性确认**。单 Case 通过后才增加到至少 3 个结构不同的脱敏 Case。
+5. **F4：小规模稳定性确认**。进行中，当前业务 Case 为 `1/3`；Fictional 外部 smoke 不计入。证据和人工复核见 [`STRICT_STABILITY_MATRIX.md`](STRICT_STABILITY_MATRIX.md)；继续执行需要两个结构不同的脱敏业务 Case。
 6. **F5：再决定质量专项**。根据真实阻断频率和专业人员反馈，决定是否进入 Claim–Evidence、检索召回、语义检查或 DOCX 视觉 QA；没有证据的问题不提前开发。
 
 当前阶段只记录以下最小指标：Run 是否完整、停止阶段、是否使用修复/降级、外部调用状态、Claim Validation Issue 数、Artifact/Hash 是否完整、DOCX 是否可打开以及人工修改量。样本较少时只报告事实，不建立综合质量分数，也不转换为新颖性、创造性、授权概率或其它法律评分。
+
+当前 Fictional smoke 已复现“自动 Gate 通过但人工材料支撑复核不通过”。因此，自动 0 Issue 不能单独计为稳定性 PASS；新增业务 Case 必须同时记录逐项材料支撑人工结论。若同类问题在多个业务 Case 重复出现，再单独评估轻量 Claim–Evidence 合同，不继续只靠 Prompt 叠加规则。
 
 单个 `strict` 真实验收 Run 必须同时满足：
 

@@ -1,3 +1,32 @@
+# PATENT_DRAFTING_AGENT_STRICT_STABILITY_VALIDATION_PARTIAL_2026_07_20
+
+## 结论
+
+小规模稳定性确认已启动，但只完成 `1/3` 个脱敏业务 Case。真实业务 Run `20260720102714-c62283c1` 同时通过自动门禁、Artifact 独立校验和人工材料支撑复核；Fictional 外部 smoke 不计入业务 Case，且证明 Prompt 不能可靠替代深层语义支撑复核。
+
+当前阶段判定为 `STRICT_STABILITY_VALIDATION_PARTIAL_ADDITIONAL_INPUTS_REQUIRED`，不能表述为 3 Case 稳定性确认完成。
+
+## 最小修复与证据
+
+- Claim Plan 直接接收原始 `CASE MATERIALS`；交底书、Claim Plan 和 Claims 明确禁止用派生摘要授权新增技术细节；
+- 同输入业务 Run 使用真实 Qwen/CNIPA、无 Fixture/best-effort，CNIPA `complete_with_records`，2 条可比较记录；
+- 业务 Run 完成 4 项方法/系统 Claims、Claim Validation 0 Issue、无 Claims 重建、11/11 Manifest Hash、DOCX CRC/打开检查；
+- 人工复核确认旧 Claims 中材料外“忽略标点、执行顺序、短路逻辑”已消失；当前从属项材料有据，但保护层次仍可优化；
+- Fictional Run `20260720103817-841ec752` 因无来源权重和 30/120 秒冷却时长被 strict 正确阻断；
+- Fictional Run `20260720104439-841ec752` 自动完成 8 Claims、0 Issue，但人工发现材料外“加权、实时、比值和预算定义”，判定 `REWORK`；
+- 离线门禁：110/110 测试、compileall、Repository verifier、`git diff --check` 通过。
+
+## 阶段边界
+
+- 仓库当前只有一个可用于业务验收的脱敏 Case；另外两个 Case 不能由 Fictional Demo、同输入重跑或 Fixture 替代；
+- 自动 Gate 当前不覆盖完整 Claim–Evidence 语义支撑；人工复核仍是必要 Gate；
+- 下一步需要用户提供两个结构不同的脱敏业务 Case，并分别完成专利点人工选择；
+- 若新增业务 Case 重复出现材料外限定，再决定是否单独实施轻量 Claim–Evidence 合同；本阶段不继续叠加 Prompt。
+
+完整矩阵见 [`STRICT_STABILITY_MATRIX.md`](STRICT_STABILITY_MATRIX.md)。
+
+---
+
 # PATENT_DRAFTING_AGENT_STRICT_REAL_VALIDATION_QUALITY_GATE_RECALIBRATION_2026_07_20
 
 ## 结论

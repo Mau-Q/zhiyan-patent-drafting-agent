@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Claim Plan 直接接收原始 `CASE MATERIALS`；交底书、Claim Plan 和 Claims Prompt 明确禁止把派生摘要当作新增技术细节的事实来源，并限制示例参数和保护范围强化词。
+- 同输入真实业务 `strict` Run `20260720102714-c62283c1` 使用真实 Qwen/CNIPA、无 Fixture/best-effort，取得 2 条可比较记录，完成 4 项 Claims、0 Issue、11 个有效 Hash 和可打开 DOCX；人工材料支撑复核通过，但从属保护层次仍可优化。
+- Fictional 外部 smoke 证明 Prompt 约束不能替代语义支撑复核：一条 Run 被无来源定量值硬阻断，最终自动通过 Run 仍含材料外“加权、实时、比值和预算定义”，人工判定 `REWORK`。
+- 新增 `STRICT_STABILITY_MATRIX.md`；3 个结构不同脱敏业务 Case 的稳定性目标当前为 `1/3`，Fictional Demo 不计入，等待两个额外业务 Case。
 - 校准 `strict` 质量门禁：真实性、支撑、依赖、候选特征和安全问题继续阻断；可无损格式差异改为带审计记录的确定性规范化。
 - Claim Plan 的推荐类型按实际独立项规划规范化；Claims 的整数标量依赖规范化为整数数组；其它错误类型继续拒绝。
 - 从属项未新增高层 feature_id 改为人工核对 Warning，避免高层特征粒度误杀参数、顺序、组件关系和实现细节限定；规划覆盖和依赖错误仍阻断。

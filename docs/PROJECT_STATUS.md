@@ -2,8 +2,8 @@
 
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
-- **当前阶段**：`PATENT_DRAFTING_AGENT_STRICT_REAL_VALIDATION_QUALITY_GATE_RECALIBRATION`
-- **当前状态**：`PUBLIC_V1_0_2_RELEASED_STRICT_REAL_VALIDATION_PASS_WITH_WARNINGS`
+- **当前阶段**：`PATENT_DRAFTING_AGENT_STRICT_STABILITY_VALIDATION_PARTIAL`
+- **当前状态**：`PUBLIC_V1_0_2_RELEASED_SINGLE_BUSINESS_CASE_PASS_ADDITIONAL_INPUTS_REQUIRED`
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
 - **公开仓库**：[`Mau-Q/zhiyan-patent-drafting-agent`](https://github.com/Mau-Q/zhiyan-patent-drafting-agent)
@@ -21,6 +21,15 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 当前 Python 合同为 `>=3.12,<3.15`，已在 Apple Silicon macOS 26.4 上实际验证 Python 3.12、3.13、3.14，并在 Windows 11 上验证原生 CPython 3.13.3。Windows Python 3.12/3.14 和 Linux 尚未完成当前源码树矩阵。Python 运行依赖通过 `requirements.lock` 固定精确版本与发行包 Hash；Node 通过现有 `package-lock.json` 和 `npm ci` 固定。Puppeteer 浏览器缓存固定到仓库内被忽略的本地缓存；Bootstrap 显式安装 Puppeteer Chrome，并使用 `python -m playwright install chromium` 安装 Playwright Chromium。
 
 ## 验证证据
+
+### 2026-07-20 strict 稳定性确认（部分完成）
+
+- 同输入真实业务 Run `20260720102714-c62283c1`：真实 Qwen/CNIPA、`complete_with_records`、2 条可比较记录、无 Fixture/best-effort、4 Claims、0 Issue、11/11 Hash、DOCX 可打开。
+- 人工材料支撑复核确认上一 Run 的“忽略标点、执行顺序、短路逻辑”已消失；当前两条从属项材料有据，但保护层次增量偏弱。
+- Fictional Run `20260720103817-841ec752` 被无来源权重和 30/120 秒冷却时长正确阻断；未放宽 strict。
+- Fictional 最终 Run `20260720104439-841ec752` 自动 Gate 通过，但人工复核仍发现材料外“加权、实时、比值和预算定义”，判定 `REWORK`；不得计入业务稳定性 PASS。
+- Claim Plan 已直接接收原始材料；派生摘要不得授权新增技术细节。该 Prompt 改进降低风险，但没有证明可替代语义支撑复核。
+- 稳定性目标当前为业务 Case `1/3`；仓库缺少另外两个结构不同的脱敏业务 Case。完整矩阵见 [`STRICT_STABILITY_MATRIX.md`](STRICT_STABILITY_MATRIX.md)。
 
 ### 2026-07-20 strict 真实验收与门禁校准
 
@@ -59,10 +68,10 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 ## 后续改进冻结决议
 
 - V1.0.2 保持当前公开交付基线，不继续修改运行语义或自动启动新 Pilot。
-- 单个真实 `strict` Case 已满足 `best_effort.used=false`、不使用 Fixture、Quality Gate 通过、Claim Validation 0 Issue、无需 Claims 重建、Manifest Hash 有效且 DOCX 可打开。
-- 下一阶段仅在明确授权后扩展到至少 3 个脱敏且结构不同的真实输入案例，记录完成/阻断阶段、外部状态、Claim Validation、Artifact 完整性、Warning 和人工修改量。
-- 3 条从属项 Warning 先由专业人员核对新增限定与保护层次；CNIPA 零结果继续保持为检索限制，不升级为完整查新结论。
-- Claim–Evidence、深层语义判断、专业评分体系、DOCX 自动视觉 QA 和平台矩阵继续后置；是否开展由多 Case 证据和专业反馈决定。
+- 单个真实 `strict` 业务 Case 已同时通过自动 Gate、Artifact 校验和人工材料支撑复核；3 Case 目标尚未完成。
+- 下一步需要两个结构不同的脱敏业务 Case，并为每个 Case 保留人工专利点选择；不得用 Fictional Demo 或同一输入重复运行凑数。
+- 自动 Claim Validation 0 Issue 不等于材料支撑通过；Fictional smoke 已证明该边界。
+- Claim–Evidence 自动化仍未实施；是否进入该专项由新增业务 Case 的重复问题决定，不继续无限叠加 Prompt。
 - 完整优先级、验收矩阵和安全边界见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)。
 
 ### V1.0.1 历史交付证据

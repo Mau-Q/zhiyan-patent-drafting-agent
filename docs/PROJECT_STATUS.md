@@ -23,6 +23,15 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 
 ## 验证证据
 
+### 2026-07-20 Qwen 3.7 Plus API 配置升级（本地 main）
+
+- 被 Git 忽略的本地 `.env` 和公开配置示例已从旧版 `qwen-plus` 切换为
+  `qwen3.7-plus`；API Key 未进入源码或验证输出。
+- 最小真实 `smoke-qwen` 返回 `status=ok`，服务端模型标识为
+  `qwen3.7-plus`，证明 OpenAI-compatible 结构化 JSON 调用链可用。
+- 本次只验证模型连通性和结构化返回，不重跑完整真实 `strict` Case；历史 Run 的
+  `qwen-plus` 模型与质量结论保持历史事实，不追溯改写。
+
 ### 2026-07-20 DOCX 独立逐页视觉 QA（已合并本地 main）
 
 - 新增 `qa-docx` CLI，在 Runner 外读取现有 DOCX，经 LibreOffice 生成 PDF、Poppler

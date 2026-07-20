@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- 默认配置示例和本地实际 API 模型由旧版 `qwen-plus` 切换为
+  `qwen3.7-plus`；最小真实 `smoke-qwen` 返回 `status=ok` 且服务端模型标识为
+  `qwen3.7-plus`。历史 Run 的 `qwen-plus` 证据保持原样，本次未重跑完整真实 Case。
 - 权利要求质量、CNIPA 召回基准和 DOCX 视觉 QA 三个连续阶段已快进合并到本地
   `main`；合并后全量 134 项测试与 Repository verifier 通过，尚未推送，不创建
   Tag、GitHub Release 或 ZIP。

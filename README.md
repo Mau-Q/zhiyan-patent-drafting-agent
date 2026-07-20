@@ -87,7 +87,8 @@ cp .env.example .env
 cp config.example.yaml config.yaml
 ```
 
-在 `.env` 中设置 `QWEN_BASE_URL`、`QWEN_MODEL_NAME` 和 `QWEN_API_KEY`，然后：
+在 `.env` 中设置 `QWEN_BASE_URL`、`QWEN_MODEL_NAME=qwen3.7-plus` 和
+`QWEN_API_KEY`，然后：
 
 ```bash
 python -m patent_agent doctor

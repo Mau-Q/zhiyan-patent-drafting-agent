@@ -126,7 +126,7 @@ cp config.example.yaml config.yaml
 
 ```dotenv
 QWEN_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
-QWEN_MODEL_NAME=qwen-plus
+QWEN_MODEL_NAME=qwen3.7-plus
 QWEN_API_KEY=
 ```
 

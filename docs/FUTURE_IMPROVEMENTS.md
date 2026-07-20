@@ -4,27 +4,26 @@
 
 默认 `flow_first` 的实现边界、与 `strict` 的对比以及字段支撑、降级等级、受限修复轮次、Claim 类型/层级、Claim–Evidence、差异覆盖、真实案例统计、DOCX 视觉 QA 和阶段级策略配置等待优化项，统一维护在 [`WORKFLOW_MODES.md`](WORKFLOW_MODES.md)。这些优化不得弱化真实与 Fixture 的证据边界。
 
-## 下一阶段建议：strict 真实验收
+## 当前后续优先级
 
 V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真实 Run `20260719115206-841ec752` 最终为 `completed_with_warnings`，期间发生一次无依据定量值的确定性纠正和一次 Claims 确定性重建。2026-07-20 完成质量门禁校准后，同输入真实 `strict` Run `20260720100907-c62283c1` 已完整通过。随后 3 个结构不同业务 Case 完成执行覆盖，两个 REWORK Case 经最小修订、零外部调用复验、Agent 预审和独立 GPT 复核通过，并由项目所有者接受为项目 Gate 等效确认；当前项目级稳定性结论为 `3/3 PASS`。DOCX 自动视觉 QA 和实际申请前的专利专业审核继续作为独立边界。
 
-公开发布的 V1.0.2 继续作为交付基线，当前质量改进位于 `codex/quality-improvement-roadmap`。项目级 V1.1.0 质量 Gate 已满足，但本阶段不自动创建版本 Tag 或 Release；后续发布需单独授权。优化不得放宽 `strict` 的失败关闭语义，应优先改进两种模式共享的 Prompt、Adapter、结构合同和确定性检查，使模型首次输出直接通过 Gate。
+公开发布的 V1.0.2 继续作为交付基线，质量改进源码已经合并到 GitHub `main`。项目级 V1.1.0 质量 Gate 已满足；本次不创建新 Tag、GitHub Release 或 ZIP。后续优化不得放宽 `strict` 的失败关闭语义，也不得把自动 Gate 或 GPT 复核表述为专利专业审核或法律结论。
 
-### 优先原则：先保证流程完整
+### 只保留未完成事项
 
-本阶段没有建设新的复杂评测平台，也没有同时实现完整支撑矩阵、深层语义判断、自动视觉 QA 或跨平台矩阵。复用现有 112 项测试、Fake/Fixture 路径、Run 状态和 Manifest 作为 Harness，已证明 `strict` 可以从输入材料运行到最终 Artifact。
+完整流程、真实 strict 验收、最小阻断修复、同 Case 复验、3 Case 项目级稳定性确认、轻量 Claim–Evidence 审核包和零外部调用 `revalidate` 均已完成。后续表格不重复列出这些已完成项。
 
 | 排名 | 级别 | 改进项 | 完成标准 |
 |---:|---|---|---|
-| 1 | P0 | 保持现有完整流程可回归 | 现有 106 项测试、Repository verifier、Fake `flow_first` 和 Fake `strict` 完整路径继续通过 |
-| 2 | P0 | 跑通 1 个真实 `strict` Case | 完成输入快照、人工选择、真实 Qwen、真实 CNIPA、差异分析、结构化交底书、Claim Plan、Claims、Validation、Markdown/DOCX 和 Manifest；不使用 Fixture 或 best-effort |
-| 3 | P0 | 只修复真实流程中的实际阻断 | 按失败阶段做最小 Prompt、Adapter、合同或确定性检查修改；每次只解决已复现问题，不提前建设通用平台或扩大产品范围 |
-| 4 | P0 | 保证完成结果可恢复、可核验 | 人工中断/Resume 正常；状态、Warning、外部失败、Artifact Hash 和最终分类一致；DOCX 可生成并打开 |
-| 5 | P1 | 降低已出现阶段的首次失败 | 只针对真实 Run 中出现的无依据断言、结构缺字段或 Claims 校验问题改进首次输出；修复前后均保留离线回归 |
-| 6 | P1 | 用少量不同 Case 确认不是偶然跑通 | 单 Case 完整通过后，再扩展到至少 3 个脱敏 Case，记录每个 Case 的完成/阻断阶段和人工修改量 |
-| 7 | P2 | 流程稳定后再做高级质量能力 | Claim–Evidence 自动语义裁决、深层术语/先行基础检查、专业评分体系、自动逐页视觉 QA、平台矩阵和依赖升级全部后置并单独授权 |
+| 1 | P0 | 保持 `main` 完整流程可回归 | 112 项测试、compileall、Repository verifier、Fake `flow_first` 和 Fake `strict` 继续通过；任何后续变更不得破坏真实/Fixture、快照、Hash 和法律边界 |
+| 2 | P1 | 固化已复现错误的离线回归 | 用不含敏感材料的最小 Fixture 覆盖材料外效果、执行顺序强化、路径语义误写和内部标识泄漏；不得将 Fixture 结果计为真实业务质量 PASS |
+| 3 | P1 | 降低首次草案的人工定位时间 | 在现有 Claim–Evidence 审核包基础上集中展示阻断项、材料位置和修订入口；保持审核主体和证据 Hash 可追溯，不自动作出法律结论 |
+| 4 | P2 | DOCX 自动逐页视觉 QA | 独立检查空白页、溢出、标题层级、表格断裂和渲染失败；`docx_generated=true` 仍不得等同视觉通过 |
+| 5 | P2 | 补齐平台矩阵 | Windows Python 3.12/3.14、字体与 Office/WPS 组合完成实机验证后，才能扩大 Windows 支持声明 |
+| 6 | P3 | 评估高级语义与检索能力 | 仅在新的真实失败证据证明必要时，单独评估自动 Claim–Evidence 语义裁决、检索召回、第二检索源或依赖升级 |
 
-### 最小实施顺序
+### 已完成实施顺序
 
 1. **F0：基线复验**。不新增 Harness，只重跑已有测试、verifier 和两个 Fake 完整流程。
 2. **F1：单个真实 strict Run**。已完成；失败证据与最终成功证据见 `PROJECT_STATUS.md` 和 `PHASE_RESULT.md`。
@@ -49,7 +48,7 @@ V1.0.2 已完成默认 `flow_first` 的真实 Qwen + CNIPA 端到端验收；真
 - DOCX 可生成、可打开；视觉 QA 结果单独记录
 - `.env`、API Key、完整敏感材料、模型请求/响应和生成文书不进入 Git 或公开交付包
 
-`flow_first` 仍需作为回归基线保留，确保 strict 优化不会破坏日常试跑、人工中断/Resume、可审计 best-effort 和 Fixture 证据边界。公开 V1.0.2 Release 内容保持不变；当前开发分支已具备项目级 strict 稳定性结论，但不自动启动新的真实外部调用。
+`flow_first` 仍需作为回归基线保留，确保 strict 优化不会破坏日常试跑、人工中断/Resume、可审计 best-effort 和 Fixture 证据边界。公开 V1.0.2 Release 内容保持不变；`main` 已具备项目级 strict 稳定性结论，但不自动启动新的真实外部调用。
 
 ## V1.0 独立交付冻结边界
 

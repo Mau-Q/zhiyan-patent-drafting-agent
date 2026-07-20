@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- V1.1.0 strict 质量与时间效率改进已合并到 GitHub `main`，并完成本地 `main` 同步与状态文档收口；公开版本仍为 `v1.0.2`，本次不创建新 Tag、GitHub Release 或 ZIP。
+- 后续优先级表已移除完成的真实 strict 跑通、最小阻断修复、同 Case 复验和 3 Case 稳定性确认，只保留回归守护、已复现错误 Fixture、人工定位效率、DOCX 视觉 QA、平台矩阵和高级能力评估。
 - 新增 `revalidate` CLI：基于已完成父 Run 创建独立修订 Run，在输入快照、CNIPA 证据一致性和父 Manifest Hash 校验通过后复用外部证据；父 Run 不变，Qwen/CNIPA 新调用计数均为 0。
 - 新 Run 生成 `claim_evidence_review.json/.md`，按 feature 汇总 Claims、Claim Plan、差异特征和带解析文本行号/源文件 Hash 的候选材料位置；词面匹配不自动冒充语义支撑结论，发布状态保持人工复核必需。
 - `run.json.stage_timings` 新增阶段级尝试、毫秒级时间、耗时和完成/失败结果；修订 Run 的父 Run 与复用 Artifact Hash 同步写入 Status 和 Manifest。

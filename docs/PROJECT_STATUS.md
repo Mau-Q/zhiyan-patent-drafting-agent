@@ -2,8 +2,9 @@
 
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
-- **当前阶段**：`PATENT_DRAFTING_AGENT_STRICT_STABILITY_VALIDATION_COMPLETE`
-- **当前状态**：`PUBLIC_V1_0_2_RELEASED_THREE_CASE_PROJECT_GATE_PASS_OWNER_ACCEPTED_GPT_REVIEW`
+- **当前阶段**：`PATENT_DRAFTING_AGENT_STRICT_QUALITY_MAIN_MERGED`
+- **当前状态**：`MAIN_MERGED_NO_NEW_TAG_OR_RELEASE_THREE_CASE_PROJECT_GATE_PASS`
+- **当前源码分支**：`main`
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
 - **公开仓库**：[`Mau-Q/zhiyan-patent-drafting-agent`](https://github.com/Mau-Q/zhiyan-patent-drafting-agent)
@@ -21,6 +22,13 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 当前 Python 合同为 `>=3.12,<3.15`，已在 Apple Silicon macOS 26.4 上实际验证 Python 3.12、3.13、3.14，并在 Windows 11 上验证原生 CPython 3.13.3。Windows Python 3.12/3.14 和 Linux 尚未完成当前源码树矩阵。Python 运行依赖通过 `requirements.lock` 固定精确版本与发行包 Hash；Node 通过现有 `package-lock.json` 和 `npm ci` 固定。Puppeteer 浏览器缓存固定到仓库内被忽略的本地缓存；Bootstrap 显式安装 Puppeteer Chrome，并使用 `python -m playwright install chromium` 安装 Playwright Chromium。
 
 ## 验证证据
+
+### 2026-07-20 合并后收口
+
+- V1.1.0 strict 质量与时间效率改进已合并到 GitHub `main`，本地 `main` 已同步到同一提交历史。
+- 公开 Release 继续保持 `v1.0.2`；本次不创建新 Tag、GitHub Release 或 ZIP。
+- 已完成的真实 strict 验收、3 Case 项目级 Gate、零外部调用修订复验和 112 项自动化证据保持不变。
+- 后续优先级表只保留未完成事项；不再把已完成的单 Case 跑通、阻断修复、同 Case 复验和 3 Case 稳定性确认列为待办。
 
 ### 2026-07-20 质量与时间效率改进
 
@@ -90,7 +98,7 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 - 自动 Claim Validation 0 Issue 不等于材料支撑通过；两个新增业务 Case 已再次证明该边界。
 - 当前流程必须保留可追溯的交底书/Claims—材料逐项复核；自动完成状态本身不能放行。项目所有者可以明确接受独立复核结果作为项目 Gate，但必须记录审核主体和证据 Hash。
 - 轻量 Claim–Evidence 审核包和无外部调用的修订复验路径已实施；自动语义支撑裁决仍未实施。实际专利申请前的人类专业审核继续作为独立边界。
-- 完整优先级、验收矩阵和安全边界见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)。
+- 当前未完成优先级、验收矩阵和安全边界见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#当前后续优先级)。
 
 ### V1.0.1 历史交付证据
 
@@ -115,7 +123,7 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 - `.env`、API Key、`.venv/`、`node_modules/`、`runs/`、`local_cases/`、`outputs/`、日志、缓存、真实材料和真实生成文书不得进入归档。
 - Delivery verifier 检查必需文件、许可证、上游提交、绝对路径、明显密钥、依赖锁、核心导入、CLI、DisclosureSections、Claim Validation 和第三方声明。
 - 有 Git 元数据时，归档通过 `scripts/build_delivery.py` 从最终干净 commit 生成；正式源码包缺少 `.git` 时，脚本使用明确禁止项过滤源码树。两种路径都在临时目录解压并运行 Delivery verifier；`dist/` 保持忽略。
-- V1.0.2 已发布到公开 GitHub 仓库；后续代码、标签或 Release 变更必须经过明确授权，不自动进入质量优化或新 Pilot。
+- V1.0.2 已发布到公开 GitHub 仓库；质量改进源码已合并 `main`，但未创建新 Tag 或 Release。后续标签、Release 或新 Pilot 必须经过明确授权。
 
 ## 已知限制
 

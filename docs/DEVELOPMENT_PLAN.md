@@ -40,9 +40,9 @@ W1–W3 已完成：跨平台 Python 安装/Demo 编排、PowerShell 薄入口�
 
 后续 Gate 只剩 Windows Python 3.12/3.14、不同字体与 Office/WPS 组合、自动逐页视觉 QA，以及完成完整矩阵后的新版本交付归档。V1.0.2 已有 commit、tag 和公开 Release，但只承载 Windows Python 3.13 的实机证据；未完成剩余 Gate 前，不扩大为整个 Windows Python 合同的正式支持。
 
-## 阶段 8：V1.1.0 strict 质量提升与真实验收
+## 阶段 8：V1.1.0 strict 质量提升与真实验收（已完成）
 
-V1.0.2 继续作为公开冻结基线，当前开发使用 `codex/quality-improvement-roadmap` 分支。阶段 8 先保证流程完整，没有建设新的质量评测平台或同时实现深层语义检查、自动视觉 QA 和平台矩阵。复用现有 112 项测试、Fake/Fixture、Run 状态和 Manifest 作为 Harness，完整优先级见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#下一阶段建议strict-真实验收)。
+V1.0.2 继续作为公开冻结基线。阶段 8 的质量改进已于 2026-07-20 合并到 GitHub `main`，本地 `main` 已同步；本次不创建新 Tag、GitHub Release 或 ZIP。阶段 8 先保证流程完整，没有建设新的质量评测平台或同时实现深层语义检查、自动视觉 QA 和平台矩阵。复用现有 112 项测试、Fake/Fixture、Run 状态和 Manifest 作为 Harness，当前未完成优先级见 [`FUTURE_IMPROVEMENTS.md`](FUTURE_IMPROVEMENTS.md#当前后续优先级)。
 
 本阶段已重放现有 Fake `flow_first` 和 Fake `strict` 完整路径，并完成 3 个结构不同脱敏 Case 的真实 `strict` 覆盖。两个 REWORK Case 通过零外部调用修订复验、Agent 预审和独立 GPT 复核；项目所有者接受独立 GPT 结果作为项目 Gate 等效确认，最终项目级结论为 `3/3 PASS`。
 

@@ -24,9 +24,8 @@
   Run 的 5 个 Claim–Evidence feature 经 owner-accepted GPT 逐项复核均为
   `SUPPORTED`；DOCX 自动规则与 GPT 逐页 `3/3` 检查通过。两类复核均不构成专利
   专业审核或法律意见。
-- 权利要求质量、CNIPA 初始召回基准和 DOCX 视觉 QA 等既有阶段已进入 GitHub
-  `main`；当前定向改进在独立分支提交并通过草稿 PR 交付，不创建 Tag、GitHub
-  Release 或 ZIP。
+- 权利要求质量、CNIPA 初始召回基准、DOCX 视觉 QA 和本轮定向质量改进均已进入
+  GitHub `main`；本轮不创建 Tag、GitHub Release 或 ZIP。
 - 新增 `qa-docx`：在 Runner 外通过 LibreOffice/Poppler 输出 PDF 与逐页 PNG，自动检查
   DOCX 打开、页数、空白页、页边溢出、中文文本保留和中文渲染字体证据；不调用
   Qwen/CNIPA，不修改原 Run。

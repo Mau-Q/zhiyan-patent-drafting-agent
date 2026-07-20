@@ -3,8 +3,8 @@
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
 - **当前阶段**：`PATENT_DRAFTING_AGENT_FOCUSED_QUALITY_IMPROVEMENTS`
-- **当前状态**：`FOCUSED_IMPROVEMENTS_VERIFIED`
-- **当前源码分支**：`agent/focused-quality-improvements`
+- **当前状态**：`FOCUSED_IMPROVEMENTS_MERGED`
+- **当前源码分支**：`main`
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
 - **公开仓库**：[`Mau-Q/zhiyan-patent-drafting-agent`](https://github.com/Mau-Q/zhiyan-patent-drafting-agent)

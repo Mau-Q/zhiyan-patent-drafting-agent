@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- 重构 README 信息架构：首页改为按“能力边界 → 最快体验 → 真实 Case → 人工选择与
+  Resume → 输出与修订”组织，详细阶段证据下沉到项目状态文档；命令、模式、
+  Fake/Fixture 和法律边界保持与当前 CLI 一致。
 - 对真实 baseline 的 3 件漏检逐项归因：Adapter 未丢记录，根因是查询词未保留标题/
   摘要中的核心技术名词与动作。新增 `focused_core_terms` 种子策略，真实 5/5 查询
   完成，5 件已知相关专利全部进入 Top-3，Macro/Micro Recall@3 为 `1.00/1.00`。

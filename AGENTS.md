@@ -13,6 +13,15 @@ local workflow and CLI.
   search provider or connect the user's separate local parsing service.
 - Patent outputs are reviewable drafts. Do not encode or claim legal conclusions.
 
+Whole-project or competition incompleteness does not authorize Patent Agent
+development. Frontend/backend platform work, Demo, UAT, user recruitment,
+competition materials, and organization of professional review are not
+repository defects unless the Human explicitly reassigns them. A project-level
+open item becomes Patent Agent work only when evidence shows a concrete
+Agent-owned defect or the Human changes the responsibility boundary. Held or
+deferred branches require their recorded reopen condition or explicit Human
+authorization before implementation.
+
 ## Authority routing
 
 Use the instruction chain already loaded for the task, then read only the closest

@@ -16,6 +16,57 @@
 - **正式 Release**：[`v1.0.2`](https://github.com/Mau-Q/zhiyan-patent-drafting-agent/releases/tag/v1.0.2)
 - **完整设计说明**：[`PATENT_DRAFTING_AGENT_DESIGN.md`](PATENT_DRAFTING_AGENT_DESIGN.md)
 
+## Owner Scope / Current Strategy
+
+当前 owner 负责本地 Agent 工作流、技术材料输入合同、Run/Resume/输入快照、
+Qwen/CNIPA Adapter、real/Fake/Fixture 分类、差异分析、DisclosureSections、Claim
+Plan/Claims、确定性校验、证据与材料定位、修订/复验、Manifest/Artifact 身份，以及
+独立 CLI 与 Agent 侧集成合同。
+
+```text
+OWNER_SCOPE_STATUS = DONE_WITH_HELD_UNKNOWN
+OPEN_OWNER_ACTIONABLE = NONE
+CURRENT_STRATEGY = DO_NOTHING
+ACTIVE_FEATURE_DEVELOPMENT = STOPPED
+CNIPA_GENERALIZATION = HOLD
+```
+
+`STOPPED` 表示当前没有证据支持主动开启功能扩展分支；它不禁止维护，也不禁止在
+证据触发后修复可复现的 Agent-owned 缺陷。耐久路由原则是：
+
+```text
+PROJECT GAP != OWNER-ACTIONABLE ENGINEERING GAP
+```
+
+前端、后端产品平台、Web 产品化、Demo、UAT 组织、用户招募、竞赛交付物、专业专利
+审核的组织工作和最终法律判断不属于当前 Patent Agent 工程任务。专业审核以后可以
+暴露 Agent 缺陷，但组织该审核本身不是 Agent 缺陷。
+
+以下分支是 `HOLD`、`DEFERRED` 或 `OUT_OF_SCOPE`，不是实施授权。当前 future-work
+权威仍为[未来改进](FUTURE_IMPROVEMENTS.md#只保留未完成事项)，未完成路线项本身不足以
+启动开发。
+
+| Held/deferred branch | 当前状态 | 证据触发的 reopen 条件 |
+| --- | --- | --- |
+| CNIPA 更大泛化基准 / query planning | `HOLD` | 代表性真实撰写任务反复漏掉实质相关现有技术，且可归因于 Agent-owned 查询规划、去重、聚合或 Adapter 行为。 |
+| IPC/CPC | `HOLD / NEEDS_PRODUCT_DECISION` | 已有具体分类字段假设、真实 Adapter 字段合同，并且预先定义了要改变的生产决策。 |
+| 第二检索源 | `DEFERRED` | Human 改变检索架构，且证据表明单一来源实质阻碍已声明的辅助检索职责。 |
+| 语义支撑 Judge/NLI | `HOLD` | 独立专业审核反复发现同一类无支撑特征/效果，且现有人审与修订路径无法充分控制。 |
+| Prompt / reliability rules | `HOLD` | 当前版本中可复现地观察到具体错误类别。 |
+| Word/WPS coverage | `HOLD / EXTERNAL_DEPENDENCY` | 目标平台实际复现实质内容或版式故障。 |
+| Runner refactor / Claim workflow refactor | `HOLD` | 反复出现的耦合、状态或可测试性问题实质阻碍维护，且有保留 Run/Resume/历史行为的有界合同。 |
+| 自动新颖性/创造性/FTO | `OUT_OF_SCOPE / DEFERRED` | 不能由路线项自动 reopen；需要 Human 明确改变产品与法律边界。 |
+| 专业审核发现的问题 | 非自动 owner-actionable | 只有审核发现的具体、可重复 Agent-side 缺陷才进入 owner scope。 |
+| 平台集成 | 非自动 owner-actionable | 真实集成暴露 Agent-owned 输入、输出、状态、身份、错误或 Artifact 缺陷。 |
+
+`CNIPA_GENERALIZATION = HOLD` 的有界理由是：当前 3 主题/5 专利证据有限，但已支持
+唯一有依据的查询规划改动；目前没有代表性真实任务证据表明 Agent 查询规划或
+Adapter 行为反复造成实质性现有技术漏检，而更大基准现阶段不足以提供值得开启新
+工程阶段的决策价值。
+
+除此之外，只有满足已记录条件的实质新证据、可复现 Agent-core 失败、具体
+Agent-owned 集成缺陷，或 Human 明确改变产品/owner scope，才能 reopen。
+
 ## 交付结论
 
 V1.0.2 在 V1.0.1 基础上新增两种工作流模式：默认 `flow_first` 优先在安全边界内形成完整可审阅草案，`strict` 保留原失败关闭语义。best-effort 降级会写入 Run、Warning 和 Manifest；真实 CNIPA 全失败只保存真实失败并继续，不会静默替换为 Fixture。候选专利点新增事实约束，结构化交底书可对无材料依据的定量值执行一次可审计的确定性纠正，CNIPA 增加相关宽化词和页面导航瞬态重试。模式对比和后置优化见 [`WORKFLOW_MODES.md`](WORKFLOW_MODES.md)。

@@ -18,6 +18,20 @@
 `PROJECT_STATUS.md` 是唯一的当前项目状态入口。`PHASE_RESULT.md` 不因文件顶部记录了
 最近阶段而获得当前状态权威；Git 分支、HEAD 和工作树始终通过 live Git 命令确认。
 
+## 竞赛展示、评价与集成交接
+
+- [Competition Evidence](competition-evidence/README.md)：Patent 所属的三个代表案例、
+  证据来源、可用性分类和明确非结论；
+- [Evaluation Contract](evaluation/PATENT_EVALUATION_CONTRACT.md)：T1–T10 测量合同；
+  未知阈值保持 record-only，直到项目 owner 明确设定；
+- [Integration Handoff](integration/PATENT_AGENT_HANDOFF.md)：当前 CLI、Human Gate、
+  Run/Resume、Artifact、Manifest 与 revision lineage；
+- [Demo Technical Scenario](demo/PATENT_DEMO_SCENARIO.md)：值得呈现的既有 Agent-side
+  能力，不是整套产品 Demo 或实现权威。
+
+这些文档只做 presentation/evidence packaging，不替代 `docs/PROJECT_STATUS.md`，不重开
+Agent-core engineering，也不会自动成为当前 release Gate。
+
 ## 用户与开发操作
 
 | 文档 | 用途 |

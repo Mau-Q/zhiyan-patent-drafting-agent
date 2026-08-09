@@ -1,10 +1,15 @@
 # 项目状态
 
+> **文档职责**：这是当前开发状态的唯一权威入口。下方历史验证记录用于解释当前
+> 结论，不替代 Git live 状态；分支、HEAD 与工作树必须通过本地 Git 命令确认。
+> 冻结发布身份以 Git `v1.0.2` 标签和[变更记录](CHANGELOG.md)为准，阶段过程证据见
+> [阶段结果](PHASE_RESULT.md)。完整导航见[文档与仓库导航](README.md)。
+
 - **项目名称**：专利撰写 Agent
 - **冻结版本**：`1.0.2`
-- **当前阶段**：`PATENT_DRAFTING_AGENT_FOCUSED_QUALITY_IMPROVEMENTS`
-- **当前状态**：`FOCUSED_IMPROVEMENTS_MERGED`
-- **当前源码分支**：`main`
+- **当前阶段**：`BOUNDED_REPOSITORY_STRUCTURE_IMPROVEMENT`
+- **当前状态**：`IMPLEMENTED_BOUNDED_REPOSITORY_STRUCTURE_IMPROVEMENT`
+- **源码基准**：已合并的 `main` 能力；具体 checkout 以 live Git 状态为准
 - **初始基线**：`7d26f2c5eab7fc5325fa44d30e991a3839f13621`
 - **产品边界**：本地 Agent 工作流和 CLI；无前端、Web API、服务端、数据库、多用户或部署系统。
 - **公开仓库**：[`Mau-Q/zhiyan-patent-drafting-agent`](https://github.com/Mau-Q/zhiyan-patent-drafting-agent)
@@ -22,6 +27,23 @@ V1.0 已收敛安装、配置、运行、Resume、排错、安全和清理文档
 当前 Python 合同为 `>=3.12,<3.15`，已在 Apple Silicon macOS 26.4 上实际验证 Python 3.12、3.13、3.14，并在 Windows 11 上验证原生 CPython 3.13.3。Windows Python 3.12/3.14 和 Linux 尚未完成当前源码树矩阵。Python 运行依赖通过 `requirements.lock` 固定精确版本与发行包 Hash；Node 通过现有 `package-lock.json` 和 `npm ci` 固定。Puppeteer 浏览器缓存固定到仓库内被忽略的本地缓存；Bootstrap 显式安装 Puppeteer Chrome，并使用 `python -m playwright install chromium` 安装 Playwright Chromium。
 
 ## 验证证据
+
+### 2026-08-09 仓库结构与长期维护导航收口
+
+- 新增 `docs/README.md`，集中路由当前状态、冻结发布、历史阶段、未来工作、架构、
+  操作、运行模块、测试、脚本与基准；现有 verifier/发布证据引用路径均未迁移。
+- 根 `AGENTS.md` 只保留耐久产品边界、按任务权威路由、vendor 与 Run/Resume/
+  Manifest 保护、证据分类、安全、验证和 Git/发布约束，不再要求每个任务重读整个
+  治理语料或在任意阶段强制提交。
+- `PROJECT_STATUS.md` 是唯一当前状态入口；`PHASE_RESULT.md` 明确为追加式历史证据，
+  `DEVELOPMENT_PLAN.md` 明确为阶段演进记录，`FUTURE_IMPROVEMENTS.md` 只以未完成事项
+  表作为当前 backlog。
+- 未移动文档、测试、脚本、benchmark 或 frozen evidence；未拆分 `runner.py`、
+  `claim_workflow.py` 或测试文件，未修改产品运行、外部分类或 vendor 源码。
+- `.playwright-cli/` 被确认为本地浏览器调试缓存，现由 Git 和交付测试源码复制器
+  排除；现有页面快照与日志未删除。
+- 本轮使用本地 Markdown/link/static 检查和 Repository verifier 验证；没有调用
+  Qwen 或真实 CNIPA。详细 live Git 状态与最终测试结果以本轮交付报告为准。
 
 ### 2026-07-20 定向质量、效率与可用性收口
 

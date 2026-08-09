@@ -22,6 +22,7 @@ REQUIRED_FILES = {
     "requirements.lock",
     ".env.example",
     "config.example.yaml",
+    "docs/README.md",
     "docs/DELIVERY_GUIDE.md",
     "docs/WINDOWS_COMPATIBILITY_REFACTOR_PLAN.md",
     "demo_cases/fictional_adaptive_cache/case.yaml",

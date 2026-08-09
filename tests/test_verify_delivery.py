@@ -19,6 +19,7 @@ COPY_IGNORE = shutil.ignore_patterns(
     ".env",
     ".DS_Store",
     ".pytest_cache",
+    ".playwright-cli",
     ".puppeteer-cache",
     "__pycache__",
     "*.egg-info",

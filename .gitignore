@@ -9,6 +9,7 @@ __pycache__/
 *.egg-info/
 build/
 .pytest_cache/
+.playwright-cli/
 .coverage
 runs/
 outputs/

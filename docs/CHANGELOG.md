@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- 新增 `docs/README.md` 作为文档、运行模块、测试、脚本、基准和历史证据的统一导航；
+  明确 `PROJECT_STATUS.md`、`PHASE_RESULT.md`、`DEVELOPMENT_PLAN.md` 与
+  `FUTURE_IMPROVEMENTS.md` 的权威和生命周期边界，不迁移既有冻结/引用路径。
+- 将根 `AGENTS.md` 收敛为耐久产品合同、按任务权威路由、vendor 与 Run/Resume/
+  Manifest 保护、证据分级、外部调用和 Git/发布边界；移除每次任务全量重读治理文档
+  及每个任意阶段强制提交的工作流微管理。
+- 忽略本地 `.playwright-cli/` 页面快照与控制台日志，并在交付验证测试复制源码树时
+  排除该工具缓存，避免本地浏览器调试产物污染 clean-package 验证；不删除现有缓存。
 - 重构 README 信息架构：首页改为按“能力边界 → 最快体验 → 真实 Case → 人工选择与
   Resume → 输出与修订”组织，详细阶段证据下沉到项目状态文档；命令、模式、
   Fake/Fixture 和法律边界保持与当前 CLI 一致。

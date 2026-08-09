@@ -1,5 +1,10 @@
 # PATENT_DRAFTING_AGENT_FOCUSED_QUALITY_IMPROVEMENTS_2026_07_20
 
+> **文档职责**：本文件保留按阶段追加的历史实施与验证证据，不是当前项目状态或
+> 待办入口。当前结论见[项目状态](PROJECT_STATUS.md)，未完成事项见
+> [未来改进](FUTURE_IMPROVEMENTS.md#只保留未完成事项)，分类导航见
+> [文档与仓库导航](README.md)。
+
 ## 本轮结论
 
 本轮只修复已复现的问题，没有扩展产品边界。CNIPA baseline 的 3 件漏检均可由

@@ -16,6 +16,7 @@ REQUIRED = [
     "THIRD_PARTY_NOTICES.md",
     ".env.example",
     "config.example.yaml",
+    "docs/README.md",
     "docs/PROJECT_STATUS.md",
     "docs/DEVELOPMENT_PLAN.md",
     "docs/CHANGELOG.md",

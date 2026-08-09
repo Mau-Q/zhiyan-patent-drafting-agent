@@ -258,6 +258,7 @@ python scripts/verify_repository.py
 
 | 文档 | 什么时候看 |
 |---|---|
+| [文档与仓库导航](docs/README.md) | 按当前状态、架构、操作、测试、脚本、基准、冻结证据和历史材料定位 |
 | [快速开始](QUICK_START.md) | 需要逐步安装、运行和排错 |
 | [工作流模式](docs/WORKFLOW_MODES.md) | 选择 `flow_first` 或 `strict` |
 | [项目状态](docs/PROJECT_STATUS.md) | 核对当前证据、冻结决议和限制 |
